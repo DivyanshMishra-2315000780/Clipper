@@ -32,3 +32,5 @@ The separate PostgreSQL tenant API has no public login or production deployment.
 ## Existing library
 
 The legacy start.bat and run.py commands initialize the configured SQLite database and can recover existing jobs. Only use them when you intend to operate on that library. Keep credentials outside Git. Do not expose the local server publicly.
+
+Build the separate workspace screen with `npm.cmd --prefix frontend run build:tenant`. See [tenant sign-in setup](docs/TENANT_RUNBOOK.md) and [isolated test instructions](docs/verification/gate-2-login.md).

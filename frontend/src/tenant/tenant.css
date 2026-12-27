@@ -1,0 +1,76 @@
+* { box-sizing: border-box }
+body, h1, h2, p, dl, dd { margin: 0 }
+.app {
+  color-scheme: dark;
+  --base: #0f1416; --panel: #171e20; --soft: #202a2d; --line: #324044;
+  --ink: #f2f8f7; --sub: #abbdc1; --accent: #69e6cc; --warn: #ffd180; --active: #173834;
+  background: var(--base); color: var(--ink); min-height: 100vh;
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+.app.light {
+  color-scheme: light;
+  --base: #f3f6f7; --panel: white; --soft: #edf2f3; --line: #cedadc;
+  --ink: #132227; --sub: #475c61; --accent: #006958; --warn: #8b5002; --active: #dcf7f0;
+}
+.wrap { width: min(1100px, 92%); margin-inline: auto }
+.bar, .brand, .picker, button, .identity, .list-title, .note, dd { display: flex; align-items: center; gap: 10px }
+.spacer { flex: 1 }
+header { background: var(--panel); border-bottom: 1px solid var(--line) }
+.bar { min-height: 74px }
+.brand { font-weight: 750; font-size: 22px; letter-spacing: -.8px; padding-right: 18px }
+.brand svg, .accent, .overline, .note svg { color: var(--accent) }
+.warning, [role=alert] { color: var(--warn) }
+[role=alert] { padding-block: 12px }
+.picker { padding-left: 24px; border-left: 1px solid var(--line); color: var(--sub) }
+input, button, select { font: inherit; font-size: 14px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink); padding: 10px 14px; background: var(--panel) }
+button, select { cursor: pointer; font-weight: 600 }
+button:disabled { opacity: .6; cursor: default }
+button:hover:not(:disabled) { background: var(--soft) }
+select { max-width: 260px }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+.content { padding-block: clamp(32px, 6vw, 80px) }
+h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: -.04em; margin: 4px 0 28px }
+.overline { text-transform: uppercase; font-size: 12px; letter-spacing: .12em; font-weight: 700; overflow-wrap: anywhere }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; min-width: 0 }
+.catalog { display: grid; grid-template-columns: minmax(310px, 2fr) 3fr; gap: 24px; align-items: start }
+.list { padding: 12px; max-height: 68vh; overflow: auto }
+.list-title { justify-content: space-between; padding: 6px 8px 15px }
+.list-title button { padding: 10px }
+.list h2 { font-size: 17px }
+.row { text-align: left; width: 100%; border: 1px solid transparent; padding: 16px 12px; margin-bottom: 4px; gap: 14px }
+.row[aria-pressed=true] { border-color: var(--accent); background: var(--active) }
+svg, .provider { flex: none }
+.provider { width: 42px; height: 42px; background: var(--soft); display: grid; place-items: center; border-radius: 12px }
+.youtube { background: #4a2029; color: #ffa6a8 }
+.summary { display: grid; min-width: 0; flex: 1; gap: 3px }
+.summary > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+small, dt, p { font-size: 14px; font-weight: 400; color: var(--sub) }
+small { font-size: 12px }
+.more { margin: 8px auto }
+.details { padding: clamp(20px, 3vw, 36px) }
+.identity { gap: 18px; overflow-wrap: anywhere }
+.identity .provider { width: 60px; height: 60px; border-radius: 17px }
+.identity svg { width: 32px; height: 32px }
+.identity h2 { font-size: 26px; letter-spacing: -.025em }
+dl { margin: 26px 0 }
+dl div { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; padding: 15px 0; border-top: 1px solid var(--line) }
+dd { font-weight: 600; font-size: 14px; overflow-wrap: anywhere }
+dd svg { height: 16px; width: 16px }
+code { font-size: 13px; overflow-wrap: anywhere }
+.note { background: var(--soft); padding: 16px; border-radius: 10px; align-items: flex-start }
+.sign-in { width: min(440px, 92%); margin: 10vh auto 0; padding: 32px }
+.sign-in h1 { font-size: 30px; margin: 12px 0 8px }
+.sign-in form { display: grid; gap: 10px; margin-top: 24px }
+input { min-width: 0; background: var(--base) }
+.primary { background: var(--accent); color: var(--base); justify-content: center; margin-top: 8px; padding: 13px }
+.primary:hover:not(:disabled) { background: var(--accent); filter: brightness(.94) }
+.empty { display: grid; place-items: center; text-align: center; padding: 50px 20px; gap: 18px }
+@media(max-width:760px) {
+  .catalog { grid-template-columns: 1fr; gap: 16px }
+  .bar { flex-wrap: wrap; padding-block: 12px; gap: 8px }
+  .brand { padding: 0 }
+  .picker { order: 4; width: 100%; border: 0; padding: 0 }
+  select { flex: 1; min-width: 0; max-width: none }
+  .list { max-height: 310px }
+  .sign-in { margin-top: 6vh; padding: 22px }
+}

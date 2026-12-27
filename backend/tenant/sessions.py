@@ -2,6 +2,7 @@
 from hashlib import sha256
 import re
 import secrets
+from uuid import UUID
 
 from fastapi import Response
 from sqlalchemy import text
@@ -20,7 +21,8 @@ def bind_session(conn: Connection, token: str | None) -> bytes | None:
     return digest
 
 
-def issue_verified_session(conn: Connection, response: Response, *, issuer: str, subject: str, mfa: bool):
+def issue_verified_session(conn: Connection, response: Response, *, issuer: str, subject: str,
+                           mfa: bool, workspace_id: UUID):
     """Call only from a verified OIDC callback with a separate session-writer role."""
     token = secrets.token_urlsafe(32)
     digest = bind_session(conn, token)
@@ -28,7 +30,10 @@ def issue_verified_session(conn: Connection, response: Response, *, issuer: str,
         INSERT INTO login_sessions(user_id, token_digest, mfa_verified, expires_at)
         SELECT id, :digest, :mfa, now() + make_interval(secs => :seconds)
         FROM users WHERE issuer=:issuer AND subject=:subject
-    """), dict(digest=digest, mfa=mfa, seconds=LIFETIME, issuer=issuer, subject=subject))
+        AND EXISTS (
+            SELECT 1 FROM memberships WHERE user_id=users.id AND workspace_id=CAST(:wid AS uuid)
+        )
+    """), dict(digest=digest, mfa=mfa, seconds=LIFETIME, issuer=issuer, subject=subject, wid=workspace_id))
     if inserted.rowcount != 1:
         raise PermissionError("Unknown identity")
     response.set_cookie(COOKIE, token, secure=True, httponly=True, samesite="lax", path="/", max_age=LIFETIME)

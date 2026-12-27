@@ -19,15 +19,24 @@ def migrate(connection: Connection) -> None:
 
 
 @contextmanager
-def workspace_transaction(engine: Engine, workspace_id: UUID):
-    """Only accept a workspace resolved by a trusted caller after authorization."""
-    if not isinstance(workspace_id, UUID):
-        raise ValueError("A workspace UUID is required")
+def restricted_transaction(engine: Engine):
+    """No tenant context until an explicit scope is bound."""
     with engine.begin() as conn:
         privileged = conn.scalar(text(
             "SELECT rolsuper OR rolbypassrls OR rolcreaterole FROM pg_roles WHERE rolname = current_user"
         ))
         if privileged is not False:
             raise PermissionError("Use a restricted runtime role")
+        conn.execute(text("SELECT set_config('clipper.workspace_id', '', true), "
+                          "set_config('clipper.session_digest', '', true), set_config('clipper.login_state', '', true)"))
+        yield conn
+
+
+@contextmanager
+def workspace_transaction(engine: Engine, workspace_id: UUID):
+    """Bind the requested workspace. API callers must also check membership."""
+    if not isinstance(workspace_id, UUID):
+        raise ValueError("A workspace UUID is required")
+    with restricted_transaction(engine) as conn:
         conn.execute(text("SELECT set_config('clipper.workspace_id', :wid, true)"), {"wid": str(workspace_id)})
         yield conn

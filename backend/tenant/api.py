@@ -1,14 +1,21 @@
-"""Read-only v1 tenant application. Never mount the unauthenticated local API here."""
+"""Workspace catalog and sign-in application. Never mount the unauthenticated local API here."""
+from pathlib import Path
 from typing import Literal
 from uuid import UUID
 
+import httpx
+
 from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend.tenant.database import workspace_transaction
+from backend.tenant.auth import auth_routes
+from backend.tenant.oidc import OIDC
+from backend.tenant.database import restricted_transaction, workspace_transaction
 from backend.tenant.sessions import COOKIE, bind_session
 
 
@@ -27,14 +34,55 @@ class AccountPage(BaseModel):
     next_cursor: UUID | None
 
 
-def create_app(engine: Engine) -> FastAPI:
+class Workspace(BaseModel):
+    id: UUID
+    name: str
+    role: str
+
+
+def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | None = None,
+               transport: httpx.BaseTransport | None = None, frontend: Path | None = None) -> FastAPI:
     app = FastAPI(title="Clipper Workspace API", version="1.0.0")
+
+    if (identity is None) != (oidc is None):
+        raise ValueError("Configure both the identity engine and issuer")
+    if identity and oidc:
+        app.include_router(auth_routes(identity, oidc, transport))
+
+    @app.exception_handler(SQLAlchemyError)
+    @app.exception_handler(PermissionError)
+    async def unavailable(request: Request, exc: Exception):
+        return JSONResponse({"detail": "Workspace service unavailable"}, status_code=503)
 
     @app.middleware("http")
     async def private_responses(request: Request, call_next):
         response = await call_next(request)
         response.headers["Cache-Control"] = "private, no-store"
+        response.headers["Referrer-Policy"] = "no-referrer" if request.url.path.startswith("/auth/") else "same-origin"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+        )
         return response
+
+    @app.get("/api/v1/workspaces")
+    def workspaces(request: Request) -> list[Workspace]:
+        with restricted_transaction(engine) as conn:
+            digest = bind_session(conn, request.cookies.get(COOKIE))
+            if not digest:
+                raise HTTPException(401, "Sign in required")
+            user = conn.scalar(text("""
+                SELECT user_id FROM login_sessions WHERE token_digest=:digest
+                AND revoked_at IS NULL AND expires_at > now()
+            """), {"digest": digest})
+            if not user:
+                raise HTTPException(401, "Sign in required")
+            rows = conn.execute(text("""
+                SELECT w.id, w.name, m.role FROM workspaces w
+                JOIN memberships m ON m.workspace_id=w.id WHERE m.user_id=:uid
+                ORDER BY w.name, w.id
+            """), {"uid": user})
+            return [Workspace(**row) for row in rows.mappings()]
 
     @app.get("/api/v1/workspaces/{wid}/accounts")
     def accounts(request: Request, wid: UUID, cursor: UUID | None = None,
@@ -67,5 +115,15 @@ def create_app(engine: Engine) -> FastAPI:
                                    next_cursor=rows[limit - 1]["id"] if len(rows) > limit else None)
         except (SQLAlchemyError, PermissionError) as exc:
             raise HTTPException(503, "Workspace service unavailable") from exc
+
+    if frontend is not None:
+        if not (frontend / "tenant.html").is_file():
+            raise ValueError("Build the tenant frontend first")
+        app.mount("/assets", StaticFiles(directory=frontend / "assets"), name="tenant-assets")
+
+        @app.get("/", include_in_schema=False)
+        @app.get("/workspaces/{wid:uuid}", include_in_schema=False)
+        def shell():
+            return FileResponse(frontend / "tenant.html")
 
     return app

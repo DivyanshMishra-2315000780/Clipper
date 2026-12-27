@@ -14,3 +14,5 @@ Gate 1 local baseline recorded. Gate 2 in progress. Rehearsal covers sources, ac
 Addressed the local cumulative-counter regression independently of the tenant migration. Gate 5 still requires real provider evidence, first-party cohorts, retention rules and revenue reconciliation.
 
 The read-only account list is protected by a server-side session and a fresh membership check. Next gate 2 dependencies are a verified identity callback, authenticated UI and full catalog import. The delivery gate remains pending.
+
+Gate 2 identity callback and read-only switcher passed local checks. Real issuer approval and full snapshot rehearsal remain open.

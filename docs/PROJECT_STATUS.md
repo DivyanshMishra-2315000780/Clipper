@@ -19,3 +19,7 @@ After `0940fba`, changed backend/main.py, models.py, services/analytics_engine.p
 ## Gate 2 - Workspace account reader
 
 After `1f08acf`, added backend/tenant/api.py, sessions.py, migration 0002_sessions.py, tenant API tests, backend/sandbox.py, browser smoke suite, README and tenant runbook. Verified locally against a dedicated PostgreSQL cluster with synthetic sessions. Legacy UI still reads its SQLite endpoints. No public login, hosted deployment or live approvals. Gate 2 remains open.
+
+## Gate 2 - OIDC and account switcher
+
+From f66bcf2 added tenant auth, issuer validation, schema export, application factory and migration 0003, updated tenant API, session, transaction helpers and requirements. Added frontend tenant build and generated OpenAPI types, React Router, TanStack Query and desktop/mobile workspace/account selection. Extended tenant fixtures and browser tests. Verified only with isolated PostgreSQL and signed synthetic identity responses. No live grant, migration or publishing.

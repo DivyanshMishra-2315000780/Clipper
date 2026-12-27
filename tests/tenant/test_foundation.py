@@ -7,37 +7,10 @@ if not os.getenv("CLIPPER_TEST_PG_BIN"):
     pytest.skip("Set CLIPPER_TEST_PG_BIN and install requirements-tenant.txt", allow_module_level=True)
 
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from backend.tenant.database import migrate, workspace_transaction
-
-
-@pytest.fixture(scope="module")
-def runtime(postgres):
-    from sqlalchemy import event
-
-    with postgres.begin() as conn:
-        migrate(conn)
-        migrate(conn)
-        conn.exec_driver_sql("CREATE ROLE clipper_test_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS")
-        conn.exec_driver_sql("GRANT SELECT, INSERT ON workspaces, memberships, accounts, "
-                             "legacy_sources, legacy_publications TO clipper_test_runtime")
-        conn.exec_driver_sql("GRANT SELECT ON login_sessions TO clipper_test_runtime")
-        conn.exec_driver_sql("CREATE ROLE clipper_test_identity NOLOGIN NOSUPERUSER NOBYPASSRLS")
-        conn.exec_driver_sql("GRANT SELECT ON users TO clipper_test_identity")
-        conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE(revoked_at, updated_at) ON login_sessions TO clipper_test_identity")
-    restricted = create_engine(postgres.url, pool_size=1, max_overflow=0, hide_parameters=True)
-
-    @event.listens_for(restricted, "connect")
-    def use_restricted_role(dbapi, _):
-        dbapi.execute("SET ROLE clipper_test_runtime")
-        dbapi.commit()
-
-    try:
-        yield restricted
-    finally:
-        restricted.dispose()
+from backend.tenant.database import workspace_transaction
 
 
 def workspace(engine):
@@ -153,7 +126,8 @@ def test_authenticated_accounts_api(runtime, postgres):
         response = Response()
         with postgres.begin() as conn:
             conn.exec_driver_sql("SET LOCAL ROLE clipper_test_identity")
-            issue_verified_session(conn, response, issuer="fixture", subject=subject, mfa=mfa)
+            conn.execute(text("SELECT set_config('clipper.workspace_id', :w, true)"), {"w": str(wid)})
+            issue_verified_session(conn, response, issuer="fixture", subject=subject, mfa=mfa, workspace_id=wid)
         cookie = SimpleCookie(response.headers["set-cookie"])[COOKIE]
         assert cookie["secure"] and cookie["httponly"] and cookie["path"] == "/" and not cookie["domain"]
         return cookie.value

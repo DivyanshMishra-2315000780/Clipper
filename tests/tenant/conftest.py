@@ -45,3 +45,49 @@ def postgres(tmp_path_factory):
     finally:
         engine.dispose()
         subprocess.run([*cmd, "-m", "fast", "stop"], check=True, timeout=90)
+
+
+@pytest.fixture(scope="session")
+def runtime(postgres):
+    from sqlalchemy import event, create_engine
+    from backend.tenant.database import migrate
+
+    with postgres.begin() as conn:
+        migrate(conn)
+        migrate(conn)
+        conn.exec_driver_sql("CREATE ROLE clipper_test_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS")
+        conn.exec_driver_sql("GRANT SELECT, INSERT ON workspaces, memberships, accounts, "
+                             "legacy_sources, legacy_publications TO clipper_test_runtime")
+        conn.exec_driver_sql("GRANT SELECT ON login_sessions TO clipper_test_runtime")
+        conn.exec_driver_sql("CREATE ROLE clipper_test_identity NOLOGIN NOSUPERUSER NOBYPASSRLS")
+        conn.exec_driver_sql("GRANT SELECT ON users, memberships TO clipper_test_identity")
+        conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE(revoked_at, updated_at) ON login_sessions TO clipper_test_identity")
+        conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE(consumed_at) ON login_requests TO clipper_test_identity")
+    restricted = create_engine(postgres.url, pool_size=1, max_overflow=0, hide_parameters=True)
+
+    @event.listens_for(restricted, "connect")
+    def use_restricted_role(dbapi, _):
+        dbapi.execute("SET ROLE clipper_test_runtime")
+        dbapi.commit()
+
+    try:
+        yield restricted
+    finally:
+        restricted.dispose()
+
+
+@pytest.fixture(scope="session")
+def identity(postgres, runtime):
+    from sqlalchemy import create_engine, event
+
+    engine = create_engine(postgres.url, hide_parameters=True)
+
+    @event.listens_for(engine, "connect")
+    def use_identity_role(dbapi, _):
+        dbapi.execute("SET ROLE clipper_test_identity")
+        dbapi.commit()
+
+    try:
+        yield engine
+    finally:
+        engine.dispose()
