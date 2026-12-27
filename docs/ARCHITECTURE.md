@@ -5,3 +5,5 @@ Today the React dashboard reads the local FastAPI API. Uploads and resumable par
 Target a versioned workspace API with managed identity. PostgreSQL owns tenant state, events, outbox, account leases and receipts. Private object storage holds media. Dispatcher, delivery, sync and media workers have distinct permissions and capacity. No external transfer before policy validation. Keep isolated import rehearsal separate from API startup. See master sections 2, 3 and 8 for contracts and verification.
 
 backend/tenant is an independent SQLAlchemy/Alembic boundary with workspace-scoped accounts, memberships, legacy_sources and legacy_publications. Only a controlled migration operator creates the schema. Run through a restricted role with an explicit trusted workspace. No startup hook or direct legacy writer.
+
+The separate tenant application accepts a server-issued secure cookie, resolves membership and reads a paginated workspace-specific account list. A session writer role is separate from the account reader. No user-facing login flow is enabled. The developer sandbox runs the existing local API and dashboard against a new private library.

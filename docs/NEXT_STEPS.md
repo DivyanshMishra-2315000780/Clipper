@@ -1,7 +1,7 @@
 # Next engineering task
 
-Start gate 2 with a separate PostgreSQL database and migrations. Test missing workspace context, cross-workspace writes, three distinct YouTube destinations, duplicate identities, and a replayed synthetic import. Keep the legacy editor separate until authentication, cutover and rollback have been proven.
+Gate 2 is active. Connect a trusted managed OIDC callback to the session writer after validating issuer, audience, nonce, state, PKCE and MFA claims. Exercise expiry, logout and role changes through the actual browser. Wire the authenticated account switcher to the paginated tenant API. Do not expose legacy routes.
 
-First synthetic PostgreSQL rehearsal passed. Remaining P0 work includes trusted membership enforcement, verified account grants, project and asset import, delivery and the independently reproduced cumulative analytics defect. Do not allow remote dispatch.
+Then migrate editor projects and asset relationships into a frozen rehearsal, verifying hashes and blocked rights. Require explicit authorization before moving live data. Keep unassigned history inert. Implement destination grants, durable due scheduling and the three-channel concurrency and failure matrix before enabling provider transfers.
 
-The local analytics defect is now covered. Continue gate 2 by binding the read-only destination catalog to verified sessions and current workspace memberships.
+Completed locally: isolated editing baseline, cumulative analytics correction, PostgreSQL catalog replay, tenant membership checks and a separate read-only account endpoint. See TEST_RESULTS.md.

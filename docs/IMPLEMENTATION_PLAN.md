@@ -12,3 +12,5 @@ Follow section 8 of the master. Check off only with recorded evidence.
 Gate 1 local baseline recorded. Gate 2 in progress. Rehearsal covers sources, account identities and historical publication links only. Extend to projects, assets, reporting, managed identity and staged recovery before cutover.
 
 Addressed the local cumulative-counter regression independently of the tenant migration. Gate 5 still requires real provider evidence, first-party cohorts, retention rules and revenue reconciliation.
+
+The read-only account list is protected by a server-side session and a fresh membership check. Next gate 2 dependencies are a verified identity callback, authenticated UI and full catalog import. The delivery gate remains pending.

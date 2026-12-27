@@ -15,3 +15,5 @@
 PostgreSQL accepts three distinct channel IDs per workspace and rejects duplicates. SQLite still has one platform slot. The new account catalog has no connected grants. Do not switch the legacy UI to it yet.
 
 Resolved locally: 100 then 125 now returns one post, 125 views and a +25 change. Repeat API imports preserve totals. No truncation at 25 posts. Unknown provider shares, saves and likes are distinct from zero. Historical manual zeros cannot be disambiguated.
+
+Local prevention: a sandbox launch now ignores existing storage, database and provider environment settings. Role and expiry checks cover the separate v1 reader only. Browser smoke originally loaded Vite with the wrong Tailwind working directory. Corrected it and added computed style verification.

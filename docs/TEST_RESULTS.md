@@ -18,3 +18,9 @@ Two tests passed in 8.71s. Reapplied Alembic head, exercised restricted role wit
 ## Analytics verification
 
 Three API and isolated HTTP adapter tests passed in 3.82s. Checked tied timestamps, corrections, invalid IDs, incomplete counters, per-platform separation, 50+10 batches twice, partial 429 and a wrong-channel response. Browser entered two samples for the same ID and observed 125 views and +25. Production build passed in 3.20s. Combined run before session changes passed 11 tests in 156.70s.
+
+## Session and sandbox verification
+
+Combined clean run with PostgreSQL enabled passed 12 tests in 161.45s. Media workflow 124.17s and story/interactive editing 20.22s. Checks include unknown principal, missing cookie, MFA, expiry, revocation, all six roles, absent membership, pagination and hidden sensitive fields. After adding the sandbox launcher test and optional dependency collection guard, reran all 11 non-media tests with PostgreSQL enabled in 17.65s. The two media tests were unchanged. The base venv separately collected ten local tests and skipped the optional tenant module as intended. No single 13-test run claimed.
+
+Browser verification used installed Chrome and Playwright Core 1.66.1. Both the isolated production bundle and development server passed navigation and cumulative counter checks. The checked-in script starts a new local API and Vite, verifies ten tabs, CSS, upload and publishing messages and a manual 100 -> 125 (+25) workflow. First script run warned of missing Tailwind sources. Fixed the working directory and reran with computed style assertion, no warning. Run `npm.cmd --prefix tests/browser ci` then `npm.cmd --prefix tests/browser test` with frontend dependencies installed and CLIPPER_TEST_PYTHON set to the absolute venv interpreter path. Browser checks do not contact providers.

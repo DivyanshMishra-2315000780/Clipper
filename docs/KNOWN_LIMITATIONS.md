@@ -9,3 +9,5 @@
 PostgreSQL is a separate foundation. No login or application role provisioning, verified OIDC principal, hosted API, full asset import or provider grants. The catalog importer hashes originals, does not copy them and expects a trusted frozen snapshot. The legacy editor still uses SQLite.
 
 The local analytics endpoint still scans historical samples, has no scheduled sync or per-tenant retention, and cannot repair ambiguous historical channel bindings. Live YouTube sync was not used. No earnings or performance guarantees.
+
+The session writer is not connected to a managed identity provider. There is no public sign-in, logout endpoint or tenant UI yet. No production role or credential provisioning. No three-channel transfer proof or live upload. The sandbox isolates local files but is not a network sandbox. Keep it loopback-only and free of credentials. Every run retains its isolated directory under .tmp.

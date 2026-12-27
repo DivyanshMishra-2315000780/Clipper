@@ -79,3 +79,30 @@ def test_missing_model_cannot_invent_transcript(monkeypatch):
     with pytest.raises(RuntimeError, match="Speech model unavailable"):
         video_analysis._transcribe_chunked(Path("fixture.mp4"), "fixture", 90, "en", 60)
     assert not list(config.settings.ensure_directories()["transcripts"].iterdir())
+
+
+def test_launcher_ignores_existing_configuration(tmp_path):
+    import os
+    import subprocess
+    import sys
+
+    # Execute in a separate interpreter to exercise the real import order.
+    (tmp_path / ".env.example").write_text("OPENAI_API_KEY=\nDATABASE_PATH=\n", encoding="utf-8")
+    marker = tmp_path / "owner.db"
+    marker.write_bytes(b"preserve")
+    code = """
+from pathlib import Path
+import sys
+from backend.sandbox import configure_sandbox
+root = Path(sys.argv[1])
+sandbox = configure_sandbox(root)
+from backend.config import settings, ENV_PATH
+from backend.database import init_db
+assert ENV_PATH.parent == settings.db_file.parent == settings.storage_dir.parent == sandbox
+assert not settings.openai_api_key and not settings.allow_youtube_downloads
+init_db()
+assert settings.db_file.is_file()
+"""
+    env = dict(os.environ, OPENAI_API_KEY="fake-marker", DATABASE_PATH=str(marker), STORAGE_ROOT=str(tmp_path))
+    subprocess.run([sys.executable, "-c", code, str(tmp_path)], env=env, check=True, timeout=30)
+    assert marker.read_bytes() == b"preserve"

@@ -15,3 +15,7 @@ After local checkpoint `b4f6909`, added requirements-tenant.txt, backend/tenant/
 ## Cumulative metrics repair
 
 After `0940fba`, changed backend/main.py, models.py, services/analytics_engine.py and video_analysis.py, AnalyticsPage.tsx and DashboardPage.tsx. Added tests/test_analytics.py. Verified the local API and dashboard against cumulative counters. API-sourced comparisons do not drive editing. Provider tests used isolated responses only.
+
+## Gate 2 - Workspace account reader
+
+After `1f08acf`, added backend/tenant/api.py, sessions.py, migration 0002_sessions.py, tenant API tests, backend/sandbox.py, browser smoke suite, README and tenant runbook. Verified locally against a dedicated PostgreSQL cluster with synthetic sessions. Legacy UI still reads its SQLite endpoints. No public login, hosted deployment or live approvals. Gate 2 remains open.

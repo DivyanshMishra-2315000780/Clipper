@@ -1,6 +1,12 @@
+import os
 from uuid import uuid4
 
 import pytest
+
+if not os.getenv("CLIPPER_TEST_PG_BIN"):
+    pytest.skip("Set CLIPPER_TEST_PG_BIN and install requirements-tenant.txt", allow_module_level=True)
+
+
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
@@ -17,6 +23,10 @@ def runtime(postgres):
         conn.exec_driver_sql("CREATE ROLE clipper_test_runtime NOLOGIN NOSUPERUSER NOBYPASSRLS")
         conn.exec_driver_sql("GRANT SELECT, INSERT ON workspaces, memberships, accounts, "
                              "legacy_sources, legacy_publications TO clipper_test_runtime")
+        conn.exec_driver_sql("GRANT SELECT ON login_sessions TO clipper_test_runtime")
+        conn.exec_driver_sql("CREATE ROLE clipper_test_identity NOLOGIN NOSUPERUSER NOBYPASSRLS")
+        conn.exec_driver_sql("GRANT SELECT ON users TO clipper_test_identity")
+        conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE(revoked_at, updated_at) ON login_sessions TO clipper_test_identity")
     restricted = create_engine(postgres.url, pool_size=1, max_overflow=0, hide_parameters=True)
 
     @event.listens_for(restricted, "connect")
@@ -119,3 +129,67 @@ def test_frozen_snapshot_replay_and_recovery(runtime, tmp_path):
         db.execute("UPDATE publish_queue SET scheduled_for='2026-12-28T05:30:00'")
     with pytest.raises(ValueError, match="Ambiguous timestamp"):
         run()
+
+
+def test_authenticated_accounts_api(runtime, postgres):
+    from http.cookies import SimpleCookie
+
+    from fastapi import Response
+    from fastapi.testclient import TestClient
+
+    from backend.tenant.api import create_app
+    from backend.tenant.sessions import COOKIE, issue_verified_session, revoke_session
+
+    wid, other = workspace(runtime), workspace(runtime)
+    with postgres.begin() as conn:
+        uid = conn.scalar(text("INSERT INTO users(issuer, subject) VALUES ('fixture','member') RETURNING id"))
+        conn.execute(text("INSERT INTO memberships(workspace_id,user_id,role) VALUES (:w,:u,'owner')"),
+                     {"w": wid, "u": uid})
+        for w, name in [(wid, "A"), (wid, "B"), (wid, "C"), (other, "private")]:
+            conn.execute(text("""INSERT INTO accounts(workspace_id,provider,external_id,label,timezone)
+                               VALUES (:w,'youtube',:name,:name,'UTC')"""), {"w": w, "name": name})
+
+    def session(mfa, subject="member"):
+        response = Response()
+        with postgres.begin() as conn:
+            conn.exec_driver_sql("SET LOCAL ROLE clipper_test_identity")
+            issue_verified_session(conn, response, issuer="fixture", subject=subject, mfa=mfa)
+        cookie = SimpleCookie(response.headers["set-cookie"])[COOKIE]
+        assert cookie["secure"] and cookie["httponly"] and cookie["path"] == "/" and not cookie["domain"]
+        return cookie.value
+
+    with pytest.raises(PermissionError):
+        session(True, "unknown")
+    url = f"/api/v1/workspaces/{wid}/accounts"
+    with TestClient(create_app(runtime), base_url="https://testserver") as client:
+        assert client.get(url, headers={"X-User-ID": str(uid)}).status_code == 401
+        client.cookies.set(COOKIE, session(False))
+        assert client.get(url).status_code == 403
+        expired = session(True)
+        with postgres.begin() as conn:
+            conn.exec_driver_sql("UPDATE login_sessions SET created_at=now()-interval '2 hours', "
+                                 "expires_at=now()-interval '1 hour'")
+        client.cookies.set(COOKIE, expired)
+        assert client.get(url).status_code == 401
+        token = session(True)
+        client.cookies.set(COOKIE, token)
+        page = client.get(url, params={"limit": 2})
+        assert page.status_code == 200, page.text
+        assert "no-store" in page.headers["cache-control"]
+        assert "token" not in page.text and "legacy_id" not in page.text
+        first = page.json()
+        second = client.get(url, params={"limit": 2, "cursor": first["next_cursor"]}).json()
+        assert second["next_cursor"] is None
+        assert {r["label"] for r in first["items"] + second["items"]} == {"A", "B", "C"}
+        assert client.get(f"/api/v1/workspaces/{other}/accounts").status_code == 404
+        assert client.get("/api/settings").status_code == 404
+        for role in ("administrator", "publisher", "editor", "analyst", "billing"):
+            with postgres.begin() as conn:
+                conn.execute(text("UPDATE memberships SET role=:role WHERE user_id=:uid"), {"role": role, "uid": uid})
+            assert client.get(url).status_code == (403 if role == "billing" else 200)
+        with postgres.begin() as conn:
+            conn.exec_driver_sql("SET LOCAL ROLE clipper_test_identity")
+            revoke_session(conn, token)
+        assert client.get(url).status_code == 401
+    with runtime.begin() as conn:
+        assert conn.scalar(text("SELECT count(*) FROM login_sessions")) == 0

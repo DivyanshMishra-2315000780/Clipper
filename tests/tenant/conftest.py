@@ -4,10 +4,9 @@ import secrets
 import shutil
 import socket
 import subprocess
-from pathlib import Path
 
 import pytest
-from sqlalchemy import URL, create_engine
+
 
 
 @pytest.fixture(scope="session")
@@ -15,6 +14,8 @@ def postgres(tmp_path_factory):
     bindir = os.environ.get("CLIPPER_TEST_PG_BIN")
     if not bindir:
         pytest.skip("Set CLIPPER_TEST_PG_BIN to run the isolated PostgreSQL rehearsal")
+    from sqlalchemy import URL, create_engine
+
     init = shutil.which("initdb", path=bindir)
     ctl = shutil.which("pg_ctl", path=bindir)
     assert init and ctl, "initdb and pg_ctl required in CLIPPER_TEST_PG_BIN"
