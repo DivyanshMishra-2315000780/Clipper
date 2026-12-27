@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import json
 import subprocess
 import time
@@ -90,7 +91,9 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
     # Isolate acceptance test DB so user's existing library is untouched
     monkeypatch.setattr(settings, "database_path", str(tmp_path / "test_clipforge.db"))
     # Use tiny whisper model during automated acceptance test for faster local execution
-    settings.whisper_model = "tiny"
+    model = Path(os.environ.get("CLIPPER_TEST_MODEL", "storage/models/faster-whisper-tiny")).resolve()
+    assert (model / "model.bin").is_file(), "Set CLIPPER_TEST_MODEL to a local faster-whisper directory"
+    monkeypatch.setattr(settings, "whisper_model", str(model))
     # Ensure FFmpeg & storage dirs
     f_bin, _ = get_ffmpeg_bins()
     assert f_bin
@@ -134,9 +137,11 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
         comp_r = client.post(f"/api/videos/upload/chunked/{up_id}/complete?auto_analyze=false")
         assert comp_r.status_code == 200
         vid60_id = comp_r.json()["video"]["id"]
+        assert not comp_r.json()["video"]["rights_verified"]
+        assert client.post(f"/api/videos/upload/chunked/{up_id}/complete").status_code == 409
         assert comp_r.json()["video"]["duration_seconds"] >= 3590.0
 
-        # Run chunked analysis on 60-min video (with energy fallback or tiny whisper chunks verified)
+        # Run chunked analysis on 60-min video (using real local speech weights)
         # Note: use 1800s chunks -> 2 chunks to prove multi-chunk 60-min processing completes cleanly
         az60 = client.post(f"/api/videos/{vid60_id}/analyze", json={"chunk_seconds": 1800, "include_vision": False})
         assert az60.status_code == 200
@@ -147,17 +152,22 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
         job60 = _wait_for_job(client, az60.json()["job"]["id"], timeout_s=240)
         assert job60["status"] == "completed", f"60-min job failed: {job60}"
 
+        transcript = client.get(f"/api/videos/{vid60_id}").json()["transcript"]
+        assert transcript["engine_used"] == "faster-whisper" and transcript["chunk_count"] == 2
+
         # 4. Upload spoken multi-scene video & run full AI Video Analysis
         with open(spoken_mp4, "rb") as vf:
             up_r = client.post("/api/videos/upload", files={"files": ("spoken_demo.mp4", vf, "video/mp4")}, data={"auto_analyze": "true"})
         assert up_r.status_code == 200
         vid_id = up_r.json()["uploaded"][0]["video"]["id"]
+        assert not up_r.json()["uploaded"][0]["video"]["rights_verified"]
         az_job_id = up_r.json()["uploaded"][0]["job"]["id"]
         az_job = _wait_for_job(client, az_job_id, timeout_s=240)
         assert az_job["status"] == "completed", f"Spoken analysis failed: {az_job}"
 
         detail = client.get(f"/api/videos/{vid_id}").json()
-        assert detail["transcript"] is not None
+        assert detail["transcript"]["engine_used"] == "faster-whisper"
+        assert any(s["words"] for s in detail["transcript"]["segments"])
         assert len(detail["video"]["speakers"]) >= 1
         assert len(detail["video"]["timeline"]) >= 1
         assert len(detail["scenes"]) >= 1
@@ -223,7 +233,7 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
             json={"url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "confirm_reuse_permission": False},
         )
         # Either 403 (rights blocked) or 400 (if offline) — never silently accepted!
-        assert yt_block.status_code in (400, 403)
+        assert yt_block.status_code == 403
 
         # 8. Discovery, Accounts, Approval-based Publishing, Duplicate Prevention & 12h Expiration
         disc = client.get("/api/discovery").json()
@@ -238,6 +248,10 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
         pub_items = q_snap.json()["queued"]
         assert len(pub_items) == 2
 
+        yt_pub = next(p for p in pub_items if p["platform"] == "youtube")
+        assert client.post(f"/api/publishing/queue/{yt_pub['id']}/approve").status_code == 403
+        assert client.post(f"/api/publishing/queue/{yt_pub['id']}/cancel").status_code == 200
+        assert client.post(f"/api/publishing/queue/{yt_pub['id']}/retry").status_code == 403
         # Duplicate prevention check
         dup = client.post("/api/publishing/queue", json={"clip_id": clips[0]["id"], "platforms": ["snapchat"]})
         assert dup.status_code == 409
@@ -252,6 +266,9 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
         assert app_r.status_code == 200
         pub_job = _wait_for_job(client, app_r.json()["job"]["id"], timeout_s=30)
         assert pub_job["status"] == "completed"
+        exported = next(q for q in client.get("/api/publishing/queue").json() if q["id"] == snap_pub["id"])
+        assert exported["status"] == "export_ready"
+        assert (Path(exported["export_bundle_path"]) / "spotlight_video.mp4").is_file()
 
         # Test 12-hour authorization expiration enforcement
         expired_iso = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()

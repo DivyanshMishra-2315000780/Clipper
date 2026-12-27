@@ -1,0 +1,7 @@
+# Known limitations
+
+- No hosted authentication, tenant API, verified licenses, provider-ready delivery, billing, live analytics certification or staging deployment. Do not expose legacy endpoints publicly.
+- Legacy remote queue entries are drafts. Scheduling is unavailable. Spotlight produces local bundles. Do not restart old workers against a live library during a rehearsal.
+- File validation checks metadata and chunk integrity by length. Full sandboxed decode, source checksums on direct upload, crash reconciliation between rename and commit and distributed upload locking remain open.
+- The strict workflow requires Windows speech synthesis, FFmpeg and real tiny model files. Only CPU inference checked. No licensed editorial benchmark or quality guarantee.
+- Existing Git history includes generated subtitles, transcripts and thumbnails. No content removed. The environment and build copies under .tmp are local only.

@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS videos (
     audio_path TEXT,
     source_type TEXT NOT NULL DEFAULT 'upload',
     source_url TEXT,
-    rights_verified INTEGER NOT NULL DEFAULT 1,
+    rights_verified INTEGER NOT NULL DEFAULT 0,
     rights_details_json TEXT DEFAULT '{}',
     duration_seconds REAL DEFAULT 0,
     width INTEGER DEFAULT 0,

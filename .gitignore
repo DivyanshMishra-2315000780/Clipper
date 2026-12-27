@@ -1,3 +1,9 @@
+# Never track new runtime artifacts or database sidecars
+/storage/
+*.tsbuildinfo
+*.db-wal
+*.db-shm
+
 # Node dependencies
 node_modules/
 .next/

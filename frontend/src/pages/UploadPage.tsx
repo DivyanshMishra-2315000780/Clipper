@@ -49,7 +49,7 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
       }
 
       for (const f of largeFiles) {
-        const resumeKey = `clipforge_upload_${f.name}_${f.size}`;
+        const resumeKey = `clipforge_upload_${f.name}_${f.size}_${f.lastModified}`;
         let uploadId = localStorage.getItem(resumeKey);
         let receivedSet = new Set<number>();
         let totalChunks = Math.ceil(f.size / CHUNK_SIZE);
@@ -187,14 +187,14 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
             <h2 className="text-base font-semibold text-white">Import Authorized YouTube Source</h2>
           </div>
           <p className="text-xs text-slate-400">
-            Checks source accessibility, license, and comment timestamps before importing. Standard YouTube licenses require ownership or reuse permission.
+            Upload an authorized master for editing. URL downloads are off by default. A license check alone cannot authorize a download.
           </p>
 
           <div className="flex gap-2">
             <input
               type="text"
               value={ytUrl}
-              onChange={(e) => setYtUrl(e.target.value)}
+              onChange={(e) => { setYtUrl(e.target.value); setYtCheck(null); setConfirmReuse(false); }}
               placeholder="https://www.youtube.com/watch?v=..."
               className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500"
             />
@@ -238,10 +238,10 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
                 </span>
                 <button
                   onClick={handleImportYoutube}
-                  disabled={ytBusy || (!ytCheck.reuse_permitted && !confirmReuse)}
+                  disabled={ytBusy || !confirmReuse || !ytCheck.reuse_permitted || !ytCheck.downloads_enabled}
                   className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-40"
                 >
-                  Import & Analyze
+                  {ytCheck.downloads_enabled ? "Import & Analyze" : "Downloads disabled"}
                 </button>
               </div>
             </div>

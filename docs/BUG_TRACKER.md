@@ -1,0 +1,13 @@
+# Defects and evidence
+
+|Priority|Finding|State|
+|---|---|---|
+|P0|Tests pointed media and configuration at developer storage|Isolated before collection, verified locally|
+|P0|Media endpoint accepted root and internal directories. Settings accepted storage and key overrides. Credential masks included secret fragments|Restricted locally, still requires authentication for hosting|
+|P0|Incomplete chunk sets, invalid streams and upload-based rights claims|Local validation added. Evidence workflow outstanding|
+|P0|Placeholder speech could become an edit|Missing weights now fail. Cached fallback excluded from analysis and render paths|
+|P0|Second YouTube row rejected by SQLite unique platform|Reproduced. Replace in tenant store without changing live SQLite|
+|P0|Schedules sent immediately, cancelled drafts revivable, provider IDs mistaken for publication|Unsafe external path held, local approval transitions guarded. Dispatcher and verification outstanding|
+|P0|Snapshots 100 then 125 produce 225|Reproduced on original code|
+|P1|Daemon workers, global authorization, platform OAuth state and incomplete revocation|Local only. Requires independent durable processing|
+|P1|Broad dependency ranges, unverified external releases and tracked generated artifacts|Open|

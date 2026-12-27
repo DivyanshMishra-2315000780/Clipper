@@ -305,10 +305,9 @@ def create_snapchat_export_bundle(pub_item: Dict[str, Any]) -> Path:
     bundle_dir = dirs["exports"] / f"snapchat_{pub_item['id']}"
     bundle_dir.mkdir(parents=True, exist_ok=True)
     media = Path(pub_item["media_path"])
-    if media.exists():
-        shutil.copy2(media, bundle_dir / "spotlight_video.mp4")
+    shutil.copy2(media, bundle_dir / "spotlight_video.mp4")
     thumb = Path(pub_item.get("thumbnail_path") or "")
-    if thumb.exists():
+    if thumb.is_file():
         shutil.copy2(thumb, bundle_dir / "cover_thumbnail.jpg")
     meta = json.loads(pub_item.get("metadata_json") or "{}")
     (bundle_dir / "metadata.json").write_text(
@@ -348,7 +347,7 @@ def enqueue_publish_item(
     """Queue a clip or longform video for publishing with duplicate prevention."""
     c_hash = compute_content_hash(media_path, title)
     auth = get_publishing_auth_status()
-    initial_status = "approved" if (auth["mode"] == "autonomous" and auth["is_authorized"]) else "pending_approval"
+    initial_status = "approved" if (platform == "snapchat" and not scheduled_for and auth["mode"] == "autonomous" and auth["is_authorized"]) else "pending_approval"
 
     with db_session() as conn:
         dup = conn.execute(
@@ -402,52 +401,56 @@ def publish_item_job(
     payload: Dict[str, Any],
     progress_cb: Callable[[float, str], None],
 ) -> Dict[str, Any]:
-    """Execute platform publishing strictly within 12-hour authorization and official OAuth APIs."""
-    is_manual = bool(payload.get("manual_trigger", False))
-    allowed, reason = can_execute_publish(is_manual_trigger=is_manual)
-    if not allowed:
-        with db_session() as conn:
+    """Legacy grants and upload flags cannot authorize an external transfer."""
+    allowed, reason = can_execute_publish(is_manual_trigger=bool(payload.get("manual_trigger")))
+    with db_session() as conn:
+        row = conn.execute("SELECT * FROM publish_queue WHERE id = ?", (pub_id,)).fetchone()
+        if not row or row["status"] != "approved":
+            raise InterruptedError("Item is no longer approved")
+        pub = dict(row)
+        if pub["platform"] != "snapchat" or pub["scheduled_for"]:
+            allowed, reason = False, "Held for rights, destination and schedule review"
+        if not allowed:
             conn.execute(
-                "UPDATE publish_queue SET status = 'pending_approval', error_message = ? WHERE id = ?",
+                "UPDATE publish_queue SET status = 'pending_approval', error_message = ? WHERE id = ? AND status = 'approved'",
                 (reason, pub_id),
             )
-        raise RuntimeError(reason)
+        else:
+            claimed = conn.execute(
+                "UPDATE publish_queue SET status = 'publishing', attempts = attempts + 1 WHERE id = ? AND status = 'approved'",
+                (pub_id,),
+            )
+            if not claimed.rowcount:
+                raise InterruptedError("Approval withdrawn")
+    if not allowed:
+        raise InterruptedError(reason)
 
-    with db_session() as conn:
-        p_row = conn.execute("SELECT * FROM publish_queue WHERE id = ?", (pub_id,)).fetchone()
-        if not p_row:
-            raise ValueError(f"Publish item {pub_id} not found")
-        pub = dict(p_row)
-        acct_row = conn.execute("SELECT * FROM social_accounts WHERE platform = ?", (pub["platform"],)).fetchone()
-        acct = dict(acct_row) if acct_row else {}
-        conn.execute(
-            "UPDATE publish_queue SET status = 'publishing', attempts = attempts + 1, upload_progress = 10 WHERE id = ?",
-            (pub_id,),
-        )
-
-    platform = pub["platform"]
-    media_path = Path(pub["media_path"])
-    if not media_path.exists():
-        raise FileNotFoundError(f"Exported media missing: {media_path}")
-
-    progress_cb(20.0, f"Preparing {platform} publish payload...")
-
-    # Snapchat export-ready workflow when direct API isn't connected
-    if platform == "snapchat" and acct.get("status") != "connected":
+    try:
+        progress_cb(20.0, "Preparing local Spotlight export...")
+        if not Path(pub["media_path"]).is_file():
+            raise FileNotFoundError("Rendered media missing")
         bundle = create_snapchat_export_bundle(pub)
         with db_session() as conn:
-            conn.execute(
-                """
-                UPDATE publish_queue
-                SET status = 'export_ready', upload_progress = 100, export_bundle_path = ?,
-                    error_message = 'Snapchat direct API unavailable; export-ready Spotlight bundle created.'
-                WHERE id = ?
-                """,
+            saved = conn.execute(
+                """UPDATE publish_queue SET status = 'export_ready', upload_progress = 100,
+                   export_bundle_path = ?, error_message = NULL WHERE id = ? AND status = 'publishing'""",
                 (str(bundle), pub_id),
             )
-        progress_cb(100.0, "Snapchat export-ready Spotlight bundle created")
+            if not saved.rowcount:
+                raise InterruptedError("Export authorization withdrawn")
         return {"status": "export_ready", "bundle_path": str(bundle)}
+    except Exception:
+        with db_session() as conn:
+            conn.execute(
+                "UPDATE publish_queue SET status = 'failed', error_message = 'Local export interrupted' "
+                "WHERE id = ? AND status = 'publishing'", (pub_id,),
+            )
+        raise
 
+
+def _legacy_provider_transfer(pub: Dict[str, Any], acct: Dict[str, Any], progress_cb: Callable) -> Dict[str, Any]:
+    """Retain adapter code for contract migration. Never register as a worker."""
+    platform, pub_id, media_path = pub["platform"], pub["id"], Path(pub["media_path"])
     if acct.get("status") != "connected" or not acct.get("encrypted_access_token"):
         err = f"{platform.title()} account is not connected via OAuth. Connect in Connected Accounts first."
         with db_session() as conn:

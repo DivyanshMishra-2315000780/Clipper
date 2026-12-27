@@ -67,7 +67,10 @@ export const PublishingQueuePage: React.FC<Props> = ({ queue, authorization, onR
         </div>
       </div>
 
-      {/* Queue List */}
+      <p className="text-sm text-amber-200">
+        External posts stay in draft until rights and destination approvals can be verified.
+        Snapchat creates a local export only. Scheduled transfers are unavailable.
+      </p>
       <div className="bg-panel border border-slate-800/90 rounded-xl p-5">
         <h2 className="text-base font-semibold text-white mb-4">Publishing Queue ({queue.length})</h2>
         {queue.length === 0 ? (
@@ -116,15 +119,15 @@ export const PublishingQueuePage: React.FC<Props> = ({ queue, authorization, onR
                 </div>
 
                 <div className="flex items-center gap-2 text-xs">
-                  {(q.status === 'pending_approval' || q.status === 'approved') && (
+                  {q.platform === 'snapchat' && q.status === 'pending_approval' && (
                     <button
                       onClick={() => handleAction(() => api.approvePublish(q.id))}
                       className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold inline-flex items-center gap-1"
                     >
-                      <Check className="w-3.5 h-3.5" /> Approve & Publish
+                      <Check className="w-3.5 h-3.5" /> Create export
                     </button>
                   )}
-                  {q.status === 'failed' && (
+                  {q.platform === 'snapchat' && q.status === 'failed' && (
                     <button
                       onClick={() => handleAction(() => api.retryPublish(q.id))}
                       className="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 inline-flex items-center gap-1"
@@ -132,7 +135,7 @@ export const PublishingQueuePage: React.FC<Props> = ({ queue, authorization, onR
                       <RefreshCw className="w-3.5 h-3.5" /> Retry
                     </button>
                   )}
-                  {q.status !== 'published' && q.status !== 'cancelled' && (
+                  {['pending_approval', 'approved', 'failed', 'scheduled'].includes(q.status) && (
                     <button
                       onClick={() => handleAction(() => api.cancelPublish(q.id))}
                       className="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 inline-flex items-center gap-1"

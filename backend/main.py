@@ -4,19 +4,21 @@ from __future__ import annotations
 
 import json
 import mimetypes
-import shutil
 import uuid
+from threading import Lock
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import aiofiles
+from starlette.concurrency import run_in_threadpool
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.config import (
+    SECRET_ENV_KEYS,
     get_masked_env_status,
     settings,
     update_env_values,
@@ -87,6 +89,8 @@ def _youtube_import_job(
     payload: Dict[str, Any],
     progress_cb: Any,
 ) -> Dict[str, Any]:
+    if not settings.allow_youtube_downloads:
+        raise ValueError("YouTube downloads are disabled. Upload an authorized master.")
     url = payload["url"]
     dirs = settings.ensure_directories()
     try:
@@ -147,7 +151,7 @@ app = FastAPI(title="ClipForge AI API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origin_list + ["*"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -239,12 +243,13 @@ def trigger_emergency_stop() -> Dict[str, Any]:
 @app.get("/api/media/{folder}/{filename}")
 def serve_media(folder: str, filename: str):
     dirs = settings.ensure_directories()
-    if folder not in dirs:
+    if folder not in {"clips", "longform", "thumbnails", "originals", "exports", "subtitles", "audio"}:
         raise HTTPException(status_code=404, detail="Unknown media folder")
-    # Support nested snapchat bundle folders safely
+    if Path(filename).name != filename or ":" in filename or filename.startswith("."):
+        raise HTTPException(status_code=404, detail="Unknown media folder")
     base = dirs[folder].resolve()
     target = (base / filename).resolve()
-    if not str(target).startswith(str(base)) or not target.exists() or not target.is_file():
+    if target.parent != base or not target.is_file() or target.name != filename:
         raise HTTPException(status_code=404, detail="File not found")
     mime, _ = mimetypes.guess_type(str(target))
     return FileResponse(path=str(target), media_type=mime or "application/octet-stream", filename=target.name)
@@ -257,7 +262,7 @@ def download_clip_export(clip_id: str):
     if not row:
         raise HTTPException(status_code=404, detail="Clip not found")
     p = Path(row["export_path"] or row["edited_clip_path"] or "")
-    if not p.exists():
+    if not p.is_file():
         raise HTTPException(status_code=404, detail="Exported file missing")
     return FileResponse(path=str(p), media_type="video/mp4", filename=f"{clip_id}.mp4")
 
@@ -330,6 +335,13 @@ def get_video_detail(video_id: str) -> Dict[str, Any]:
     }
 
 
+def _probe_upload(path: Path) -> Dict[str, Any]:
+    info = probe_video(path)
+    if not all(info[key] > 0 for key in ("width", "height", "duration_seconds")):
+        raise ValueError("A video stream with positive duration is required")
+    return info
+
+
 @app.post("/api/videos/upload")
 async def upload_videos(
     files: List[UploadFile] = File(...),
@@ -353,7 +365,7 @@ async def upload_videos(
                 await out.write(chunk)
 
         try:
-            info = probe_video(dest_path)
+            info = _probe_upload(dest_path)
         except Exception as exc:
             dest_path.unlink(missing_ok=True)
             errors.append({"filename": orig_name, "error": f"Invalid video file: {exc}"})
@@ -368,7 +380,7 @@ async def upload_videos(
                     id, title, filename, file_path, source_type, rights_verified,
                     rights_details_json, duration_seconds, width, height, fps,
                     file_size_bytes, format, status, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, 'upload', 1, ?, ?, ?, ?, ?, ?, ?, 'uploaded', ?, ?)
+                ) VALUES (?, ?, ?, ?, 'upload', 0, ?, ?, ?, ?, ?, ?, ?, 'uploaded', ?, ?)
                 """,
                 (
                     video_id,
@@ -430,84 +442,112 @@ def get_chunked_upload_status(upload_id: str) -> Dict[str, Any]:
     return d
 
 
+# Local mode runs in one process. Bound lock memory while serializing writes
+# and finalization for the same session without blocking unrelated probes.
+_upload_locks = [Lock() for _ in range(64)]
+
+
+def _open_upload(upload_id: str):
+    with db_session() as conn:
+        row = conn.execute("SELECT * FROM upload_sessions WHERE upload_id = ?", (upload_id,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Upload session not found")
+    if row["status"] != "in_progress":
+        raise HTTPException(409, "Upload session is closed")
+    return row
+
+
 @app.post("/api/videos/upload/chunked/{upload_id}/chunk")
 async def upload_chunk(
     upload_id: str,
     chunk_index: int = Form(...),
     chunk: UploadFile = File(...),
 ) -> Dict[str, Any]:
-    with db_session() as conn:
-        row = conn.execute("SELECT * FROM upload_sessions WHERE upload_id = ?", (upload_id,)).fetchone()
-    if not row:
-        raise HTTPException(status_code=404, detail="Upload session not found")
+    row = await run_in_threadpool(_open_upload, upload_id)
+    if not 0 <= chunk_index < row["total_chunks"]:
+        raise HTTPException(422, "Invalid chunk index")
+    offset = chunk_index * row["chunk_size"]
+    expected = min(row["chunk_size"], row["total_size"] - offset)
+    data = await chunk.read(expected + 1)
+    if len(data) != expected:
+        raise HTTPException(422, "Chunk length does not match upload declaration")
+    return await run_in_threadpool(_write_chunk, upload_id, chunk_index, data)
 
-    temp_path = Path(row["temp_path"])
-    temp_path.parent.mkdir(parents=True, exist_ok=True)
-    chunk_size = int(row["chunk_size"])
-    data = await chunk.read()
 
-    mode = "r+b" if temp_path.exists() else "wb"
-    with open(temp_path, mode) as f:
-        f.seek(chunk_index * chunk_size)
-        f.write(data)
-
-    received = set(json.loads(row["received_chunks_json"] or "[]"))
-    received.add(chunk_index)
-    sorted_rec = sorted(received)
-    with db_session() as conn:
-        conn.execute(
-            "UPDATE upload_sessions SET received_chunks_json = ?, updated_at = ? WHERE upload_id = ?",
-            (json.dumps(sorted_rec), utc_now_iso(), upload_id),
-        )
-    return {"upload_id": upload_id, "received_chunks": sorted_rec, "total_chunks": row["total_chunks"]}
+def _write_chunk(upload_id: str, index: int, data: bytes) -> Dict[str, Any]:
+    with _upload_locks[hash(upload_id) % len(_upload_locks)]:
+        row = _open_upload(upload_id)
+        path = Path(row["temp_path"])
+        received = set(json.loads(row["received_chunks_json"] or "[]")) if path.exists() else set()
+        with path.open("r+b" if path.exists() else "wb") as stream:
+            stream.seek(index * row["chunk_size"])
+            stream.write(data)
+        received.add(index)
+        indexes = sorted(received)
+        with db_session() as conn:
+            conn.execute(
+                "UPDATE upload_sessions SET received_chunks_json = ?, updated_at = ? WHERE upload_id = ?",
+                (json.dumps(indexes), utc_now_iso(), upload_id),
+            )
+        return {"upload_id": upload_id, "received_chunks": indexes, "total_chunks": row["total_chunks"]}
 
 
 @app.post("/api/videos/upload/chunked/{upload_id}/complete")
 def complete_chunked_upload(upload_id: str, auto_analyze: bool = True) -> Dict[str, Any]:
-    with db_session() as conn:
-        row = conn.execute("SELECT * FROM upload_sessions WHERE upload_id = ?", (upload_id,)).fetchone()
-    if not row:
-        raise HTTPException(status_code=404, detail="Upload session not found")
+    with _upload_locks[hash(upload_id) % len(_upload_locks)]:
+        return _finish_upload(upload_id, auto_analyze)
 
+
+def _finish_upload(upload_id: str, auto_analyze: bool) -> Dict[str, Any]:
+    row = _open_upload(upload_id)
     temp_path = Path(row["temp_path"])
-    if not temp_path.exists():
-        raise HTTPException(status_code=400, detail="Uploaded file data missing")
+    received = json.loads(row["received_chunks_json"] or "[]")
+    if (len(received) != row["total_chunks"] or any(i != v for i, v in enumerate(received))
+            or not temp_path.is_file() or temp_path.stat().st_size != row["total_size"]):
+        raise HTTPException(409, "Upload incomplete. Resume missing chunks before completing.")
+    try:
+        info = _probe_upload(temp_path)
+    except ValueError as exc:
+        raise HTTPException(422, "Invalid video stream. Replace the file and retry.") from exc
 
     ext = Path(row["filename"]).suffix.lower()
     dirs = settings.ensure_directories()
     video_id = f"vid_{uuid.uuid4().hex[:12]}"
     dest_path = dirs["originals"] / f"{video_id}{ext}"
-    shutil.move(str(temp_path), str(dest_path))
-
-    info = probe_video(dest_path)
     now = utc_now_iso()
     title = Path(row["filename"]).stem.replace("_", " ").strip()
-    with db_session() as conn:
-        conn.execute(
-            """
-            INSERT INTO videos (
-                id, title, filename, file_path, source_type, rights_verified, rights_details_json,
-                duration_seconds, width, height, fps, file_size_bytes, format, status, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, 'upload', 1, ?, ?, ?, ?, ?, ?, ?, 'uploaded', ?, ?)
-            """,
-            (
-                video_id,
-                title,
-                row["filename"],
-                str(dest_path),
-                json.dumps({"reason": "Chunked resumable upload"}),
-                info["duration_seconds"],
-                info["width"],
-                info["height"],
-                info["fps"],
-                info["file_size_bytes"],
-                info["format"],
-                now,
-                now,
-            ),
-        )
-        conn.execute("UPDATE upload_sessions SET status = 'completed', updated_at = ? WHERE upload_id = ?", (now, upload_id))
-        v_row = dict(conn.execute("SELECT * FROM videos WHERE id = ?", (video_id,)).fetchone())
+    temp_path.rename(dest_path)
+    try:
+        with db_session() as conn:
+            conn.execute(
+                """
+                INSERT INTO videos (
+                    id, title, filename, file_path, source_type, rights_verified, rights_details_json,
+                    duration_seconds, width, height, fps, file_size_bytes, format, status, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, 'upload', 0, ?, ?, ?, ?, ?, ?, ?, 'uploaded', ?, ?)
+                """,
+                (
+                    video_id,
+                    title,
+                    row["filename"],
+                    str(dest_path),
+                    json.dumps({"reason": "Chunked resumable upload"}),
+                    info["duration_seconds"],
+                    info["width"],
+                    info["height"],
+                    info["fps"],
+                    info["file_size_bytes"],
+                    info["format"],
+                    now,
+                    now,
+                ),
+            )
+            conn.execute("UPDATE upload_sessions SET status = 'completed', updated_at = ? WHERE upload_id = ?", (now, upload_id))
+            v_row = dict(conn.execute("SELECT * FROM videos WHERE id = ?", (video_id,)).fetchone())
+
+    except Exception:
+        dest_path.rename(temp_path)
+        raise
 
     job = worker_queue.enqueue("analyze_video", video_id, {"include_vision": True}) if auto_analyze else None
     return {"video": v_row, "job": job}
@@ -517,19 +557,21 @@ def complete_chunked_upload(upload_id: str, auto_analyze: bool = True) -> Dict[s
 def check_youtube_url(req: YouTubeImportRequest) -> Dict[str, Any]:
     try:
         meta = check_youtube_source_and_intel(req.url, confirm_reuse_permission=req.confirm_reuse_permission)
-        return meta
+        return {**meta, "downloads_enabled": settings.allow_youtube_downloads}
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.post("/api/videos/youtube/import")
 def import_youtube_url(req: YouTubeImportRequest) -> Dict[str, Any]:
+    if not settings.allow_youtube_downloads:
+        raise HTTPException(403, "YouTube downloads are disabled. Upload an authorized master.")
     try:
         meta = check_youtube_source_and_intel(req.url, confirm_reuse_permission=req.confirm_reuse_permission)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
-    if not meta["reuse_permitted"]:
+    if not req.confirm_reuse_permission or not meta["reuse_permitted"]:
         raise HTTPException(
             status_code=403,
             detail={
@@ -547,7 +589,7 @@ def import_youtube_url(req: YouTubeImportRequest) -> Dict[str, Any]:
             INSERT INTO videos (
                 id, title, filename, file_path, source_type, source_url, rights_verified,
                 rights_details_json, duration_seconds, status, created_at, updated_at
-            ) VALUES (?, ?, ?, '', 'youtube', ?, 1, ?, ?, 'downloading', ?, ?)
+            ) VALUES (?, ?, ?, '', 'youtube', ?, 0, ?, ?, 'downloading', ?, ?)
             """,
             (
                 video_id,
@@ -918,7 +960,9 @@ def list_publish_queue() -> List[Dict[str, Any]]:
 
 @app.post("/api/publishing/queue")
 def add_to_publish_queue(req: QueuePublishRequest) -> Dict[str, Any]:
-    if not req.clip_id and not req.longform_id:
+    if req.scheduled_for is not None:
+        raise HTTPException(422, "Scheduled transfers require the due dispatcher. Save a draft without a time.")
+    if bool(req.clip_id) == bool(req.longform_id):
         raise HTTPException(status_code=400, detail="Provide clip_id or longform_id")
 
     with db_session() as conn:
@@ -942,12 +986,11 @@ def add_to_publish_queue(req: QueuePublishRequest) -> Dict[str, Any]:
             thumb_path = item["thumbnail_path"]
             meta = {"keywords": json.loads(item["seo_keywords_json"] or "[]")}
 
-    if not media_path or not Path(media_path).exists():
+    if not media_path or not Path(media_path).is_file():
         raise HTTPException(status_code=400, detail="Rendered video file missing; render before queuing.")
 
     queued = []
     errors = []
-    auth = get_publishing_auth_status()
     for plat in req.platforms:
         try:
             q_item = enqueue_publish_item(
@@ -961,7 +1004,7 @@ def add_to_publish_queue(req: QueuePublishRequest) -> Dict[str, Any]:
                 metadata=meta,
                 scheduled_for=req.scheduled_for,
             )
-            if auth["mode"] == "autonomous" and auth["is_authorized"]:
+            if q_item["status"] == "approved":
                 worker_queue.enqueue("publish_item", q_item["id"], {"manual_trigger": False})
             queued.append(q_item)
         except ValueError as exc:
@@ -972,34 +1015,39 @@ def add_to_publish_queue(req: QueuePublishRequest) -> Dict[str, Any]:
     return {"queued": queued, "errors": errors}
 
 
-@app.post("/api/publishing/queue/{pub_id}/approve")
-def approve_and_publish(pub_id: str) -> Dict[str, Any]:
+def _approve_export(pub_id: str, expected: str) -> Dict[str, Any]:
     with db_session() as conn:
         row = conn.execute("SELECT * FROM publish_queue WHERE id = ?", (pub_id,)).fetchone()
         if not row:
-            raise HTTPException(status_code=404, detail="Publish item not found")
-        conn.execute("UPDATE publish_queue SET status = 'approved' WHERE id = ?", (pub_id,))
-    job = worker_queue.enqueue("publish_item", pub_id, {"manual_trigger": True})
-    return {"approved": pub_id, "job": job}
+            raise HTTPException(404, "Publish item not found")
+        if row["platform"] != "snapchat":
+            raise HTTPException(403, "External delivery requires verified rights and a destination-specific approval.")
+        if row["scheduled_for"] or row["status"] != expected:
+            raise HTTPException(409, "Item is scheduled or no longer eligible for this action.")
+        changed = conn.execute(
+            "UPDATE publish_queue SET status = 'approved', error_message = NULL WHERE id = ? AND status = ?",
+            (pub_id, expected),
+        )
+        if not changed.rowcount:
+            raise HTTPException(409, "Queue item changed. Refresh and try again.")
+    return worker_queue.enqueue("publish_item", pub_id, {"manual_trigger": True})
+
+
+@app.post("/api/publishing/queue/{pub_id}/approve")
+def approve_and_publish(pub_id: str) -> Dict[str, Any]:
+    return {"approved": pub_id, "job": _approve_export(pub_id, "pending_approval")}
 
 
 @app.post("/api/publishing/queue/{pub_id}/retry")
 def retry_publish(pub_id: str) -> Dict[str, Any]:
-    with db_session() as conn:
-        cur = conn.execute(
-            "UPDATE publish_queue SET status = 'approved', error_message = NULL WHERE id = ?", (pub_id,)
-        )
-        if cur.rowcount == 0:
-            raise HTTPException(status_code=404, detail="Publish item not found")
-    job = worker_queue.enqueue("publish_item", pub_id, {"manual_trigger": True})
-    return {"retried": pub_id, "job": job}
+    return {"retried": pub_id, "job": _approve_export(pub_id, "failed")}
 
 
 @app.post("/api/publishing/queue/{pub_id}/cancel")
 def cancel_publish(pub_id: str) -> Dict[str, Any]:
     with db_session() as conn:
         cur = conn.execute(
-            "UPDATE publish_queue SET status = 'cancelled' WHERE id = ? AND status != 'published'", (pub_id,)
+            "UPDATE publish_queue SET status = 'cancelled' WHERE id = ? AND status IN ('pending_approval','approved','scheduled','failed')", (pub_id,)
         )
         if cur.rowcount == 0:
             raise HTTPException(status_code=400, detail="Cannot cancel published or missing item")
@@ -1091,6 +1139,11 @@ def get_settings_endpoint() -> Dict[str, Any]:
 
 @app.put("/api/settings")
 def update_settings_endpoint(req: SettingsUpdateRequest) -> Dict[str, Any]:
+    editable = (SECRET_ENV_KEYS - {"TOKEN_ENCRYPTION_KEY"}) | {
+        "LLM_PROVIDER", "LLM_MODEL", "OLLAMA_BASE_URL", "THUMBNAIL_PROVIDER", "WHISPER_MODEL",
+    }
+    if any(k not in editable or any(c in v for c in "\r\n\0") for k, v in (req.env_updates or {}).items()):
+        raise HTTPException(422, "Unsupported configuration change")
     if req.app_settings:
         for k, v in req.app_settings.items():
             set_app_setting(k, v)

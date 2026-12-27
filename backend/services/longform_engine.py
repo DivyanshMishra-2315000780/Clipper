@@ -211,6 +211,8 @@ def generate_longform_job(
         v_row = conn.execute("SELECT * FROM videos WHERE id = ?", (project["video_id"],)).fetchone()
         video = dict(v_row)
         t_row = conn.execute("SELECT * FROM transcripts WHERE video_id = ?", (project["video_id"],)).fetchone()
+        if t_row and t_row["engine_used"] == "audio-energy-fallback":
+            raise ValueError("Placeholder transcript. Run analysis again with a speech model.")
         segments = json.loads(t_row["segments_json"]) if t_row else []
         hl_rows = conn.execute(
             "SELECT * FROM highlights WHERE video_id = ? ORDER BY ai_score DESC", (project["video_id"],)

@@ -87,6 +87,8 @@ def generate_shorts_cycle_job(
         video = dict(v_row)
 
         t_row = conn.execute("SELECT * FROM transcripts WHERE video_id = ?", (video_id,)).fetchone()
+        if t_row and t_row["engine_used"] == "audio-energy-fallback":
+            raise ValueError("Placeholder transcript. Run analysis again with a speech model.")
         segments = json.loads(t_row["segments_json"]) if t_row else []
 
         hl_rows = conn.execute("SELECT * FROM highlights WHERE video_id = ? ORDER BY ai_score DESC", (video_id,)).fetchall()
@@ -267,6 +269,8 @@ def regenerate_single_clip_job(
         v_row = conn.execute("SELECT * FROM videos WHERE id = ?", (clip["video_id"],)).fetchone()
         video = dict(v_row)
         t_row = conn.execute("SELECT * FROM transcripts WHERE video_id = ?", (clip["video_id"],)).fetchone()
+        if t_row and t_row["engine_used"] == "audio-energy-fallback":
+            raise ValueError("Placeholder transcript. Run analysis again with a speech model.")
         segments = json.loads(t_row["segments_json"]) if t_row else []
 
     s_t = float(payload.get("start_time") if payload.get("start_time") is not None else clip["start_time"])

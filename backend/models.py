@@ -14,8 +14,8 @@ class YouTubeImportRequest(BaseModel):
 
 class ChunkedUploadInitRequest(BaseModel):
     filename: str
-    total_size: int
-    chunk_size: int = 5 * 1024 * 1024
+    total_size: int = Field(gt=0, le=1024**4)
+    chunk_size: int = Field(default=5 * 1024 * 1024, gt=0, le=64 * 1024**2)
 
 
 class AnalyzeRequest(BaseModel):

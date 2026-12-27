@@ -14,7 +14,7 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-ENV_PATH = PROJECT_ROOT / ".env"
+ENV_PATH = Path(os.environ.get("CLIPPER_ENV_FILE", PROJECT_ROOT / ".env")).resolve()
 
 if ENV_PATH.exists():
     load_dotenv(ENV_PATH, override=False)
@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     database_path: str = Field(default="./storage/clipforge.db", alias="DATABASE_PATH")
     token_encryption_key: str = Field(default="", alias="TOKEN_ENCRYPTION_KEY")
 
+    allow_youtube_downloads: bool = False
     whisper_model: str = Field(default="base", alias="WHISPER_MODEL")
     whisper_device: str = Field(default="auto", alias="WHISPER_DEVICE")
     whisper_compute_type: str = Field(default="auto", alias="WHISPER_COMPUTE_TYPE")
@@ -161,9 +162,7 @@ SECRET_ENV_KEYS = {
 def mask_secret(val: str) -> str:
     if not val:
         return ""
-    if len(val) <= 8:
-        return "*" * len(val)
-    return f"{val[:4]}{'*' * (len(val) - 8)}{val[-4:]}"
+    return "********"
 
 
 def get_masked_env_status() -> Dict[str, Any]:
@@ -200,6 +199,7 @@ def update_env_values(updates: Dict[str, str]) -> None:
         os.environ[clean_k] = clean_v
 
     # Reload global settings attributes dynamically
-    global settings
-    settings = Settings()
+    refreshed = Settings()
+    for name in Settings.model_fields:
+        setattr(settings, name, getattr(refreshed, name))
     settings.ensure_directories()

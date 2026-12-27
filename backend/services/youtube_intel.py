@@ -151,11 +151,11 @@ def check_youtube_source_and_intel(
                                 "likes": int(top.get("likeCount") or 0),
                             }
                         )
-        except Exception as exc:
-            log_activity("warning", "youtube_intel", f"YouTube Data API lookup failed: {exc}")
+        except Exception:
+            log_activity("warning", "youtube_intel", "YouTube Data API lookup failed")
 
     # Supplement with yt-dlp metadata/comments if API key wasn't available or incomplete
-    if not api_used or not meta["title"]:
+    if settings.allow_youtube_downloads and (not api_used or not meta["title"]):
         try:
             import yt_dlp
 
@@ -260,6 +260,8 @@ def download_authorized_youtube_video(
     progress_cb: Optional[Callable[[float, str], None]] = None,
 ) -> Path:
     """Download an authorized YouTube video using yt-dlp into storage/originals."""
+    if not settings.allow_youtube_downloads:
+        raise ValueError("YouTube downloads are disabled")
     import yt_dlp
 
     dest_dir.mkdir(parents=True, exist_ok=True)

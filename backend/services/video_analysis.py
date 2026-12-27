@@ -87,7 +87,7 @@ def _get_whisper_model() -> Any:
         return _WHISPER_MODEL_CACHE[model_name]
     from faster_whisper import WhisperModel
 
-    local_model_dir = settings.storage_dir / "models" / f"faster-whisper-{model_name}"
+    local_model_dir = Path(model_name) if Path(model_name).is_absolute() else settings.storage_dir / "models" / f"faster-whisper-{model_name}"
     model_ref = str(local_model_dir) if (local_model_dir / "model.bin").exists() else model_name
 
     device = settings.whisper_device or "auto"
@@ -242,14 +242,12 @@ def _transcribe_chunked(
     num_chunks = max(1, math.ceil(max(duration, 1.0) / max(60, chunk_seconds)))
     all_segments: List[Dict[str, Any]] = []
     detected_lang = language or "en"
-    engine_used = "faster-whisper"
-
     try:
         model = _get_whisper_model()
     except Exception as exc:
-        log_activity("warning", "analysis", f"faster-whisper load fallback: {exc}")
-        model = None
-        engine_used = "audio-energy-fallback"
+        raise RuntimeError(
+            "Speech model unavailable. Install the configured Whisper weights and retry analysis."
+        ) from exc
 
     with wave.open(str(full_audio_path), "rb") as wf:
         sample_rate = wf.getframerate() or 16000
@@ -266,67 +264,53 @@ def _transcribe_chunked(
             if progress_cb:
                 progress_cb(base_pct, f"Transcribing audio chunk {idx + 1}/{num_chunks}...")
 
-            if model is not None:
-                start_frame = min(total_frames, int(chunk_start * sample_rate))
-                n_frames = min(total_frames - start_frame, int(chunk_dur * sample_rate))
-                if n_frames <= 0:
-                    continue
-                wf.setpos(start_frame)
-                raw_pcm = wf.readframes(n_frames)
-                audio_np = np.frombuffer(raw_pcm, dtype=np.int16).astype(np.float32) / 32768.0
-                lang_arg = None if (not language or language in ("auto", "hinglish", "mixed")) else language
-                segs, info = model.transcribe(
-                    audio_np,
-                    language=lang_arg,
-                    word_timestamps=True,
-                    vad_filter=True,
-                    beam_size=1,
-                    condition_on_previous_text=False,
-                )
-                if idx == 0 and getattr(info, "language", None):
-                    detected_lang = info.language
-                seg_counter = 0
-                for s in segs:
-                    seg_counter += 1
-                    if progress_cb and seg_counter % 30 == 0:
-                        sub_pct = base_pct + min(1.0, float(s.end) / max(1.0, chunk_dur)) * (40.0 / num_chunks)
-                        progress_cb(sub_pct, f"Transcribing chunk {idx + 1}/{num_chunks} ({int(chunk_start + float(s.end))}s)...")
-                    words = []
-                    for w in getattr(s, "words", None) or []:
-                        words.append(
-                            {
-                                "word": (w.word or "").strip(),
-                                "start": round(chunk_start + float(w.start), 3),
-                                "end": round(chunk_start + float(w.end), 3),
-                                "prob": round(float(getattr(w, "probability", 0.9)), 3),
-                            }
-                        )
-                    text = (s.text or "").strip()
-                    if not text:
-                        continue
-                    avg_prob = sum(w["prob"] for w in words) / max(1, len(words)) if words else 0.85
-                    all_segments.append(
+            start_frame = min(total_frames, int(chunk_start * sample_rate))
+            n_frames = min(total_frames - start_frame, int(chunk_dur * sample_rate))
+            if n_frames <= 0:
+                continue
+            wf.setpos(start_frame)
+            raw_pcm = wf.readframes(n_frames)
+            audio_np = np.frombuffer(raw_pcm, dtype=np.int16).astype(np.float32) / 32768.0
+            lang_arg = None if (not language or language in ("auto", "hinglish", "mixed")) else language
+            segs, info = model.transcribe(
+                audio_np,
+                language=lang_arg,
+                word_timestamps=True,
+                vad_filter=True,
+                beam_size=1,
+                condition_on_previous_text=False,
+            )
+            if idx == 0 and getattr(info, "language", None):
+                detected_lang = info.language
+            seg_counter = 0
+            for s in segs:
+                seg_counter += 1
+                if progress_cb and seg_counter % 30 == 0:
+                    sub_pct = base_pct + min(1.0, float(s.end) / max(1.0, chunk_dur)) * (40.0 / num_chunks)
+                    progress_cb(sub_pct, f"Transcribing chunk {idx + 1}/{num_chunks} ({int(chunk_start + float(s.end))}s)...")
+                words = []
+                for w in getattr(s, "words", None) or []:
+                    words.append(
                         {
-                            "id": len(all_segments),
-                            "start": round(chunk_start + float(s.start), 3),
-                            "end": round(chunk_start + float(s.end), 3),
-                            "text": text,
-                            "words": words,
-                            "avg_prob": round(avg_prob, 3),
-                            "uncertain": avg_prob < 0.58,
-                            "speaker": "Speaker 1",
+                            "word": (w.word or "").strip(),
+                            "start": round(chunk_start + float(w.start), 3),
+                            "end": round(chunk_start + float(w.end), 3),
+                            "prob": round(float(getattr(w, "probability", 0.9)), 3),
                         }
                     )
-            else:
+                text = (s.text or "").strip()
+                if not text:
+                    continue
+                avg_prob = sum(w["prob"] for w in words) / max(1, len(words)) if words else 0.85
                 all_segments.append(
                     {
                         "id": len(all_segments),
-                        "start": round(chunk_start, 3),
-                        "end": round(chunk_start + chunk_dur, 3),
-                        "text": f"[Speech segment {idx + 1}: audio captured; Whisper weights unavailable]",
-                        "words": [],
-                        "avg_prob": 0.4,
-                        "uncertain": True,
+                        "start": round(chunk_start + float(s.start), 3),
+                        "end": round(chunk_start + float(s.end), 3),
+                        "text": text,
+                        "words": words,
+                        "avg_prob": round(avg_prob, 3),
+                        "uncertain": avg_prob < 0.58,
                         "speaker": "Speaker 1",
                     }
                 )
@@ -341,7 +325,7 @@ def _transcribe_chunked(
         "segments": all_segments,
         "speakers": speakers,
         "chunk_count": num_chunks,
-        "engine_used": engine_used,
+        "engine_used": "faster-whisper",
     }
 
 
@@ -977,7 +961,7 @@ def analyze_video_pipeline(
                 if t_row:
                     existing_t = dict(t_row)
 
-        if existing_t and json.loads(existing_t.get("segments_json") or "[]"):
+        if existing_t and existing_t["engine_used"] != "audio-energy-fallback" and json.loads(existing_t.get("segments_json") or "[]"):
             progress_cb(30.0, "Reusing cached transcript & refreshing speaker diarization...")
             cached_segs = json.loads(existing_t["segments_json"])
             wav_path = Path(video.get("audio_path") or (dirs["audio"] / f"{video_id}.wav"))

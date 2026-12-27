@@ -1,0 +1,5 @@
+# Runtime boundaries
+
+Today the React dashboard reads the local FastAPI API. Uploads and resumable parts go to a private local directory. SQLite records jobs. Embedded threads run FFmpeg, Whisper, scene and shot analysis, subtitles and export. Existing local authorization remains necessary for the Spotlight bundle. Legacy remote publication is held.
+
+Target a versioned workspace API with managed identity. PostgreSQL owns tenant state, events, outbox, account leases and receipts. Private object storage holds media. Dispatcher, delivery, sync and media workers have distinct permissions and capacity. No external transfer before policy validation. Keep isolated import rehearsal separate from API startup. See master sections 2, 3 and 8 for contracts and verification.

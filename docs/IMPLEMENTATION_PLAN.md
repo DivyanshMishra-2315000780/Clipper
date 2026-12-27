@@ -1,0 +1,10 @@
+# Execution gates
+
+Follow section 8 of the master. Check off only with recorded evidence.
+
+1. **P0 baseline** — isolated clean Python and frontend installs, real media workflow, offline failure behavior, browser smoke and protected local files.
+2. **P0 tenant foundation** — after baseline, add PostgreSQL with Alembic, isolated runtime roles, workspace keys and policies. Rehearse restartable snapshot mapping twice against synthetic data. Prove role and tenant boundaries before routing the API. Stage with authorized snapshots only. Require verified source checksums, destination identity, paused schedules, reconciled deltas and one writer at cutover.
+3. **P0 delivery** — after identity, grants and rights, build due scheduling, fenced claims, durable dispatch and reconciliation. Pass the three-account overlap, fault, expiry, cancellation and quota tests in section 8 before any authorized private provider trial.
+4. **P1 editing** — after delivery proof, compare licensed fixtures against the preserved editing pipeline. Require measured caption, framing and context criteria.
+5. **P1 integrations and reporting** — provider capability contracts, privacy and reconciled receipts, latest cumulative counters and null-safe earnings. Verify separately per granted provider.
+6. **Release** — require billing and privacy controls, accessibility, restore drill, staging soak and operator sign-off. Keep live work separate from local rehearsals.
