@@ -3,22 +3,50 @@
 from __future__ import annotations
 
 import uuid
+from collections import defaultdict
 from typing import Any, Dict, List
 
 import httpx
+from cryptography.fernet import InvalidToken
 
-from backend.database import db_session, decrypt_token, log_activity, utc_now_iso
+from backend.database import db_session, decrypt_token, utc_now_iso
 from backend.models import RecordAnalyticsRequest
 
 
 def record_analytics_metric(req: RecordAnalyticsRequest, data_source: str = "manual") -> Dict[str, Any]:
-    views = max(0, req.views)
-    eng_rate = 0.0
-    if views > 0:
-        eng_rate = round(((req.likes + req.comments + req.shares + req.saves) / views) * 100.0, 2)
+    views = req.views
+    interactions = (req.likes, req.comments, req.shares, req.saves)
+    eng_rate = None
+    if views and None not in interactions and data_source == "manual":
+        eng_rate = round(sum(interactions) * 100 / views, 2)
 
     m_id = f"met_{uuid.uuid4().hex[:12]}"
     with db_session() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if req.publish_id is None:
+            matches = conn.execute(
+                """SELECT id FROM publish_queue WHERE platform=? AND status='published'
+                   AND (platform_post_id=? OR clip_id=? OR longform_id=?) LIMIT 2""",
+                (req.platform, req.content_id, req.content_id, req.content_id),
+            ).fetchall()
+            if len(matches) > 1:
+                raise ValueError("Ambiguous post. Specify the publication ID.")
+            if matches:
+                req = req.model_copy(update={"publish_id": matches[0]["id"]})
+        if req.publish_id is not None:
+            post = conn.execute(
+                "SELECT * FROM publish_queue WHERE id=? AND platform=?", (req.publish_id, req.platform)
+            ).fetchone()
+            if not post or req.content_id not in (post["clip_id"], post["longform_id"], post["id"], post["platform_post_id"]):
+                raise ValueError("Publication and content do not match")
+            if data_source == "api":
+                last = conn.execute(
+                    """SELECT id, views, likes, comments, data_source FROM analytics_metrics
+                       WHERE publish_id=? ORDER BY recorded_at DESC, rowid DESC LIMIT 1""",
+                    (req.publish_id,),
+                ).fetchone()
+                if last and tuple(last)[1:] == (views, req.likes, req.comments, 'api'):
+                    return {"id": last["id"], "engagement_rate": None, "unchanged": True}
         conn.execute(
             """
             INSERT INTO analytics_metrics (
@@ -56,74 +84,116 @@ def record_analytics_metric(req: RecordAnalyticsRequest, data_source: str = "man
                 utc_now_iso(),
             ),
         )
-    recompute_learning_insights()
     return {"id": m_id, "engagement_rate": eng_rate}
 
 
 def sync_youtube_published_metrics() -> Dict[str, Any]:
     """Fetch genuine statistics from YouTube Data API v3 for published YouTube videos when connected."""
-    synced = 0
-    note = ""
     with db_session() as conn:
-        acct = conn.execute("SELECT * FROM social_accounts WHERE platform = 'youtube'").fetchone()
-        pubs = conn.execute(
-            "SELECT * FROM publish_queue WHERE platform = 'youtube' AND status = 'published' AND platform_post_id IS NOT NULL"
+        accounts = conn.execute(
+            "SELECT * FROM social_accounts WHERE platform='youtube' AND status='connected' AND account_id<>''"
         ).fetchall()
-
-    if not pubs:
-        return {"synced": 0, "note": "No published YouTube videos yet."}
-
-    token = decrypt_token(acct["encrypted_access_token"]) if acct and acct["status"] == "connected" else None
-    if not token:
-        return {"synced": 0, "note": "YouTube OAuth not connected; cannot fetch channel analytics."}
-
-    ids = [p["platform_post_id"] for p in pubs if p["platform_post_id"]]
-    try:
+        published = conn.execute(
+            """SELECT * FROM publish_queue WHERE platform='youtube' AND status='published'
+               AND platform_post_id<>'' ORDER BY id"""
+        ).fetchall()
+    by_account = defaultdict(dict)
+    for post in published:
+        by_account[post["account_id"]][post["platform_post_id"]] = post
+    synced = unchanged = 0
+    issues = []
+    for account in accounts:
+        posts = by_account.pop(account["id"], {})
+        if not posts:
+            continue
+        try:
+            token = decrypt_token(account["encrypted_access_token"])
+        except (InvalidToken, ValueError, TypeError):
+            token = None
+        if not token:
+            issues.append("Reconnect the channel")
+            continue
+        ids = list(posts)
         with httpx.Client(timeout=20) as client:
-            resp = client.get(
-                "https://www.googleapis.com/youtube/v3/videos",
-                params={"part": "statistics", "id": ",".join(ids[:25])},
-                headers={"Authorization": f"Bearer {token}"},
-            )
-            if resp.status_code == 200:
-                by_vid = {it["id"]: it.get("statistics", {}) for it in resp.json().get("items", [])}
-                for p in pubs:
-                    st = by_vid.get(p["platform_post_id"])
-                    if not st:
-                        continue
-                    req = RecordAnalyticsRequest(
-                        publish_id=p["id"],
-                        platform="youtube",
-                        content_id=p["clip_id"] or p["longform_id"] or p["id"],
-                        content_type="longform" if p["longform_id"] else "short",
-                        views=int(st.get("viewCount") or 0),
-                        likes=int(st.get("likeCount") or 0),
-                        comments=int(st.get("commentCount") or 0),
-                        shares=0,
-                        saves=0,
+            for start in range(0, len(ids), 50):
+                batch = ids[start:start + 50]
+                try:
+                    response = client.get(
+                        "https://www.googleapis.com/youtube/v3/videos",
+                        params={"part": "snippet,statistics", "id": ",".join(batch)},
+                        headers={"Authorization": f"Bearer {token}"},
                     )
-                    record_analytics_metric(req, data_source="api")
-                    synced += 1
-            else:
-                note = f"YouTube API returned HTTP {resp.status_code}"
-    except Exception as exc:
-        note = str(exc)
+                    if response.status_code != 200:
+                        issues.append(f"YouTube HTTP {response.status_code}")
+                        break
+                    results = {item["id"]: item for item in response.json()["items"]}
+                except (httpx.HTTPError, KeyError, TypeError, ValueError):
+                    issues.append("YouTube response unavailable")
+                    break
+                for remote_id in batch:
+                    post = posts[remote_id]
+                    item = results.get(remote_id, {})
+                    if not isinstance(item.get("snippet"), dict) or item["snippet"].get("channelId") != account["account_id"]:
+                        issues.append("Missing or mismatched channel")
+                        continue
+                    stats = item.get("statistics")
+                    if not isinstance(stats, dict):
+                        issues.append("Invalid or incomplete counters")
+                        continue
+                    try:
+                        req = RecordAnalyticsRequest(
+                            publish_id=post["id"], platform="youtube",
+                            content_id=post["clip_id"] or post["longform_id"] or post["id"],
+                            content_type="longform" if post["longform_id"] else "short",
+                            views=stats["viewCount"], likes=stats.get("likeCount"),
+                            comments=stats.get("commentCount"),
+                        )
+                        result = record_analytics_metric(req, data_source="api")
+                    except (ValueError, KeyError, TypeError):
+                        issues.append("Invalid or incomplete counters")
+                        continue
+                    if result.get("unchanged"):
+                        unchanged += 1
+                    else:
+                        synced += 1
+    if by_account:
+        issues.append("Unassigned or disconnected channel")
+    note = f"{synced} new snapshots, {unchanged} unchanged."
+    if issues:
+        note += " " + ". ".join(sorted(set(issues)))
+    return {"synced": synced, "unchanged": unchanged, "note": note}
 
-    return {"synced": synced, "note": note or f"Synced {synced} YouTube video stats (retention requires yt-analytics.readonly)"}
+
+def _latest(conn):
+    """Keep separate publication identities and compare adjacent cumulative samples."""
+    rows = conn.execute("""
+        SELECT m.*, p.account_id, p.platform_post_id
+        FROM analytics_metrics m LEFT JOIN publish_queue p
+        ON p.id=m.publish_id AND p.platform=m.platform
+        ORDER BY m.recorded_at DESC, m.rowid DESC
+    """)
+    latest = {}
+    compared = set()
+    count = 0
+    for row in rows:
+        count += 1
+        key = (row["platform"], row["account_id"], row["platform_post_id"] or row["publish_id"] or row["content_id"])
+        if key not in latest:
+            metric = dict(row)
+            if metric["data_source"] == "api":
+                metric.update(shares=None, saves=None, engagement_rate=None)
+            metric["views_change"] = None
+            latest[key] = metric
+        elif key not in compared:
+            current = latest[key]
+            if current["data_source"] == row["data_source"] and None not in (current["views"], row["views"]):
+                current["views_change"] = current["views"] - row["views"]
+            compared.add(key)
+    return list(latest.values()), count
 
 
-def recompute_learning_insights() -> List[Dict[str, Any]]:
-    """Compute transparent statistical ranking adjustments from actual recorded results."""
-    with db_session() as conn:
-        rows = conn.execute("SELECT * FROM analytics_metrics").fetchall()
-        metrics = [dict(r) for r in rows]
-
-    if not metrics:
-        return []
-
-    global_avg_eng = sum(float(m["engagement_rate"] or 0) for m in metrics) / len(metrics)
-    global_avg_eng = max(0.5, global_avg_eng)
-
+def _manual_insights(metrics):
+    """Descriptive manual results only. No provider-derived ranking or automatic edits."""
     dimensions = [
         ("hook", lambda m: m.get("hook_type") or ""),
         ("subtitle_preset", lambda m: m.get("subtitle_preset") or ""),
@@ -144,143 +214,70 @@ def recompute_learning_insights() -> List[Dict[str, Any]]:
         ),
     ]
 
-    insights: List[Dict[str, Any]] = []
-    with db_session() as conn:
-        for cat, extractor in dimensions:
-            groups: Dict[str, List[float]] = {}
-            for m in metrics:
-                k = extractor(m)
-                if not k:
-                    continue
-                groups.setdefault(k, []).append(float(m.get("engagement_rate") or 0.0))
+    insights = []
+    for category, extract in dimensions:
+        groups = defaultdict(list)
+        for metric in metrics:
+            key = extract(metric)
+            if key and metric["data_source"] == "manual" and metric["views"] and metric["likes"] is not None:
+                groups[(metric["platform"], metric["account_id"], key)].append(metric)
+        for (platform, account, key), group in groups.items():
+            likes = sum(m["likes"] for m in group)
+            views = sum(m["views"] for m in group)
+            rate = round(100 * likes / views, 2)
+            insights.append({
+                "category": category, "key": key, "sample_count": len(group), "platform": platform,
+                "account_id": account, "likes_per_100_views": rate,
+                "summary": f"{platform}: {likes} likes across {views} views from {len(group)} manually recorded posts.",
+            })
+    return sorted(insights, key=lambda item: item["likes_per_100_views"], reverse=True)
 
-            for k, vals in groups.items():
-                avg_e = sum(vals) / len(vals)
-                ratio = avg_e / global_avg_eng
-                # Conservative statistical multiplier damped by sample count
-                damping = min(1.0, len(vals) / 5.0)
-                raw_mult = 0.85 + ratio * 0.15
-                mult = round(max(0.82, min(1.25, 1.0 + (raw_mult - 1.0) * damping)), 3)
-                summary = (
-                    f"{k.replace('_', ' ')} averages {avg_e:.2f}% engagement across {len(vals)} recorded video(s) "
-                    f"({mult:.2f}x statistical ranking weight)."
-                )
-                conn.execute(
-                    """
-                    INSERT INTO learning_insights (id, category, key, score_multiplier, sample_count, avg_engagement, summary, updated_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(category, key) DO UPDATE SET
-                        score_multiplier=excluded.score_multiplier,
-                        sample_count=excluded.sample_count,
-                        avg_engagement=excluded.avg_engagement,
-                        summary=excluded.summary,
-                        updated_at=excluded.updated_at
-                    """,
-                    (
-                        f"ins_{uuid.uuid4().hex[:10]}",
-                        cat,
-                        k,
-                        mult,
-                        len(vals),
-                        round(avg_e, 2),
-                        summary,
-                        utc_now_iso(),
-                    ),
-                )
-                insights.append(
-                    {
-                        "category": cat,
-                        "key": k,
-                        "score_multiplier": mult,
-                        "sample_count": len(vals),
-                        "avg_engagement": round(avg_e, 2),
-                        "summary": summary,
-                    }
-                )
-    log_activity("info", "analytics", f"Updated {len(insights)} statistical ranking insights from {len(metrics)} record(s)")
-    return insights
+
+def _counters(group):
+    totals = {}
+    for name in ("views", "likes", "comments", "shares", "saves"):
+        values = [m[name] for m in group]
+        totals[name] = sum(values) if values and None not in values else None
+    return totals
 
 
 def get_analytics_summary() -> Dict[str, Any]:
     with db_session() as conn:
-        metrics = [dict(r) for r in conn.execute("SELECT * FROM analytics_metrics ORDER BY recorded_at DESC").fetchall()]
-        insights = [dict(r) for r in conn.execute("SELECT * FROM learning_insights ORDER BY avg_engagement DESC").fetchall()]
+        metrics, count = _latest(conn)
         total_shorts = conn.execute("SELECT COUNT(*) FROM clips WHERE status != 'rejected'").fetchone()[0]
-        total_exported = conn.execute("SELECT COUNT(*) FROM clips WHERE export_path IS NOT NULL").fetchone()[0] + conn.execute("SELECT COUNT(*) FROM longform_projects WHERE export_path IS NOT NULL").fetchone()[0]
+        total_exported = conn.execute("SELECT COUNT(*) FROM clips WHERE export_path IS NOT NULL").fetchone()[0]
+        total_exported += conn.execute("SELECT COUNT(*) FROM longform_projects WHERE export_path IS NOT NULL").fetchone()[0]
         total_published = conn.execute("SELECT COUNT(*) FROM publish_queue WHERE status = 'published'").fetchone()[0]
 
-    by_platform: Dict[str, Dict[str, Any]] = {}
-    for m in metrics:
-        p = m["platform"]
-        slot = by_platform.setdefault(
-            p,
-            {
-                "platform": p,
-                "posts": 0,
-                "views": 0,
-                "likes": 0,
-                "comments": 0,
-                "shares": 0,
-                "saves": 0,
-                "avg_view_duration_sec": None,
-                "retention_pct": None,
-                "avg_engagement": 0.0,
-                "_avd_vals": [],
-                "_ret_vals": [],
-            },
-        )
-        slot["posts"] += 1
-        slot["views"] += int(m["views"] or 0)
-        slot["likes"] += int(m["likes"] or 0)
-        slot["comments"] += int(m["comments"] or 0)
-        slot["shares"] += int(m["shares"] or 0)
-        slot["saves"] += int(m.get("saves") or 0)
-        if m.get("avg_view_duration_sec") is not None:
-            slot["_avd_vals"].append(float(m["avg_view_duration_sec"]))
-        if m.get("retention_pct") is not None:
-            slot["_ret_vals"].append(float(m["retention_pct"]))
+    groups = defaultdict(list)
+    for metric in metrics:
+        groups[metric["platform"]].append(metric)
+    breakdown = []
+    for platform, group in groups.items():
+        counters = _counters(group)
+        engagement = None
+        if counters["views"] and None not in counters.values() and all(m["engagement_rate"] is not None for m in group):
+            engagement = round(100 * sum(counters[k] for k in ("likes", "comments", "shares", "saves")) / counters["views"], 2)
+        breakdown.append({
+            **counters, "platform": platform, "posts": len(group), "avg_engagement": engagement,
+            "avg_view_duration_sec": group[0]["avg_view_duration_sec"] if len(group) == 1 else None,
+            "retention_pct": group[0]["retention_pct"] if len(group) == 1 else None,
+        })
+    insights = _manual_insights(metrics)
 
-    for slot in by_platform.values():
-        if slot["views"] > 0:
-            slot["avg_engagement"] = round(
-                ((slot["likes"] + slot["comments"] + slot["shares"] + slot["saves"]) / slot["views"]) * 100.0, 2
-            )
-        if slot["_avd_vals"]:
-            slot["avg_view_duration_sec"] = round(sum(slot["_avd_vals"]) / len(slot["_avd_vals"]), 1)
-        if slot["_ret_vals"]:
-            slot["retention_pct"] = round(sum(slot["_ret_vals"]) / len(slot["_ret_vals"]), 1)
-        slot.pop("_avd_vals", None)
-        slot.pop("_ret_vals", None)
-
-    def _top_by(cat: str) -> List[Dict[str, Any]]:
-        return [ins for ins in insights if ins["category"] == cat][:5]
-
-    learning_mode = (
-        "statistical_rule_ranking"
-        if len(metrics) < 30
-        else "predictive_ready_statistical"
-    )
-    learning_note = (
-        f"Using transparent statistical ranking across {len(metrics)} recorded post(s). "
-        "Predictive ML modeling is deferred until >= 30 reliable labeled posts exist."
-    )
+    def _top_by(category):
+        return [item for item in insights if item["category"] == category][:5]
 
     return {
-        "total_records": len(metrics),
+        "total_records": count, "total_posts": len(metrics),
         "totals": {
-            "generated_shorts": total_shorts,
-            "exported_videos": total_exported,
-            "published_videos": total_published,
-            "views": sum(int(m["views"] or 0) for m in metrics),
-            "likes": sum(int(m["likes"] or 0) for m in metrics),
-            "comments": sum(int(m["comments"] or 0) for m in metrics),
-            "shares": sum(int(m["shares"] or 0) for m in metrics),
-            "saves": sum(int(m.get("saves") or 0) for m in metrics),
+            "generated_shorts": total_shorts, "exported_videos": total_exported,
+            "published_videos": total_published, **_counters(metrics),
         },
         "metrics": metrics,
-        "platform_breakdown": list(by_platform.values()),
-        "learning_mode": learning_mode,
-        "learning_note": learning_note,
+        "platform_breakdown": breakdown,
+        "learning_mode": "shadow",
+        "learning_note": "Latest counts per post. Changes compare adjacent snapshots. Manual comparisons do not affect edits.",
         "learning_insights": insights,
         "best_topics": _top_by("topic"),
         "best_hooks": _top_by("hook"),

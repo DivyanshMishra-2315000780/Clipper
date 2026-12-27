@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
+
 import { BarChart3, Brain, PlusCircle, RefreshCw } from 'lucide-react';
 import { api } from '../api';
+
+const counter = (value: number | null | undefined) => value == null ? 'Unavailable' : value.toLocaleString();
+const combined = (a: number | null, b: number | null) => a == null || b == null ? 'Unavailable' : counter(a + b);
+const optional = (value: string) => value === '' ? null : Number(value);
 
 interface Props {
   analytics: any;
@@ -11,20 +16,21 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
   const [form, setForm] = useState({
     platform: 'youtube',
     content_id: '',
-    views: 0,
-    likes: 0,
-    comments: 0,
-    shares: 0,
-    saves: 0,
+    views: '',
+    likes: '',
+    comments: '',
+    shares: '',
+    saves: '',
     avg_view_duration_sec: '',
     retention_pct: '',
-    editing_style: 'podcast',
-    subtitle_preset: 'viral_podcast',
-    hook_type: 'question_hook',
+    editing_style: '',
+    subtitle_preset: '',
+    hook_type: '',
     opening_style: 'speaker_first',
-    editing_density: 'medium',
-    duration_sec: 45,
-    topic_category: 'educational_moment',
+    editing_density: '',
+    narrative_structure: '',
+    duration_sec: 0,
+    topic_category: '',
   });
   const [syncMsg, setSyncMsg] = useState('');
 
@@ -34,21 +40,34 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
   const insights: any[] = analytics?.learning_insights || [];
 
   const handleSync = async () => {
-    const res = await api.syncAnalytics();
-    setSyncMsg(res.note || `Synced ${res.synced} records`);
-    onRefresh();
+    try {
+      const res = await api.syncAnalytics();
+      setSyncMsg(res.note || `Synced ${res.synced} records`);
+      onRefresh();
+    } catch (error) {
+      setSyncMsg(error instanceof Error ? error.message : 'Unable to update analytics.');
+    }
   };
 
   const handleRecord = async (e: React.FormEvent) => {
     e.preventDefault();
-    await api.recordMetric({
-      ...form,
-      content_id: form.content_id || `manual_${Date.now()}`,
-      avg_view_duration_sec: form.avg_view_duration_sec ? Number(form.avg_view_duration_sec) : null,
-      retention_pct: form.retention_pct ? Number(form.retention_pct) : null,
-    });
-    setSyncMsg('Recorded real performance metrics & updated statistical ranking multipliers.');
-    onRefresh();
+    try {
+      await api.recordMetric({
+        ...form,
+        views: Number(form.views),
+        saves: optional(form.saves),
+        shares: optional(form.shares),
+        comments: optional(form.comments),
+        likes: optional(form.likes),
+        content_id: form.content_id.trim(),
+        avg_view_duration_sec: form.avg_view_duration_sec ? Number(form.avg_view_duration_sec) : null,
+        retention_pct: form.retention_pct ? Number(form.retention_pct) : null,
+      });
+      setSyncMsg('Saved snapshot. Totals use the latest values per post.');
+      onRefresh();
+    } catch (error) {
+      setSyncMsg(error instanceof Error ? error.message : 'Unable to update analytics.');
+    }
   };
 
   return (
@@ -56,7 +75,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       <div className="bg-panel border border-slate-800/90 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-emerald-400" /> Performance Analytics & Statistical Optimization
+            <BarChart3 className="w-5 h-5 text-emerald-400" /> Post performance
           </h2>
           <p className="text-xs text-slate-400">
             {analytics?.learning_note || 'Tracks genuine API-synced or user-recorded post performance (never fabricated).'}
@@ -66,7 +85,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
           onClick={handleSync}
           className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white border border-slate-700 inline-flex items-center gap-1.5"
         >
-          <RefreshCw className="w-3.5 h-3.5" /> Sync Connected Platform Stats
+          <RefreshCw className="w-3.5 h-3.5" /> Sync YouTube stats
         </button>
       </div>
 
@@ -82,10 +101,10 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
           ['Generated Shorts', totals.generated_shorts ?? 0],
           ['Exported Videos', totals.exported_videos ?? 0],
           ['Published', totals.published_videos ?? 0],
-          ['Views', (totals.views ?? 0).toLocaleString()],
-          ['Likes', (totals.likes ?? 0).toLocaleString()],
-          ['Comments', (totals.comments ?? 0).toLocaleString()],
-          ['Saves + Shares', ((totals.saves ?? 0) + (totals.shares ?? 0)).toLocaleString()],
+          ['Views', counter(totals.views)],
+          ['Likes', counter(totals.likes)],
+          ['Comments', counter(totals.comments)],
+          ['Saves + Shares', combined(totals.saves, totals.shares)],
         ].map(([label, val]) => (
           <div key={String(label)} className="bg-panel border border-slate-800/90 rounded-xl p-3.5">
             <p className="text-[11px] text-slate-400">{label}</p>
@@ -104,15 +123,15 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
           breakdown.map((b) => (
             <div key={b.platform} className="bg-panel border border-slate-800/90 rounded-xl p-4 space-y-1 text-xs">
               <p className="font-bold uppercase text-amber-400">{b.platform}</p>
-              <p className="text-2xl font-bold text-white">{b.views.toLocaleString()} views</p>
+              <p className="text-2xl font-bold text-white">{counter(b.views)} views</p>
               <p className="text-slate-400">
-                {b.likes} likes • {b.comments} comments • {b.shares} shares • {b.saves} saves
+                {counter(b.likes)} likes • {counter(b.comments)} comments • {counter(b.shares)} shares • {counter(b.saves)} saves
               </p>
               <p className="text-slate-400">
                 Avg Duration: {b.avg_view_duration_sec !== null ? `${b.avg_view_duration_sec}s` : 'Unavailable'} • Retention:{' '}
                 {b.retention_pct !== null ? `${b.retention_pct}%` : 'Unavailable (needs OAuth analytics)'}
               </p>
-              <p className="text-emerald-400 font-semibold">{b.avg_engagement}% avg engagement</p>
+              <p className="text-emerald-400 font-semibold">{b.avg_engagement == null ? 'Engagement unavailable' : b.avg_engagement + '% engagement'}</p>
             </div>
           ))
         )}
@@ -122,11 +141,11 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-3">
           <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-            <Brain className="w-4 h-4 text-amber-400" /> Statistical Ranking Insights ({analytics?.learning_mode || 'statistical'})
+            <Brain className="w-4 h-4 text-amber-400" /> Manual post comparisons ({analytics?.learning_mode || 'statistical'})
           </h3>
           {insights.length === 0 ? (
             <p className="text-xs text-slate-500">
-              Record or sync real post analytics to compare winning hooks, durations, opening styles, topics & subtitle presets.
+              Enter views and likes for a post to compare manually recorded results.
             </p>
           ) : (
             <div className="space-y-2 max-h-80 overflow-y-auto">
@@ -136,7 +155,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
                     <span className="font-semibold text-sky-300 capitalize">
                       {ins.category.replace(/_/g, ' ')}: {ins.key.replace(/_/g, ' ')}
                     </span>
-                    <span className="font-mono text-amber-300 font-bold">{ins.score_multiplier}x</span>
+                    <span className="font-mono text-amber-300 font-bold">{ins.likes_per_100_views} likes / 100 views</span>
                   </div>
                   <p className="text-slate-400 mt-1">{ins.summary}</p>
                 </div>
@@ -166,6 +185,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Clip / Post ID</label>
               <input
+                required pattern="\S+"
                 value={form.content_id}
                 onChange={(e) => setForm({ ...form, content_id: e.target.value })}
                 placeholder="clip_..."
@@ -186,52 +206,52 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Views</label>
               <input
-                type="number"
-                value={form.views}
-                onChange={(e) => setForm({ ...form, views: Number(e.target.value) })}
+                type="number" min="0"
+                required value={form.views}
+                onChange={(e) => setForm({ ...form, views: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
               />
             </div>
             <div>
               <label className="block text-slate-400 mb-1">Likes</label>
               <input
-                type="number"
+                type="number" min="0"
                 value={form.likes}
-                onChange={(e) => setForm({ ...form, likes: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, likes: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
               />
             </div>
             <div>
               <label className="block text-slate-400 mb-1">Comments</label>
               <input
-                type="number"
+                type="number" min="0"
                 value={form.comments}
-                onChange={(e) => setForm({ ...form, comments: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, comments: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
               />
             </div>
             <div>
               <label className="block text-slate-400 mb-1">Shares</label>
               <input
-                type="number"
+                type="number" min="0"
                 value={form.shares}
-                onChange={(e) => setForm({ ...form, shares: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, shares: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
               />
             </div>
             <div>
               <label className="block text-slate-400 mb-1">Saves</label>
               <input
-                type="number"
+                type="number" min="0"
                 value={form.saves}
-                onChange={(e) => setForm({ ...form, saves: Number(e.target.value) })}
+                onChange={(e) => setForm({ ...form, saves: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
               />
             </div>
             <div>
               <label className="block text-slate-400 mb-1">Avg Watch (sec)</label>
               <input
-                type="number"
+                type="number" min="0"
                 value={form.avg_view_duration_sec}
                 placeholder="Optional"
                 onChange={(e) => setForm({ ...form, avg_view_duration_sec: e.target.value })}
@@ -240,7 +260,7 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             </div>
           </div>
           <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
-            Record & Update Statistical Ranking
+            Save snapshot
           </button>
         </form>
       </div>
@@ -248,13 +268,14 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       {/* Recorded History */}
       {metrics.length > 0 && (
         <div className="bg-panel border border-slate-800/90 rounded-xl p-5 overflow-x-auto">
-          <h3 className="text-sm font-semibold text-white mb-3">Recorded Performance History</h3>
+          <h3 className="text-sm font-semibold text-white mb-3">Latest performance per post</h3>
           <table className="w-full text-left text-xs">
             <thead className="text-slate-400 border-b border-slate-800">
               <tr>
                 <th className="py-2 pr-4">Platform</th>
                 <th className="py-2 pr-4">Content</th>
                 <th className="py-2 pr-4">Views</th>
+                <th className="py-2 pr-4">Change</th>
                 <th className="py-2 pr-4">Likes</th>
                 <th className="py-2 pr-4">Comments</th>
                 <th className="py-2 pr-4">Saves/Shares</th>
@@ -267,11 +288,12 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
                 <tr key={m.id}>
                   <td className="py-2 pr-4 capitalize font-semibold">{m.platform}</td>
                   <td className="py-2 pr-4 font-mono text-slate-300">{m.content_id}</td>
-                  <td className="py-2 pr-4">{m.views}</td>
-                  <td className="py-2 pr-4">{m.likes}</td>
-                  <td className="py-2 pr-4">{m.comments}</td>
-                  <td className="py-2 pr-4">{(m.saves || 0) + (m.shares || 0)}</td>
-                  <td className="py-2 pr-4 text-emerald-400">{m.engagement_rate}%</td>
+                  <td className="py-2 pr-4">{counter(m.views)}</td>
+                  <td className="py-2 pr-4">{m.views_change == null ? 'Unavailable' : (m.views_change > 0 ? '+' : '') + counter(m.views_change)}</td>
+                  <td className="py-2 pr-4">{counter(m.likes)}</td>
+                  <td className="py-2 pr-4">{counter(m.comments)}</td>
+                  <td className="py-2 pr-4">{combined(m.saves, m.shares)}</td>
+                  <td className="py-2 pr-4 text-emerald-400">{m.engagement_rate == null ? 'Unavailable' : m.engagement_rate + '%'}</td>
                   <td className="py-2 text-slate-400">{m.data_source}</td>
                 </tr>
               ))}

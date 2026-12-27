@@ -84,14 +84,14 @@ class QueuePublishRequest(BaseModel):
 
 class RecordAnalyticsRequest(BaseModel):
     publish_id: Optional[str] = None
-    platform: str
-    content_id: str
+    platform: str = Field(pattern="^(youtube|instagram|tiktok|snapchat|facebook)$")
+    content_id: str = Field(pattern=r"^\S+$", max_length=256)
     content_type: str = "short"
-    views: int = 0
-    likes: int = 0
-    comments: int = 0
-    shares: int = 0
-    saves: int = 0
+    views: int = Field(ge=0, le=2**63-1)
+    likes: Optional[int] = Field(None, ge=0, le=2**63-1)
+    comments: Optional[int] = Field(None, ge=0, le=2**63-1)
+    shares: Optional[int] = Field(None, ge=0, le=2**63-1)
+    saves: Optional[int] = Field(None, ge=0, le=2**63-1)
     avg_view_duration_sec: Optional[float] = None
     retention_pct: Optional[float] = None
     subscriber_delta: int = 0

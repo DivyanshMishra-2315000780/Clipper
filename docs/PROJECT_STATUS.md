@@ -8,6 +8,10 @@ Implemented locally in backend/config.py, database.py, main.py, models.py and se
 
 Locally tested on Windows. No staging, provider, paid infrastructure or public deployment verification. Gate 1 evidence in [test results](TEST_RESULTS.md). The original application remains a single-user local tool.
 
-## Gate 2 ? First PostgreSQL rehearsal
+## Gate 2 - First PostgreSQL rehearsal
 
 After local checkpoint `b4f6909`, added requirements-tenant.txt, backend/tenant/database.py, migrations, snapshot.py and tests/tenant. Schema, scope and offline catalog rehearsal passed locally on PostgreSQL 17.12. No API cutover, account connection, staging or production import.
+
+## Cumulative metrics repair
+
+After `0940fba`, changed backend/main.py, models.py, services/analytics_engine.py and video_analysis.py, AnalyticsPage.tsx and DashboardPage.tsx. Added tests/test_analytics.py. Verified the local API and dashboard against cumulative counters. API-sourced comparisons do not drive editing. Provider tests used isolated responses only.

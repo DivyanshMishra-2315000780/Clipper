@@ -7,3 +7,5 @@
 - Existing Git history includes generated subtitles, transcripts and thumbnails. No content removed. The environment and build copies under .tmp are local only.
 
 PostgreSQL is a separate foundation. No login or application role provisioning, verified OIDC principal, hosted API, full asset import or provider grants. The catalog importer hashes originals, does not copy them and expects a trusted frozen snapshot. The legacy editor still uses SQLite.
+
+The local analytics endpoint still scans historical samples, has no scheduled sync or per-tenant retention, and cannot repair ambiguous historical channel bindings. Live YouTube sync was not used. No earnings or performance guarantees.

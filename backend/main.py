@@ -1107,7 +1107,10 @@ def get_analytics() -> Dict[str, Any]:
 
 @app.post("/api/analytics/record")
 def post_analytics_metric(req: RecordAnalyticsRequest) -> Dict[str, Any]:
-    return record_analytics_metric(req, data_source="manual")
+    try:
+        return record_analytics_metric(req, data_source="manual")
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/analytics/sync")

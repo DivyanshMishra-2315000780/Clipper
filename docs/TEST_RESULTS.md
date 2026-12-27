@@ -14,3 +14,7 @@
 Install requirements-tenant.txt in a clean Python 3.13 environment. Set CLIPPER_TEST_PG_BIN to a local directory containing initdb, postgres and pg_ctl. Run `python -m pytest -q tests/tenant`. The fixture creates a new SCRAM-protected loopback cluster on an ephemeral port and shuts it down. It accepts no database URL. No cluster binaries means explicit skips.
 
 Two tests passed in 8.71s. Reapplied Alembic head, exercised restricted role with no scope and two scopes on the same connection, three account IDs, duplicate and cross-workspace rejection. Verified identical snapshot replay, stable UUIDs, UTC normalization, retained leading zeros, missing media, skipped empty slots, unassigned history, changed checksum rejection and retry. No source changes. Local only.
+
+## Analytics verification
+
+Three API and isolated HTTP adapter tests passed in 3.82s. Checked tied timestamps, corrections, invalid IDs, incomplete counters, per-platform separation, 50+10 batches twice, partial 429 and a wrong-channel response. Browser entered two samples for the same ID and observed 125 views and +25. Production build passed in 3.20s. Combined run before session changes passed 11 tests in 156.70s.

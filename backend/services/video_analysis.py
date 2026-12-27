@@ -576,16 +576,6 @@ def _build_unified_timeline(
     return timeline
 
 
-def _get_learning_multipliers() -> Dict[Tuple[str, str], float]:
-    mults: Dict[Tuple[str, str], float] = {}
-    with db_session() as conn:
-        rows = conn.execute("SELECT category, key, score_multiplier, sample_count FROM learning_insights").fetchall()
-        for r in rows:
-            if int(r["sample_count"] or 0) >= 1:
-                mults[(r["category"], r["key"])] = float(r["score_multiplier"])
-    return mults
-
-
 def _starts_with_dangling_context(text: str) -> bool:
     low = text.strip().lower()
     return any(low.startswith(prefix) for prefix in DANGLING_OPENERS)
@@ -1042,7 +1032,7 @@ def analyze_video_pipeline(
                 yt_heatmap = json.loads(yt_row["heatmap_json"] or "[]")
 
         timeline = _build_unified_timeline(t_data["segments"], scenes, yt_heatmap, domain)
-        learning_mults = _get_learning_multipliers()
+        learning_mults = {}  # Shadow mode until account-specific experiments are validated.
         min_dur = max(20.0, float(get_app_setting("preferred_min_duration", 25)))
         pref_max = min(95.0, max(45.0, float(get_app_setting("preferred_max_duration", 75))))
         hard_max = min(120.0, float(get_app_setting("extended_max_duration", 120)))

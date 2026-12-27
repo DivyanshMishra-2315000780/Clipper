@@ -179,8 +179,8 @@ export const DashboardPage: React.FC<Props> = ({ data, onRefresh, onNavigate }) 
                     <span className="text-xs text-slate-500 ml-2">({p.posts} posts)</span>
                   </div>
                   <div className="flex items-center gap-4 text-xs">
-                    <span className="text-slate-300">{p.views.toLocaleString()} views</span>
-                    <span className="text-emerald-400 font-semibold">{p.avg_engagement}% eng</span>
+                    <span className="text-slate-300">{p.views?.toLocaleString() ?? 'Unavailable'} views</span>
+                    <span className="text-emerald-400 font-semibold">{p.avg_engagement == null ? 'Engagement unavailable' : p.avg_engagement + '% eng'}</span>
                   </div>
                 </div>
               ))}
