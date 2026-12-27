@@ -1,0 +1,122 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Nirmala UI,72,&H00FFFFFF,&H000AD6FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,5,3,2,70,70,288,1
+Style: Speaker,Nirmala UI,30,&H000AD6FF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,70,70,378,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.64,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:00.00,0:00:00.16,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Why{\r} where is the
+Dialogue: 0,0:00:00.16,0:00:00.36,Default,,0,0,0,,{\c&H000AD6FF}Why{\r} {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}where{\r} is the
+Dialogue: 0,0:00:00.36,0:00:00.46,Default,,0,0,0,,{\c&H000AD6FF}Why{\r} where {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} the
+Dialogue: 0,0:00:00.46,0:00:00.64,Default,,0,0,0,,{\c&H000AD6FF}Why{\r} where is {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r}
+Dialogue: 0,0:00:00.64,0:00:00.87,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}defense?{\r}
+Dialogue: 1,0:00:00.87,0:00:01.10,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:00.87,0:00:00.92,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Don't{\r} see
+Dialogue: 0,0:00:00.87,0:00:01.10,Default,,0,0,0,,Don't {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}see{\r}
+Dialogue: 1,0:00:01.16,0:00:01.75,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:01.16,0:00:01.21,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} don't see it.
+Dialogue: 0,0:00:01.16,0:00:01.23,Default,,0,0,0,,I {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}don't{\r} see it.
+Dialogue: 0,0:00:01.23,0:00:01.47,Default,,0,0,0,,I don't {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}see{\r} it.
+Dialogue: 0,0:00:01.47,0:00:01.75,Default,,0,0,0,,I don't see {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r}
+Dialogue: 0,0:00:01.77,0:00:01.99,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Guys,{\r} where's the defense?
+Dialogue: 0,0:00:01.99,0:00:02.25,Default,,0,0,0,,Guys, {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}where's{\r} the defense?
+Dialogue: 0,0:00:02.25,0:00:02.37,Default,,0,0,0,,Guys, where's {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r} defense?
+Dialogue: 0,0:00:02.37,0:00:02.69,Default,,0,0,0,,Guys, where's the {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}defense?{\r}
+Dialogue: 0,0:00:02.87,0:00:03.07,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Knight{\r} of {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:03.07,0:00:03.35,Default,,0,0,0,,Knight {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:03.35,0:00:03.67,Default,,0,0,0,,Knight of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4.{\r}
+Dialogue: 0,0:00:03.86,0:00:04.06,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Queen{\r} of {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:04.06,0:00:04.38,Default,,0,0,0,,Queen {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:04.38,0:00:04.66,Default,,0,0,0,,Queen of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4.{\r}
+Dialogue: 0,0:00:04.86,0:00:05.18,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}What{\r} hell?
+Dialogue: 0,0:00:05.18,0:00:05.66,Default,,0,0,0,,What {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}hell?{\r}
+Dialogue: 0,0:00:05.74,0:00:05.92,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Why{\r} defense?
+Dialogue: 0,0:00:05.92,0:00:06.34,Default,,0,0,0,,{\c&H000AD6FF}Why{\r} {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}defense?{\r}
+Dialogue: 0,0:00:07.08,0:00:07.50,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}2.{\r}
+Dialogue: 1,0:00:07.76,0:00:08.52,Speaker,,0,0,0,,SPEAKER 3
+Dialogue: 0,0:00:07.76,0:00:07.96,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Knight{\r} of {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:07.96,0:00:08.24,Default,,0,0,0,,Knight {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:08.24,0:00:08.52,Default,,0,0,0,,Knight of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4.{\r}
+Dialogue: 0,0:00:08.76,0:00:08.86,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Queen{\r} of {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:08.86,0:00:09.14,Default,,0,0,0,,Queen {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:09.14,0:00:09.51,Default,,0,0,0,,Queen of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4.{\r}
+Dialogue: 1,0:00:09.58,0:00:10.46,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:09.58,0:00:10.02,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}He's{\r} thinking he's going
+Dialogue: 0,0:00:10.02,0:00:10.07,Default,,0,0,0,,He's {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}thinking{\r} he's going
+Dialogue: 0,0:00:10.04,0:00:10.34,Default,,0,0,0,,He's thinking {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}he's{\r} going
+Dialogue: 0,0:00:10.34,0:00:10.46,Default,,0,0,0,,He's thinking he's {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}going{\r}
+Dialogue: 0,0:00:10.46,0:00:10.60,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r} win.
+Dialogue: 0,0:00:10.60,0:00:10.84,Default,,0,0,0,,to {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}win.{\r}
+Dialogue: 0,0:00:11.06,0:00:11.12,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}But{\r} there is a
+Dialogue: 0,0:00:11.12,0:00:11.30,Default,,0,0,0,,But {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}there{\r} is a
+Dialogue: 0,0:00:11.30,0:00:11.62,Default,,0,0,0,,But there {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} a
+Dialogue: 0,0:00:11.62,0:00:11.82,Default,,0,0,0,,But there is {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r}
+Dialogue: 0,0:00:11.82,0:00:12.04,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}oh,{\r} my goodness.
+Dialogue: 0,0:00:12.04,0:00:12.14,Default,,0,0,0,,oh, {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}my{\r} goodness.
+Dialogue: 0,0:00:12.14,0:00:12.58,Default,,0,0,0,,oh, my {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}goodness.{\r}
+Dialogue: 0,0:00:12.74,0:00:12.82,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}This{\r} is an {\c&H000AD6FF}insane{\r}
+Dialogue: 0,0:00:12.82,0:00:13.02,Default,,0,0,0,,This {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} an {\c&H000AD6FF}insane{\r}
+Dialogue: 0,0:00:13.02,0:00:13.28,Default,,0,0,0,,This is {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}an{\r} {\c&H000AD6FF}insane{\r}
+Dialogue: 0,0:00:13.28,0:00:13.72,Default,,0,0,0,,This is an {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}insane{\r}
+Dialogue: 0,0:00:13.72,0:00:14.94,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}position.{\r} Because they go
+Dialogue: 0,0:00:14.94,0:00:15.14,Default,,0,0,0,,position. {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Because{\r} they go
+Dialogue: 0,0:00:15.14,0:00:15.26,Default,,0,0,0,,position. Because {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}they{\r} go
+Dialogue: 0,0:00:15.26,0:00:15.42,Default,,0,0,0,,position. Because they {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}go{\r}
+Dialogue: 0,0:00:15.42,0:00:15.62,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}knight{\r} of {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:15.62,0:00:15.90,Default,,0,0,0,,knight {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:15.90,0:00:16.02,Default,,0,0,0,,knight of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4.{\r}
+Dialogue: 0,0:00:16.08,0:00:16.22,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Queen{\r} of {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:16.22,0:00:16.48,Default,,0,0,0,,Queen {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4.{\r}
+Dialogue: 0,0:00:16.48,0:00:17.06,Default,,0,0,0,,Queen of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4.{\r}
+Dialogue: 0,0:00:17.30,0:00:17.44,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Now{\r} it would be
+Dialogue: 0,0:00:17.44,0:00:17.56,Default,,0,0,0,,Now {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it{\r} would be
+Dialogue: 0,0:00:17.56,0:00:17.74,Default,,0,0,0,,Now it {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}would{\r} be
+Dialogue: 0,0:00:17.74,0:00:17.80,Default,,0,0,0,,Now it would {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}be{\r}
+Dialogue: 0,0:00:17.80,0:00:18.58,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}made.{\r} You can't take
+Dialogue: 0,0:00:18.58,0:00:18.88,Default,,0,0,0,,made. {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}You{\r} can't take
+Dialogue: 0,0:00:18.88,0:00:19.14,Default,,0,0,0,,made. You {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}can't{\r} take
+Dialogue: 0,0:00:19.14,0:00:19.36,Default,,0,0,0,,made. You can't {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}take{\r}
+Dialogue: 0,0:00:19.36,0:00:19.50,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r} rook,
+Dialogue: 0,0:00:19.50,0:00:19.70,Default,,0,0,0,,the {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}rook,{\r}
+Dialogue: 0,0:00:19.86,0:00:20.08,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}right?{\r} They still are
+Dialogue: 0,0:00:20.08,0:00:20.13,Default,,0,0,0,,right? {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}They{\r} still are
+Dialogue: 0,0:00:20.10,0:00:20.26,Default,,0,0,0,,right? They {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}still{\r} are
+Dialogue: 0,0:00:20.26,0:00:20.44,Default,,0,0,0,,right? They still {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}are{\r}
+Dialogue: 0,0:00:20.44,0:00:20.78,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}made.{\r} What?
+Dialogue: 0,0:00:20.78,0:00:21.02,Default,,0,0,0,,made. {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}What?{\r}
+Dialogue: 0,0:00:21.58,0:00:21.84,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}What{\r} did he play?
+Dialogue: 0,0:00:21.84,0:00:22.96,Default,,0,0,0,,What {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}did{\r} he play?
+Dialogue: 0,0:00:22.96,0:00:23.12,Default,,0,0,0,,What did {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}he{\r} play?
+Dialogue: 0,0:00:23.12,0:00:23.44,Default,,0,0,0,,What did he {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}play?{\r}
+Dialogue: 1,0:00:23.76,0:00:24.54,Speaker,,0,0,0,,SPEAKER 3
+Dialogue: 0,0:00:23.76,0:00:23.92,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Knight{\r} of {\c&H000AD6FF}4{\r} best
+Dialogue: 0,0:00:23.92,0:00:24.04,Default,,0,0,0,,Knight {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H000AD6FF}4{\r} best
+Dialogue: 0,0:00:24.04,0:00:24.20,Default,,0,0,0,,Knight of {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}4{\r} best
+Dialogue: 0,0:00:24.20,0:00:24.54,Default,,0,0,0,,Knight of {\c&H000AD6FF}4{\r} {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}best{\r}
+Dialogue: 0,0:00:24.54,0:00:25.12,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}move.{\r} Pest move is
+Dialogue: 0,0:00:25.12,0:00:25.34,Default,,0,0,0,,move. {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Pest{\r} move is
+Dialogue: 0,0:00:25.34,0:00:25.48,Default,,0,0,0,,move. Pest {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}move{\r} is
+Dialogue: 0,0:00:25.48,0:00:25.70,Default,,0,0,0,,move. Pest move {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r}
+Dialogue: 0,0:00:25.70,0:00:26.48,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}better.{\r} This is great.
+Dialogue: 0,0:00:26.48,0:00:26.66,Default,,0,0,0,,better. {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}This{\r} is great.
+Dialogue: 0,0:00:26.66,0:00:26.94,Default,,0,0,0,,better. This {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} great.
+Dialogue: 0,0:00:26.94,0:00:27.28,Default,,0,0,0,,better. This is {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}great.{\r}
+Dialogue: 0,0:00:27.66,0:00:27.84,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}This{\r} is eye opening
+Dialogue: 0,0:00:27.84,0:00:28.14,Default,,0,0,0,,This {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} eye opening
+Dialogue: 0,0:00:28.14,0:00:28.30,Default,,0,0,0,,This is {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}eye{\r} opening
+Dialogue: 0,0:00:28.30,0:00:28.56,Default,,0,0,0,,This is eye {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}opening{\r}
+Dialogue: 0,0:00:28.56,0:00:28.88,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}for{\r} Samay.
+Dialogue: 0,0:00:28.88,0:00:29.24,Default,,0,0,0,,for {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Samay.{\r}
+Dialogue: 1,0:00:29.84,0:00:30.70,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:29.84,0:00:29.96,Default,,0,0,0,,{\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}This{\r} is eye opening.
+Dialogue: 0,0:00:29.96,0:00:30.24,Default,,0,0,0,,This {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} eye opening.
+Dialogue: 0,0:00:30.24,0:00:30.38,Default,,0,0,0,,This is {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}eye{\r} opening.
+Dialogue: 0,0:00:30.38,0:00:30.70,Default,,0,0,0,,This is eye {\c&H000AD6FF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}opening.{\r}

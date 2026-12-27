@@ -1,0 +1,152 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Segoe UI,58,&H00F9F5F1,&H00F8BD38,&H002A170F,&H80000000,-1,0,0,0,100,100,0,0,3,3,0,2,70,70,288,1
+Style: Speaker,Segoe UI,26,&H00F8BD38,&H00F9F5F1,&H002A170F,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,70,70,364,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:01.54,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:00.00,0:00:00.12,Default,,0,0,0,,{\c&H00F8BD38}Yeah.{\r} But what happened?
+Dialogue: 0,0:00:00.12,0:00:00.82,Default,,0,0,0,,Yeah. {\c&H00F8BD38}But{\r} what happened?
+Dialogue: 0,0:00:00.82,0:00:01.22,Default,,0,0,0,,Yeah. But {\c&H00F8BD38}what{\r} happened?
+Dialogue: 0,0:00:01.22,0:00:01.54,Default,,0,0,0,,Yeah. But what {\c&H00F8BD38}happened?{\r}
+Dialogue: 1,0:00:02.32,0:00:02.54,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:02.32,0:00:02.48,Default,,0,0,0,,{\c&H00F8BD38}What{\r} happened?
+Dialogue: 0,0:00:02.48,0:00:02.54,Default,,0,0,0,,What {\c&H00F8BD38}happened?{\r}
+Dialogue: 1,0:00:03.02,0:00:03.66,Speaker,,0,0,0,,SPEAKER 3
+Dialogue: 0,0:00:03.02,0:00:03.60,Default,,0,0,0,,{\c&H00F8BD38}Alien,{\r} Alien,
+Dialogue: 0,0:00:03.60,0:00:03.66,Default,,0,0,0,,Alien, {\c&H00F8BD38}Alien,{\r}
+Dialogue: 0,0:00:03.76,0:00:03.81,Default,,0,0,0,,{\c&H00F8BD38}Alien.{\r} Alien,
+Dialogue: 0,0:00:03.80,0:00:03.98,Default,,0,0,0,,Alien. {\c&H00F8BD38}Alien,{\r}
+Dialogue: 0,0:00:04.28,0:00:04.38,Default,,0,0,0,,{\c&H00F8BD38}Alien,{\r} Alien.
+Dialogue: 0,0:00:04.38,0:00:04.44,Default,,0,0,0,,Alien, {\c&H00F8BD38}Alien.{\r}
+Dialogue: 0,0:00:04.68,0:00:04.73,Default,,0,0,0,,{\c&H00F8BD38}This{\r} day,
+Dialogue: 0,0:00:04.68,0:00:04.74,Default,,0,0,0,,This {\c&H00F8BD38}day,{\r}
+Dialogue: 0,0:00:05.70,0:00:05.92,Default,,0,0,0,,{\c&H00F8BD38}because{\r} of the creator,
+Dialogue: 0,0:00:05.92,0:00:06.32,Default,,0,0,0,,because {\c&H00F8BD38}of{\r} the creator,
+Dialogue: 0,0:00:06.32,0:00:06.44,Default,,0,0,0,,because of {\c&H00F8BD38}the{\r} creator,
+Dialogue: 0,0:00:06.44,0:00:06.76,Default,,0,0,0,,because of the {\c&H00F8BD38}creator,{\r}
+Dialogue: 1,0:00:07.02,0:00:08.00,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:07.02,0:00:07.64,Default,,0,0,0,,{\c&H00F8BD38}VT,{\r} Alien.
+Dialogue: 0,0:00:07.64,0:00:08.00,Default,,0,0,0,,VT, {\c&H00F8BD38}Alien.{\r}
+Dialogue: 1,0:00:08.60,0:00:09.66,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:08.60,0:00:08.76,Default,,0,0,0,,{\c&H00F8BD38}That's{\r} {\c&H00F8BD38}how{\r} I do it.
+Dialogue: 0,0:00:08.76,0:00:08.94,Default,,0,0,0,,That's {\c&H00F8BD38}how{\r} I do it.
+Dialogue: 0,0:00:08.94,0:00:09.16,Default,,0,0,0,,That's {\c&H00F8BD38}how{\r} {\c&H00F8BD38}I{\r} do it.
+Dialogue: 0,0:00:09.16,0:00:09.21,Default,,0,0,0,,That's {\c&H00F8BD38}how{\r} I {\c&H00F8BD38}do{\r} it.
+Dialogue: 0,0:00:09.16,0:00:09.66,Default,,0,0,0,,That's {\c&H00F8BD38}how{\r} I do {\c&H00F8BD38}it.{\r}
+Dialogue: 0,0:00:10.04,0:00:10.30,Default,,0,0,0,,{\c&H00F8BD38}You{\r} get a person.
+Dialogue: 0,0:00:10.30,0:00:10.36,Default,,0,0,0,,You {\c&H00F8BD38}get{\r} a person.
+Dialogue: 0,0:00:10.36,0:00:10.41,Default,,0,0,0,,You get {\c&H00F8BD38}a{\r} person.
+Dialogue: 0,0:00:10.36,0:00:10.72,Default,,0,0,0,,You get a {\c&H00F8BD38}person.{\r}
+Dialogue: 1,0:00:11.46,0:00:14.26,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:11.46,0:00:12.02,Default,,0,0,0,,{\c&H00F8BD38}Actually,{\r} night {\c&H00F8BD38}C3{\r} takes here.
+Dialogue: 0,0:00:12.02,0:00:12.18,Default,,0,0,0,,Actually, {\c&H00F8BD38}night{\r} {\c&H00F8BD38}C3{\r} takes here.
+Dialogue: 0,0:00:12.18,0:00:12.80,Default,,0,0,0,,Actually, night {\c&H00F8BD38}C3{\r} takes here.
+Dialogue: 0,0:00:12.80,0:00:13.16,Default,,0,0,0,,Actually, night {\c&H00F8BD38}C3{\r} {\c&H00F8BD38}takes{\r} here.
+Dialogue: 0,0:00:13.16,0:00:14.26,Default,,0,0,0,,Actually, night {\c&H00F8BD38}C3{\r} takes {\c&H00F8BD38}here.{\r}
+Dialogue: 1,0:00:14.82,0:00:15.42,Speaker,,0,0,0,,SPEAKER 3
+Dialogue: 0,0:00:14.82,0:00:14.87,Default,,0,0,0,,{\c&H00F8BD38}I{\r} think you have to
+Dialogue: 0,0:00:14.86,0:00:15.10,Default,,0,0,0,,I {\c&H00F8BD38}think{\r} you have to
+Dialogue: 0,0:00:15.10,0:00:15.24,Default,,0,0,0,,I think {\c&H00F8BD38}you{\r} have to
+Dialogue: 0,0:00:15.24,0:00:15.36,Default,,0,0,0,,I think you {\c&H00F8BD38}have{\r} to
+Dialogue: 0,0:00:15.36,0:00:15.42,Default,,0,0,0,,I think you have {\c&H00F8BD38}to{\r}
+Dialogue: 0,0:00:15.42,0:00:15.64,Default,,0,0,0,,{\c&H00F8BD38}go{\r} night {\c&H00F8BD38}D7,{\r}
+Dialogue: 0,0:00:15.64,0:00:15.78,Default,,0,0,0,,go {\c&H00F8BD38}night{\r} {\c&H00F8BD38}D7,{\r}
+Dialogue: 0,0:00:15.78,0:00:16.30,Default,,0,0,0,,go night {\c&H00F8BD38}D7,{\r}
+Dialogue: 0,0:00:16.50,0:00:16.68,Default,,0,0,0,,{\c&H00F8BD38}night{\r} {\c&H00F8BD38}G5.{\r}
+Dialogue: 0,0:00:16.68,0:00:17.44,Default,,0,0,0,,night {\c&H00F8BD38}G5.{\r}
+Dialogue: 0,0:00:18.14,0:00:18.19,Default,,0,0,0,,{\c&H00F8BD38}And{\r} then {\c&H00F8BD38}H6,{\r}
+Dialogue: 0,0:00:18.14,0:00:18.48,Default,,0,0,0,,And {\c&H00F8BD38}then{\r} {\c&H00F8BD38}H6,{\r}
+Dialogue: 0,0:00:18.48,0:00:19.14,Default,,0,0,0,,And then {\c&H00F8BD38}H6,{\r}
+Dialogue: 0,0:00:19.48,0:00:19.53,Default,,0,0,0,,{\c&H00F8BD38}you{\r} sack.
+Dialogue: 0,0:00:19.50,0:00:19.70,Default,,0,0,0,,you {\c&H00F8BD38}sack.{\r}
+Dialogue: 0,0:00:19.84,0:00:19.94,Default,,0,0,0,,{\c&H00F8BD38}Night{\r} of {\c&H00F8BD38}7.{\r}
+Dialogue: 0,0:00:19.94,0:00:20.14,Default,,0,0,0,,Night {\c&H00F8BD38}of{\r} {\c&H00F8BD38}7.{\r}
+Dialogue: 0,0:00:20.14,0:00:20.54,Default,,0,0,0,,Night of {\c&H00F8BD38}7.{\r}
+Dialogue: 1,0:00:21.27,0:00:23.09,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:21.27,0:00:21.73,Default,,0,0,0,,{\c&H00F8BD38}Actually,{\r} It's a night {\c&H00F8BD38}C6.{\r}
+Dialogue: 0,0:00:21.73,0:00:21.95,Default,,0,0,0,,Actually, {\c&H00F8BD38}It's{\r} a night {\c&H00F8BD38}C6.{\r}
+Dialogue: 0,0:00:21.95,0:00:22.00,Default,,0,0,0,,Actually, It's {\c&H00F8BD38}a{\r} night {\c&H00F8BD38}C6.{\r}
+Dialogue: 0,0:00:21.95,0:00:22.45,Default,,0,0,0,,Actually, It's a {\c&H00F8BD38}night{\r} {\c&H00F8BD38}C6.{\r}
+Dialogue: 0,0:00:22.45,0:00:23.09,Default,,0,0,0,,Actually, It's a night {\c&H00F8BD38}C6.{\r}
+Dialogue: 0,0:00:23.41,0:00:23.52,Default,,0,0,0,,{\c&H00F8BD38}But{\r} maybe night {\c&H00F8BD38}F6,{\r}
+Dialogue: 0,0:00:23.52,0:00:24.27,Default,,0,0,0,,But {\c&H00F8BD38}maybe{\r} night {\c&H00F8BD38}F6,{\r}
+Dialogue: 0,0:00:24.27,0:00:24.55,Default,,0,0,0,,But maybe {\c&H00F8BD38}night{\r} {\c&H00F8BD38}F6,{\r}
+Dialogue: 0,0:00:24.55,0:00:25.07,Default,,0,0,0,,But maybe night {\c&H00F8BD38}F6,{\r}
+Dialogue: 0,0:00:25.32,0:00:25.39,Default,,0,0,0,,{\c&H00F8BD38}night{\r} {\c&H00F8BD38}F3.{\r}
+Dialogue: 0,0:00:25.39,0:00:25.68,Default,,0,0,0,,night {\c&H00F8BD38}F3.{\r}
+Dialogue: 0,0:00:26.17,0:00:26.33,Default,,0,0,0,,{\c&H00F8BD38}I'll{\r} leave you.
+Dialogue: 0,0:00:26.33,0:00:26.49,Default,,0,0,0,,I'll {\c&H00F8BD38}leave{\r} you.
+Dialogue: 0,0:00:26.49,0:00:26.77,Default,,0,0,0,,I'll leave {\c&H00F8BD38}you.{\r}
+Dialogue: 0,0:00:26.77,0:00:27.27,Default,,0,0,0,,{\c&H00F8BD38}At{\r} {\c&H00F8BD38}6{\r} and {\c&H00F8BD38}8.{\r}
+Dialogue: 0,0:00:27.27,0:00:27.51,Default,,0,0,0,,At {\c&H00F8BD38}6{\r} and {\c&H00F8BD38}8.{\r}
+Dialogue: 0,0:00:27.51,0:00:27.77,Default,,0,0,0,,At {\c&H00F8BD38}6{\r} {\c&H00F8BD38}and{\r} {\c&H00F8BD38}8.{\r}
+Dialogue: 0,0:00:27.77,0:00:27.97,Default,,0,0,0,,At {\c&H00F8BD38}6{\r} and {\c&H00F8BD38}8.{\r}
+Dialogue: 1,0:00:28.59,0:00:28.97,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:28.59,0:00:28.91,Default,,0,0,0,,{\c&H00F8BD38}It's{\r} not like this.
+Dialogue: 0,0:00:28.91,0:00:28.96,Default,,0,0,0,,It's {\c&H00F8BD38}not{\r} like this.
+Dialogue: 0,0:00:28.91,0:00:28.96,Default,,0,0,0,,It's not {\c&H00F8BD38}like{\r} this.
+Dialogue: 0,0:00:28.91,0:00:28.97,Default,,0,0,0,,It's not like {\c&H00F8BD38}this.{\r}
+Dialogue: 0,0:00:28.91,0:00:29.09,Default,,0,0,0,,{\c&H00F8BD38}It's{\r} not like this.
+Dialogue: 0,0:00:29.09,0:00:29.17,Default,,0,0,0,,It's {\c&H00F8BD38}not{\r} like this.
+Dialogue: 0,0:00:29.17,0:00:29.73,Default,,0,0,0,,It's not {\c&H00F8BD38}like{\r} this.
+Dialogue: 0,0:00:29.73,0:00:29.97,Default,,0,0,0,,It's not like {\c&H00F8BD38}this.{\r}
+Dialogue: 0,0:00:30.27,0:00:30.53,Default,,0,0,0,,{\c&H00F8BD38}Something{\r} like this.
+Dialogue: 0,0:00:30.53,0:00:30.81,Default,,0,0,0,,Something {\c&H00F8BD38}like{\r} this.
+Dialogue: 0,0:00:30.81,0:00:31.19,Default,,0,0,0,,Something like {\c&H00F8BD38}this.{\r}
+Dialogue: 0,0:00:31.63,0:00:31.68,Default,,0,0,0,,{\c&H00F8BD38}Like,{\r} you have to sack
+Dialogue: 0,0:00:31.65,0:00:31.83,Default,,0,0,0,,Like, {\c&H00F8BD38}you{\r} have to sack
+Dialogue: 0,0:00:31.83,0:00:32.01,Default,,0,0,0,,Like, you {\c&H00F8BD38}have{\r} to sack
+Dialogue: 0,0:00:32.01,0:00:32.13,Default,,0,0,0,,Like, you have {\c&H00F8BD38}to{\r} sack
+Dialogue: 0,0:00:32.13,0:00:32.31,Default,,0,0,0,,Like, you have to {\c&H00F8BD38}sack{\r}
+Dialogue: 0,0:00:32.31,0:00:32.51,Default,,0,0,0,,{\c&H00F8BD38}on{\r} {\c&H00F8BD38}F7.{\r}
+Dialogue: 0,0:00:32.51,0:00:33.06,Default,,0,0,0,,on {\c&H00F8BD38}F7.{\r}
+Dialogue: 0,0:00:33.31,0:00:33.37,Default,,0,0,0,,{\c&H00F8BD38}But{\r} you can't play it
+Dialogue: 0,0:00:33.37,0:00:33.47,Default,,0,0,0,,But {\c&H00F8BD38}you{\r} can't play it
+Dialogue: 0,0:00:33.47,0:00:33.79,Default,,0,0,0,,But you {\c&H00F8BD38}can't{\r} play it
+Dialogue: 0,0:00:33.79,0:00:33.97,Default,,0,0,0,,But you can't {\c&H00F8BD38}play{\r} it
+Dialogue: 0,0:00:33.97,0:00:34.09,Default,,0,0,0,,But you can't play {\c&H00F8BD38}it{\r}
+Dialogue: 0,0:00:34.09,0:00:34.31,Default,,0,0,0,,{\c&H00F8BD38}against{\r} all of them.
+Dialogue: 0,0:00:34.31,0:00:34.51,Default,,0,0,0,,against {\c&H00F8BD38}all{\r} of them.
+Dialogue: 0,0:00:34.51,0:00:34.65,Default,,0,0,0,,against all {\c&H00F8BD38}of{\r} them.
+Dialogue: 0,0:00:34.65,0:00:34.77,Default,,0,0,0,,against all of {\c&H00F8BD38}them.{\r}
+Dialogue: 0,0:00:34.99,0:00:35.09,Default,,0,0,0,,{\c&H00F8BD38}It's{\r} like an {\c&H00F8BD38}E45.{\r}
+Dialogue: 0,0:00:35.09,0:00:35.14,Default,,0,0,0,,It's {\c&H00F8BD38}like{\r} an {\c&H00F8BD38}E45.{\r}
+Dialogue: 0,0:00:35.09,0:00:35.25,Default,,0,0,0,,It's like {\c&H00F8BD38}an{\r} {\c&H00F8BD38}E45.{\r}
+Dialogue: 0,0:00:35.25,0:00:35.67,Default,,0,0,0,,It's like an {\c&H00F8BD38}E45.{\r}
+Dialogue: 0,0:00:35.95,0:00:36.00,Default,,0,0,0,,{\c&H00F8BD38}How{\r} can I say Alien?
+Dialogue: 0,0:00:35.99,0:00:36.04,Default,,0,0,0,,{\c&H00F8BD38}How{\r} {\c&H00F8BD38}can{\r} I say Alien?
+Dialogue: 0,0:00:35.99,0:00:36.21,Default,,0,0,0,,{\c&H00F8BD38}How{\r} can {\c&H00F8BD38}I{\r} say Alien?
+Dialogue: 0,0:00:36.21,0:00:36.29,Default,,0,0,0,,{\c&H00F8BD38}How{\r} can I {\c&H00F8BD38}say{\r} Alien?
+Dialogue: 0,0:00:36.29,0:00:36.39,Default,,0,0,0,,{\c&H00F8BD38}How{\r} can I say {\c&H00F8BD38}Alien?{\r}
+Dialogue: 1,0:00:36.59,0:00:36.79,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:36.59,0:00:36.69,Default,,0,0,0,,{\c&H00F8BD38}I'm{\r} kidding.
+Dialogue: 0,0:00:36.69,0:00:36.79,Default,,0,0,0,,I'm {\c&H00F8BD38}kidding.{\r}
+Dialogue: 1,0:00:37.43,0:00:38.05,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:37.43,0:00:37.65,Default,,0,0,0,,{\c&H00F8BD38}So{\r} you take.
+Dialogue: 0,0:00:37.65,0:00:37.79,Default,,0,0,0,,So {\c&H00F8BD38}you{\r} take.
+Dialogue: 0,0:00:37.79,0:00:38.05,Default,,0,0,0,,So you {\c&H00F8BD38}take.{\r}
+Dialogue: 0,0:00:38.14,0:00:38.38,Default,,0,0,0,,{\c&H00F8BD38}take{\r} now by {\c&H00F8BD38}G3{\r} somehow
+Dialogue: 0,0:00:38.38,0:00:38.78,Default,,0,0,0,,take {\c&H00F8BD38}now{\r} by {\c&H00F8BD38}G3{\r} somehow
+Dialogue: 0,0:00:38.78,0:00:39.24,Default,,0,0,0,,take now {\c&H00F8BD38}by{\r} {\c&H00F8BD38}G3{\r} somehow
+Dialogue: 0,0:00:39.24,0:00:40.36,Default,,0,0,0,,take now by {\c&H00F8BD38}G3{\r} somehow
+Dialogue: 0,0:00:40.36,0:00:41.10,Default,,0,0,0,,take now by {\c&H00F8BD38}G3{\r} {\c&H00F8BD38}somehow{\r}
+Dialogue: 0,0:00:41.10,0:00:41.74,Default,,0,0,0,,{\c&H00F8BD38}is{\r} plus {\c&H00F8BD38}4.{\r}
+Dialogue: 0,0:00:41.74,0:00:42.27,Default,,0,0,0,,is {\c&H00F8BD38}plus{\r} {\c&H00F8BD38}4.{\r}
+Dialogue: 0,0:00:42.27,0:00:42.96,Default,,0,0,0,,is plus {\c&H00F8BD38}4.{\r}
+Dialogue: 0,0:00:43.08,0:00:43.13,Default,,0,0,0,,{\c&H00F8BD38}I{\r} don't know what move
+Dialogue: 0,0:00:43.08,0:00:43.28,Default,,0,0,0,,I {\c&H00F8BD38}don't{\r} know what move
+Dialogue: 0,0:00:43.28,0:00:43.58,Default,,0,0,0,,I don't {\c&H00F8BD38}know{\r} what move
+Dialogue: 0,0:00:43.58,0:00:43.92,Default,,0,0,0,,I don't know {\c&H00F8BD38}what{\r} move
+Dialogue: 0,0:00:43.92,0:00:44.28,Default,,0,0,0,,I don't know what {\c&H00F8BD38}move{\r}
+Dialogue: 0,0:00:44.28,0:00:44.60,Default,,0,0,0,,{\c&H00F8BD38}or{\r} black is.
+Dialogue: 0,0:00:44.60,0:00:44.88,Default,,0,0,0,,or {\c&H00F8BD38}black{\r} is.
+Dialogue: 0,0:00:44.88,0:00:45.10,Default,,0,0,0,,or black {\c&H00F8BD38}is.{\r}

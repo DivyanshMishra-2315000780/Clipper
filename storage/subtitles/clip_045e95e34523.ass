@@ -1,0 +1,190 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Nirmala UI,78,&H00FFFFFF,&H006D4DFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,6,3,2,70,70,288,1
+Style: Speaker,Nirmala UI,32,&H006D4DFF,&H00FFFFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,70,70,384,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:00.42,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:00.00,0:00:00.10,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Is{\r} it the
+Dialogue: 0,0:00:00.10,0:00:00.20,Default,,0,0,0,,Is {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it{\r} the
+Dialogue: 0,0:00:00.20,0:00:00.42,Default,,0,0,0,,Is it {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r}
+Dialogue: 0,0:00:00.42,0:00:00.72,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}only{\r} reason {\c&H006D4DFF}why{\r}
+Dialogue: 0,0:00:00.72,0:00:01.06,Default,,0,0,0,,only {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}reason{\r} {\c&H006D4DFF}why{\r}
+Dialogue: 0,0:00:01.06,0:00:01.26,Default,,0,0,0,,only reason {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}why{\r}
+Dialogue: 0,0:00:01.26,0:00:01.38,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r} are not
+Dialogue: 0,0:00:01.38,0:00:01.50,Default,,0,0,0,,you {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}are{\r} not
+Dialogue: 0,0:00:01.50,0:00:01.68,Default,,0,0,0,,you are {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}not{\r}
+Dialogue: 0,0:00:01.68,0:00:01.96,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}reaching{\r} {\c&H006D4DFF}2000?{\r}
+Dialogue: 0,0:00:01.96,0:00:02.46,Default,,0,0,0,,reaching {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}2000?{\r}
+Dialogue: 0,0:00:02.74,0:00:03.14,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Because{\r} you have
+Dialogue: 0,0:00:03.14,0:00:03.30,Default,,0,0,0,,Because {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r} have
+Dialogue: 0,0:00:03.30,0:00:03.48,Default,,0,0,0,,Because you {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r}
+Dialogue: 0,0:00:03.48,0:00:03.76,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}given{\r} yourself the
+Dialogue: 0,0:00:03.76,0:00:04.14,Default,,0,0,0,,given {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}yourself{\r} the
+Dialogue: 0,0:00:04.14,0:00:04.46,Default,,0,0,0,,given yourself {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r}
+Dialogue: 0,0:00:04.46,0:00:04.66,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}aim{\r} of {\c&H006D4DFF}2000.{\r}
+Dialogue: 0,0:00:04.66,0:00:04.80,Default,,0,0,0,,aim {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} {\c&H006D4DFF}2000.{\r}
+Dialogue: 0,0:00:04.80,0:00:05.28,Default,,0,0,0,,aim of {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}2000.{\r}
+Dialogue: 0,0:00:05.80,0:00:06.16,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Again,{\r} if you
+Dialogue: 0,0:00:06.16,0:00:06.26,Default,,0,0,0,,Again, {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}if{\r} you
+Dialogue: 0,0:00:06.26,0:00:06.40,Default,,0,0,0,,Again, if {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r}
+Dialogue: 0,0:00:06.40,0:00:06.52,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} bought it
+Dialogue: 0,0:00:06.52,0:00:06.57,Default,,0,0,0,,have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}bought{\r} it
+Dialogue: 0,0:00:06.52,0:00:06.58,Default,,0,0,0,,have bought {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it{\r}
+Dialogue: 0,0:00:06.52,0:00:07.42,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}today,{\r} you will
+Dialogue: 0,0:00:07.42,0:00:07.47,Default,,0,0,0,,today, {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r} will
+Dialogue: 0,0:00:07.42,0:00:07.48,Default,,0,0,0,,today, you {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}will{\r}
+Dialogue: 0,0:00:07.42,0:00:07.62,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} to do
+Dialogue: 0,0:00:07.62,0:00:07.67,Default,,0,0,0,,have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r} do
+Dialogue: 0,0:00:07.62,0:00:07.78,Default,,0,0,0,,have to {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r}
+Dialogue: 0,0:00:07.78,0:00:08.78,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r} So,
+Dialogue: 0,0:00:08.78,0:00:09.22,Default,,0,0,0,,it. {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}So,{\r}
+Dialogue: 0,0:00:09.48,0:00:10.06,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}2000,{\r} {\c&H006D4DFF}2000.{\r}
+Dialogue: 0,0:00:10.06,0:00:10.12,Default,,0,0,0,,{\c&H006D4DFF}2000,{\r} {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}2000.{\r}
+Dialogue: 0,0:00:10.06,0:00:10.20,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} don't have
+Dialogue: 0,0:00:10.20,0:00:10.25,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}don't{\r} have
+Dialogue: 0,0:00:10.20,0:00:10.50,Default,,0,0,0,,I don't {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r}
+Dialogue: 0,0:00:10.50,0:00:10.55,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r} chance to
+Dialogue: 0,0:00:10.50,0:00:10.64,Default,,0,0,0,,a {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}chance{\r} to
+Dialogue: 0,0:00:10.64,0:00:11.12,Default,,0,0,0,,a chance {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r}
+Dialogue: 0,0:00:11.12,0:00:11.17,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r} it.
+Dialogue: 0,0:00:11.12,0:00:11.18,Default,,0,0,0,,do {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r}
+Dialogue: 0,0:00:11.28,0:00:11.60,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} don't have
+Dialogue: 0,0:00:11.60,0:00:11.70,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}don't{\r} have
+Dialogue: 0,0:00:11.70,0:00:11.76,Default,,0,0,0,,I don't {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r}
+Dialogue: 0,0:00:11.76,0:00:11.81,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r} chance to
+Dialogue: 0,0:00:11.76,0:00:11.82,Default,,0,0,0,,a {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}chance{\r} to
+Dialogue: 0,0:00:11.82,0:00:12.50,Default,,0,0,0,,a chance {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r}
+Dialogue: 0,0:00:12.50,0:00:12.55,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r} it.
+Dialogue: 0,0:00:12.50,0:00:12.56,Default,,0,0,0,,do {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r}
+Dialogue: 0,0:00:12.66,0:00:13.10,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} don't have
+Dialogue: 0,0:00:13.10,0:00:14.00,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}don't{\r} have
+Dialogue: 0,0:00:14.00,0:00:15.08,Default,,0,0,0,,I don't {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r}
+Dialogue: 0,0:00:15.08,0:00:15.13,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r} chance to
+Dialogue: 0,0:00:15.08,0:00:15.13,Default,,0,0,0,,a {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}chance{\r} to
+Dialogue: 0,0:00:15.08,0:00:15.14,Default,,0,0,0,,a chance {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r}
+Dialogue: 0,0:00:15.08,0:00:15.13,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r} it.
+Dialogue: 0,0:00:15.08,0:00:15.14,Default,,0,0,0,,do {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r}
+Dialogue: 0,0:00:15.46,0:00:15.90,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} don't have
+Dialogue: 0,0:00:15.90,0:00:19.24,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}don't{\r} have
+Dialogue: 0,0:00:19.24,0:00:19.30,Default,,0,0,0,,I don't {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r}
+Dialogue: 0,0:00:19.24,0:00:19.29,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r} chance to
+Dialogue: 0,0:00:19.24,0:00:19.29,Default,,0,0,0,,a {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}chance{\r} to
+Dialogue: 0,0:00:19.24,0:00:19.30,Default,,0,0,0,,a chance {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r}
+Dialogue: 0,0:00:19.24,0:00:19.29,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r} it.
+Dialogue: 0,0:00:19.24,0:00:19.30,Default,,0,0,0,,do {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r}
+Dialogue: 0,0:00:20.02,0:00:20.50,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}You{\r} will get
+Dialogue: 0,0:00:20.50,0:00:20.98,Default,,0,0,0,,You {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}will{\r} get
+Dialogue: 0,0:00:20.98,0:00:21.10,Default,,0,0,0,,You will {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}get{\r}
+Dialogue: 0,0:00:21.10,0:00:21.15,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r} chance.
+Dialogue: 0,0:00:21.10,0:00:21.16,Default,,0,0,0,,a {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}chance.{\r}
+Dialogue: 0,0:00:21.80,0:00:22.08,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Find{\r} the way
+Dialogue: 0,0:00:22.08,0:00:22.44,Default,,0,0,0,,Find {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r} way
+Dialogue: 0,0:00:22.44,0:00:22.68,Default,,0,0,0,,Find the {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}way{\r}
+Dialogue: 0,0:00:22.68,0:00:22.84,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}in{\r} which you
+Dialogue: 0,0:00:22.84,0:00:23.04,Default,,0,0,0,,in {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}which{\r} you
+Dialogue: 0,0:00:23.04,0:00:23.22,Default,,0,0,0,,in which {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r}
+Dialogue: 0,0:00:23.22,0:00:23.27,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}are{\r} in.
+Dialogue: 0,0:00:23.22,0:00:23.42,Default,,0,0,0,,are {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}in.{\r}
+Dialogue: 0,0:00:23.46,0:00:23.68,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Right{\r} now,
+Dialogue: 0,0:00:23.68,0:00:23.92,Default,,0,0,0,,Right {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}now,{\r}
+Dialogue: 0,0:00:24.12,0:00:24.34,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}every{\r} match is
+Dialogue: 0,0:00:24.34,0:00:25.06,Default,,0,0,0,,every {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}match{\r} is
+Dialogue: 0,0:00:25.06,0:00:25.58,Default,,0,0,0,,every match {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r}
+Dialogue: 0,0:00:25.58,0:00:26.02,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}allowed{\r} to happen.
+Dialogue: 0,0:00:26.02,0:00:26.20,Default,,0,0,0,,allowed {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r} happen.
+Dialogue: 0,0:00:26.20,0:00:26.50,Default,,0,0,0,,allowed to {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}happen.{\r}
+Dialogue: 0,0:00:26.98,0:00:27.90,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Bye.{\r} Like you
+Dialogue: 0,0:00:27.90,0:00:27.95,Default,,0,0,0,,Bye. {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Like{\r} you
+Dialogue: 0,0:00:27.90,0:00:28.46,Default,,0,0,0,,Bye. Like {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r}
+Dialogue: 0,0:00:28.46,0:00:28.51,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} {\c&H006D4DFF}5000{\r} post,
+Dialogue: 0,0:00:28.46,0:00:28.51,Default,,0,0,0,,have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}5000{\r} post,
+Dialogue: 0,0:00:28.46,0:00:28.82,Default,,0,0,0,,have {\c&H006D4DFF}5000{\r} {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}post,{\r}
+Dialogue: 0,0:00:29.04,0:00:29.62,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}and{\r} if Saga
+Dialogue: 0,0:00:29.62,0:00:29.92,Default,,0,0,0,,and {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}if{\r} Saga
+Dialogue: 0,0:00:29.92,0:00:30.12,Default,,0,0,0,,and if {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Saga{\r}
+Dialogue: 0,0:00:30.12,0:00:30.36,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}is{\r} in the
+Dialogue: 0,0:00:30.36,0:00:30.50,Default,,0,0,0,,is {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}in{\r} the
+Dialogue: 0,0:00:30.50,0:00:30.70,Default,,0,0,0,,is in {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r}
+Dialogue: 0,0:00:30.70,0:00:30.88,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}game,{\r}
+Dialogue: 0,0:00:31.74,0:00:32.00,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}then{\r} you will
+Dialogue: 0,0:00:32.00,0:00:32.32,Default,,0,0,0,,then {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r} will
+Dialogue: 0,0:00:32.32,0:00:32.40,Default,,0,0,0,,then you {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}will{\r}
+Dialogue: 0,0:00:32.40,0:00:32.58,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} to do
+Dialogue: 0,0:00:32.58,0:00:32.63,Default,,0,0,0,,have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r} do
+Dialogue: 0,0:00:32.58,0:00:32.64,Default,,0,0,0,,have to {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r}
+Dialogue: 0,0:00:32.58,0:00:33.08,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r} You will
+Dialogue: 0,0:00:33.08,0:00:33.28,Default,,0,0,0,,it. {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}You{\r} will
+Dialogue: 0,0:00:33.28,0:00:33.42,Default,,0,0,0,,it. You {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}will{\r}
+Dialogue: 0,0:00:33.42,0:00:33.80,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} to do
+Dialogue: 0,0:00:33.80,0:00:33.85,Default,,0,0,0,,have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r} do
+Dialogue: 0,0:00:33.80,0:00:33.86,Default,,0,0,0,,have to {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r}
+Dialogue: 0,0:00:33.80,0:00:33.86,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}it.{\r}
+Dialogue: 0,0:00:35.25,0:00:35.39,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}So{\r} I have
+Dialogue: 0,0:00:35.39,0:00:35.59,Default,,0,0,0,,So {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} have
+Dialogue: 0,0:00:35.59,0:00:35.65,Default,,0,0,0,,So I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r}
+Dialogue: 0,0:00:35.65,0:00:35.93,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}already{\r} received one
+Dialogue: 0,0:00:35.93,0:00:36.31,Default,,0,0,0,,already {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}received{\r} one
+Dialogue: 0,0:00:36.31,0:00:36.37,Default,,0,0,0,,already received {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}one{\r}
+Dialogue: 0,0:00:36.31,0:00:36.67,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}of{\r} the same
+Dialogue: 0,0:00:36.67,0:00:36.72,Default,,0,0,0,,of {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}the{\r} same
+Dialogue: 0,0:00:36.67,0:00:36.87,Default,,0,0,0,,of the {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}same{\r}
+Dialogue: 0,0:00:36.87,0:00:38.07,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}1850{\r} ID.
+Dialogue: 0,0:00:38.07,0:00:38.57,Default,,0,0,0,,{\c&H006D4DFF}1850{\r} {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}ID.{\r}
+Dialogue: 1,0:00:40.02,0:00:40.94,Speaker,,0,0,0,,SPEAKER 3
+Dialogue: 0,0:00:40.02,0:00:40.50,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} don't think
+Dialogue: 0,0:00:40.50,0:00:40.78,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}don't{\r} think
+Dialogue: 0,0:00:40.78,0:00:40.94,Default,,0,0,0,,I don't {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}think{\r}
+Dialogue: 0,0:00:40.94,0:00:41.24,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r} are lost,
+Dialogue: 0,0:00:41.24,0:00:41.38,Default,,0,0,0,,you {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}are{\r} lost,
+Dialogue: 0,0:00:41.38,0:00:41.64,Default,,0,0,0,,you are {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}lost,{\r}
+Dialogue: 0,0:00:41.78,0:00:41.94,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} have a
+Dialogue: 0,0:00:41.94,0:00:41.99,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} a
+Dialogue: 0,0:00:41.96,0:00:42.02,Default,,0,0,0,,I have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r}
+Dialogue: 0,0:00:41.96,0:00:42.14,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}K{\r} -factor.
+Dialogue: 0,0:00:42.14,0:00:42.38,Default,,0,0,0,,K {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}-factor.{\r}
+Dialogue: 1,0:00:42.76,0:00:44.04,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:42.76,0:00:43.50,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Damn,{\r} but Sagarma
+Dialogue: 0,0:00:43.50,0:00:43.72,Default,,0,0,0,,Damn, {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}but{\r} Sagarma
+Dialogue: 0,0:00:43.72,0:00:44.04,Default,,0,0,0,,Damn, but {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Sagarma{\r}
+Dialogue: 0,0:00:44.04,0:00:44.20,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}give{\r} me tips
+Dialogue: 0,0:00:44.20,0:00:44.34,Default,,0,0,0,,give {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}me{\r} tips
+Dialogue: 0,0:00:44.34,0:00:44.56,Default,,0,0,0,,give me {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}tips{\r}
+Dialogue: 0,0:00:44.56,0:00:44.94,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}here.{\r} {\c&H006D4DFF}How{\r} do
+Dialogue: 0,0:00:44.94,0:00:45.16,Default,,0,0,0,,here. {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}How{\r} do
+Dialogue: 0,0:00:45.16,0:00:45.32,Default,,0,0,0,,here. {\c&H006D4DFF}How{\r} {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r}
+Dialogue: 0,0:00:45.32,0:00:45.37,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} improve now?
+Dialogue: 0,0:00:45.32,0:00:45.54,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}improve{\r} now?
+Dialogue: 0,0:00:45.54,0:00:45.78,Default,,0,0,0,,I improve {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}now?{\r}
+Dialogue: 0,0:00:46.78,0:00:47.10,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}What{\r} do you
+Dialogue: 0,0:00:47.10,0:00:47.15,Default,,0,0,0,,What {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r} you
+Dialogue: 0,0:00:47.12,0:00:47.18,Default,,0,0,0,,What do {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r}
+Dialogue: 0,0:00:47.16,0:00:47.32,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}have{\r} to do
+Dialogue: 0,0:00:47.32,0:00:47.40,Default,,0,0,0,,have {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}to{\r} do
+Dialogue: 0,0:00:47.40,0:00:47.46,Default,,0,0,0,,have to {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}do{\r}
+Dialogue: 0,0:00:47.40,0:00:47.46,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}now?{\r}
+Dialogue: 1,0:00:47.44,0:00:48.12,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:47.44,0:00:47.72,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}I{\r} will tell
+Dialogue: 0,0:00:47.72,0:00:47.92,Default,,0,0,0,,I {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}will{\r} tell
+Dialogue: 0,0:00:47.92,0:00:48.12,Default,,0,0,0,,I will {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}tell{\r}
+Dialogue: 0,0:00:48.12,0:00:48.32,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}you{\r} one simple
+Dialogue: 0,0:00:48.32,0:00:48.60,Default,,0,0,0,,you {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}one{\r} simple
+Dialogue: 0,0:00:48.60,0:00:48.98,Default,,0,0,0,,you one {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}simple{\r}
+Dialogue: 0,0:00:48.98,0:00:49.76,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}thing.{\r} Please play
+Dialogue: 0,0:00:49.76,0:00:49.96,Default,,0,0,0,,thing. {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}Please{\r} play
+Dialogue: 0,0:00:49.96,0:00:50.72,Default,,0,0,0,,thing. Please {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}play{\r}
+Dialogue: 0,0:00:50.72,0:00:51.32,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}one{\r} hour a
+Dialogue: 0,0:00:51.32,0:00:51.58,Default,,0,0,0,,one {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}hour{\r} a
+Dialogue: 0,0:00:51.58,0:00:51.78,Default,,0,0,0,,one hour {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}a{\r}
+Dialogue: 0,0:00:51.78,0:00:51.98,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}day{\r} or one
+Dialogue: 0,0:00:51.98,0:00:52.28,Default,,0,0,0,,day {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}or{\r} one
+Dialogue: 0,0:00:52.28,0:00:52.72,Default,,0,0,0,,day or {\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}one{\r}
+Dialogue: 0,0:00:52.72,0:00:53.00,Default,,0,0,0,,{\c&H006D4DFF\fscx112\fscy112\t(0,100,\fscx100\fscy100)}hour.{\r}

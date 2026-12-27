@@ -1,0 +1,185 @@
+# Node dependencies
+node_modules/
+.next/
+.nuxt/
+dist/
+build/
+
+# Python dependencies
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+credentials.json
+client_secret*.json
+token.json
+tokens.json
+*.pem
+*.key
+
+# AI model weights
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+*.ckpt
+
+# Generated media
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.webm
+*.wav
+*.mp3
+
+# Temporary files
+.cache/
+temp/
+tmp/
+*.log
+
+# Local databases
+*.sqlite
+*.sqlite3
+*.db
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Clipper generated storage
+/storage/originals/
+/storage/audio/
+/storage/longform/
+/storage/exports/
+/storage/clips/
+/storage/.cache/
+/storage/.tmp/
+/storage/models/
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build files
+.next/
+dist/
+build/
+
+# AI models
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+*.ckpt
+
+# Media
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.wav
+*.mp3
+*.webm
+
+# Temporary files
+*.whl
+*.log
+.cache/
+.tmp/
+
+# Credentials
+.env
+.env.*
+!.env.example
+!.env.template
+credentials.json
+client_secret*.json
+token.json
+tokens.json
+*.pem
+*.key
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+
+# Clipper generated storage
+/storage/originals/
+/storage/audio/
+/storage/longform/
+/storage/exports/
+/storage/clips/
+/storage/.cache/
+/storage/.tmp/
+/storage/models/
+
+# Dependencies
+node_modules/
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build files
+.next/
+dist/
+build/
+
+# AI models
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+*.ckpt
+
+# Media
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.wav
+*.mp3
+*.webm
+
+# Temporary files
+*.whl
+*.log
+.cache/
+.tmp/
+
+# Credentials
+.env
+.env.*
+!.env.example
+!.env.template
+credentials.json
+client_secret*.json
+token.json
+tokens.json
+*.pem
+*.key
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+

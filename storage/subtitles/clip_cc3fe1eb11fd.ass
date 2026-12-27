@@ -1,0 +1,72 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Segoe UI,60,&H00F9F5F1,&H00F8BD38,&H002A170F,&H80000000,-1,0,0,0,100,100,0,0,3,3,0,2,70,70,345,1
+Style: Speaker,Segoe UI,28,&H00F8BD38,&H00F9F5F1,&H002A170F,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,70,70,423,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:00.00,0:00:01.16,Speaker,,0,0,0,,SPEAKER 2
+Dialogue: 0,0:00:00.00,0:00:00.06,Default,,0,0,0,,{\c&H00F8BD38}massive{\r} organic retention.
+Dialogue: 0,0:00:00.00,0:00:00.52,Default,,0,0,0,,massive {\c&H00F8BD38}organic{\r} retention.
+Dialogue: 0,0:00:00.52,0:00:01.16,Default,,0,0,0,,massive organic {\c&H00F8BD38}retention.{\r}
+Dialogue: 0,0:00:01.94,0:00:02.26,Default,,0,0,0,,{\c&H00F8BD38}Wait{\r} what happened next was
+Dialogue: 0,0:00:02.26,0:00:02.62,Default,,0,0,0,,Wait {\c&H00F8BD38}what{\r} happened next was
+Dialogue: 0,0:00:02.62,0:00:02.86,Default,,0,0,0,,Wait what {\c&H00F8BD38}happened{\r} next was
+Dialogue: 0,0:00:02.86,0:00:03.20,Default,,0,0,0,,Wait what happened {\c&H00F8BD38}next{\r} was
+Dialogue: 0,0:00:03.20,0:00:03.50,Default,,0,0,0,,Wait what happened next {\c&H00F8BD38}was{\r}
+Dialogue: 0,0:00:03.50,0:00:04.60,Default,,0,0,0,,{\c&H00F8BD38}unexpected,{\r} when we removed dead
+Dialogue: 0,0:00:04.60,0:00:04.78,Default,,0,0,0,,unexpected, {\c&H00F8BD38}when{\r} we removed dead
+Dialogue: 0,0:00:04.78,0:00:05.00,Default,,0,0,0,,unexpected, when {\c&H00F8BD38}we{\r} removed dead
+Dialogue: 0,0:00:05.00,0:00:05.32,Default,,0,0,0,,unexpected, when we {\c&H00F8BD38}removed{\r} dead
+Dialogue: 0,0:00:05.32,0:00:05.64,Default,,0,0,0,,unexpected, when we removed {\c&H00F8BD38}dead{\r}
+Dialogue: 0,0:00:05.64,0:00:05.98,Default,,0,0,0,,{\c&H00F8BD38}silence{\r} and added animated captions,
+Dialogue: 0,0:00:05.98,0:00:06.32,Default,,0,0,0,,silence {\c&H00F8BD38}and{\r} added animated captions,
+Dialogue: 0,0:00:06.32,0:00:06.58,Default,,0,0,0,,silence and {\c&H00F8BD38}added{\r} animated captions,
+Dialogue: 0,0:00:06.58,0:00:07.04,Default,,0,0,0,,silence and added {\c&H00F8BD38}animated{\r} captions,
+Dialogue: 0,0:00:07.04,0:00:07.56,Default,,0,0,0,,silence and added animated {\c&H00F8BD38}captions,{\r}
+Dialogue: 0,0:00:08.20,0:00:08.56,Default,,0,0,0,,{\c&H00F8BD38}engagement{\r} jumped by {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:08.56,0:00:08.96,Default,,0,0,0,,engagement {\c&H00F8BD38}jumped{\r} by {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:08.96,0:00:09.20,Default,,0,0,0,,engagement jumped {\c&H00F8BD38}by{\r} {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:09.20,0:00:09.60,Default,,0,0,0,,engagement jumped by {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:09.60,0:00:10.02,Default,,0,0,0,,engagement jumped by {\c&H00F8BD38}40{\r} {\c&H00F8BD38}%{\r}
+Dialogue: 0,0:00:10.02,0:00:10.22,Default,,0,0,0,,{\c&H00F8BD38}in{\r} just two weeks.
+Dialogue: 0,0:00:10.22,0:00:10.42,Default,,0,0,0,,in {\c&H00F8BD38}just{\r} two weeks.
+Dialogue: 0,0:00:10.42,0:00:10.74,Default,,0,0,0,,in just {\c&H00F8BD38}two{\r} weeks.
+Dialogue: 0,0:00:10.74,0:00:11.08,Default,,0,0,0,,in just two {\c&H00F8BD38}weeks.{\r}
+Dialogue: 0,0:00:11.98,0:00:12.14,Default,,0,0,0,,{\c&H00F8BD38}Let{\r} me explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:12.14,0:00:12.44,Default,,0,0,0,,Let {\c&H00F8BD38}me{\r} explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:12.44,0:00:12.80,Default,,0,0,0,,Let me {\c&H00F8BD38}explain{\r} the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:12.80,0:00:13.06,Default,,0,0,0,,Let me explain {\c&H00F8BD38}the{\r} {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:13.06,0:00:13.38,Default,,0,0,0,,Let me explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:13.38,0:00:13.68,Default,,0,0,0,,{\c&H00F8BD38}three{\r} step framework.
+Dialogue: 0,0:00:13.68,0:00:13.94,Default,,0,0,0,,three {\c&H00F8BD38}step{\r} framework.
+Dialogue: 0,0:00:13.94,0:00:14.34,Default,,0,0,0,,three step {\c&H00F8BD38}framework.{\r}
+Dialogue: 0,0:00:15.46,0:00:15.64,Default,,0,0,0,,{\c&H00F8BD38}Here{\r} is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:15.64,0:00:15.88,Default,,0,0,0,,Here {\c&H00F8BD38}is{\r} the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:15.88,0:00:16.00,Default,,0,0,0,,Here is {\c&H00F8BD38}the{\r} {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:16.00,0:00:16.32,Default,,0,0,0,,Here is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:16.32,0:00:16.76,Default,,0,0,0,,Here is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:16.76,0:00:17.16,Default,,0,0,0,,{\c&H00F8BD38}nobody{\r} talks about when building
+Dialogue: 0,0:00:17.16,0:00:17.54,Default,,0,0,0,,nobody {\c&H00F8BD38}talks{\r} about when building
+Dialogue: 0,0:00:17.54,0:00:17.86,Default,,0,0,0,,nobody talks {\c&H00F8BD38}about{\r} when building
+Dialogue: 0,0:00:17.86,0:00:18.06,Default,,0,0,0,,nobody talks about {\c&H00F8BD38}when{\r} building
+Dialogue: 0,0:00:18.06,0:00:18.36,Default,,0,0,0,,nobody talks about when {\c&H00F8BD38}building{\r}
+Dialogue: 0,0:00:18.36,0:00:18.72,Default,,0,0,0,,{\c&H00F8BD38}AI{\r} tools.
+Dialogue: 0,0:00:18.72,0:00:19.22,Default,,0,0,0,,AI {\c&H00F8BD38}tools.{\r}
+Dialogue: 0,0:00:20.28,0:00:20.34,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:20.34,0:00:20.50,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} {\c&H00F8BD38}do{\r} {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:20.50,0:00:20.92,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:20.92,0:00:21.30,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} {\c&H00F8BD38}%{\r} of
+Dialogue: 0,0:00:21.30,0:00:21.56,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % {\c&H00F8BD38}of{\r}
+Dialogue: 0,0:00:21.56,0:00:21.88,Default,,0,0,0,,{\c&H00F8BD38}creators{\r} quit in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:21.88,0:00:22.26,Default,,0,0,0,,creators {\c&H00F8BD38}quit{\r} in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:22.26,0:00:22.46,Default,,0,0,0,,creators quit {\c&H00F8BD38}in{\r} month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:22.46,0:00:22.72,Default,,0,0,0,,creators quit in {\c&H00F8BD38}month{\r} {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:22.72,0:00:23.22,Default,,0,0,0,,creators quit in month {\c&H00F8BD38}1?{\r}

@@ -1,0 +1,161 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Segoe UI,43,&H00F9F5F1,&H00F8BD38,&H002A170F,&H80000000,-1,0,0,0,100,100,0,0,3,3,0,2,70,70,194,1
+Style: Speaker,Segoe UI,28,&H00F8BD38,&H00F9F5F1,&H002A170F,&H80000000,-1,0,0,0,100,100,0,0,1,3,1,2,70,70,255,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 1,0:00:03.00,0:00:04.44,Speaker,,0,0,0,,SPEAKER 1
+Dialogue: 0,0:00:03.00,0:00:03.32,Default,,0,0,0,,{\c&H00F8BD38}Here{\r} is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:03.32,0:00:03.56,Default,,0,0,0,,Here {\c&H00F8BD38}is{\r} the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:03.56,0:00:03.70,Default,,0,0,0,,Here is {\c&H00F8BD38}the{\r} {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:03.70,0:00:04.00,Default,,0,0,0,,Here is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:04.00,0:00:04.44,Default,,0,0,0,,Here is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:04.44,0:00:04.86,Default,,0,0,0,,{\c&H00F8BD38}nobody{\r} talks about when building
+Dialogue: 0,0:00:04.86,0:00:05.22,Default,,0,0,0,,nobody {\c&H00F8BD38}talks{\r} about when building
+Dialogue: 0,0:00:05.22,0:00:05.56,Default,,0,0,0,,nobody talks {\c&H00F8BD38}about{\r} when building
+Dialogue: 0,0:00:05.56,0:00:05.76,Default,,0,0,0,,nobody talks about {\c&H00F8BD38}when{\r} building
+Dialogue: 0,0:00:05.76,0:00:06.08,Default,,0,0,0,,nobody talks about when {\c&H00F8BD38}building{\r}
+Dialogue: 0,0:00:06.08,0:00:06.42,Default,,0,0,0,,{\c&H00F8BD38}AI{\r} tools.
+Dialogue: 0,0:00:06.42,0:00:06.90,Default,,0,0,0,,AI {\c&H00F8BD38}tools.{\r}
+Dialogue: 0,0:00:08.00,0:00:08.06,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:08.02,0:00:08.20,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} {\c&H00F8BD38}do{\r} {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:08.20,0:00:08.60,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:08.60,0:00:08.98,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} {\c&H00F8BD38}%{\r} of
+Dialogue: 0,0:00:08.98,0:00:09.26,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % {\c&H00F8BD38}of{\r}
+Dialogue: 0,0:00:09.26,0:00:09.58,Default,,0,0,0,,{\c&H00F8BD38}creators{\r} quit in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:09.58,0:00:09.94,Default,,0,0,0,,creators {\c&H00F8BD38}quit{\r} in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:09.94,0:00:10.16,Default,,0,0,0,,creators quit {\c&H00F8BD38}in{\r} month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:10.16,0:00:10.40,Default,,0,0,0,,creators quit in {\c&H00F8BD38}month{\r} {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:10.40,0:00:10.90,Default,,0,0,0,,creators quit in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:11.66,0:00:11.92,Default,,0,0,0,,{\c&H00F8BD38}Because{\r} they over complicate the
+Dialogue: 0,0:00:11.92,0:00:12.22,Default,,0,0,0,,Because {\c&H00F8BD38}they{\r} over complicate the
+Dialogue: 0,0:00:12.22,0:00:12.46,Default,,0,0,0,,Because they {\c&H00F8BD38}over{\r} complicate the
+Dialogue: 0,0:00:12.46,0:00:13.02,Default,,0,0,0,,Because they over {\c&H00F8BD38}complicate{\r} the
+Dialogue: 0,0:00:13.02,0:00:13.26,Default,,0,0,0,,Because they over complicate {\c&H00F8BD38}the{\r}
+Dialogue: 0,0:00:13.26,0:00:14.76,Default,,0,0,0,,{\c&H00F8BD38}workflow.{\r} Remember this rule,
+Dialogue: 0,0:00:14.76,0:00:15.02,Default,,0,0,0,,workflow. {\c&H00F8BD38}Remember{\r} this rule,
+Dialogue: 0,0:00:15.02,0:00:15.34,Default,,0,0,0,,workflow. Remember {\c&H00F8BD38}this{\r} rule,
+Dialogue: 0,0:00:15.34,0:00:15.68,Default,,0,0,0,,workflow. Remember this {\c&H00F8BD38}rule,{\r}
+Dialogue: 0,0:00:16.14,0:00:16.38,Default,,0,0,0,,{\c&H00F8BD38}focus{\r} on one strong hook,
+Dialogue: 0,0:00:16.38,0:00:16.66,Default,,0,0,0,,focus {\c&H00F8BD38}on{\r} one strong hook,
+Dialogue: 0,0:00:16.66,0:00:16.94,Default,,0,0,0,,focus on {\c&H00F8BD38}one{\r} strong hook,
+Dialogue: 0,0:00:16.94,0:00:17.24,Default,,0,0,0,,focus on one {\c&H00F8BD38}strong{\r} hook,
+Dialogue: 0,0:00:17.24,0:00:17.62,Default,,0,0,0,,focus on one strong {\c&H00F8BD38}hook,{\r}
+Dialogue: 0,0:00:18.02,0:00:18.20,Default,,0,0,0,,{\c&H00F8BD38}tell{\r} an unforgettable story,
+Dialogue: 0,0:00:18.20,0:00:18.46,Default,,0,0,0,,tell {\c&H00F8BD38}an{\r} unforgettable story,
+Dialogue: 0,0:00:18.46,0:00:18.78,Default,,0,0,0,,tell an {\c&H00F8BD38}unforgettable{\r} story,
+Dialogue: 0,0:00:18.78,0:00:19.50,Default,,0,0,0,,tell an unforgettable {\c&H00F8BD38}story,{\r}
+Dialogue: 0,0:00:19.98,0:00:20.16,Default,,0,0,0,,{\c&H00F8BD38}and{\r} {\c&H00F8BD38}never{\r} cut sentences midway.
+Dialogue: 0,0:00:20.16,0:00:20.40,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} cut sentences midway.
+Dialogue: 0,0:00:20.40,0:00:20.64,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} {\c&H00F8BD38}cut{\r} sentences midway.
+Dialogue: 0,0:00:20.64,0:00:21.08,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} cut {\c&H00F8BD38}sentences{\r} midway.
+Dialogue: 0,0:00:21.08,0:00:21.72,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} cut sentences {\c&H00F8BD38}midway.{\r}
+Dialogue: 0,0:00:22.50,0:00:22.72,Default,,0,0,0,,{\c&H00F8BD38}In{\r} {\c&H00F8BD38}2020{\r} {\c&H00F8BD38}-6,{\r}
+Dialogue: 0,0:00:22.72,0:00:23.26,Default,,0,0,0,,In {\c&H00F8BD38}2020{\r} {\c&H00F8BD38}-6,{\r}
+Dialogue: 0,0:00:23.26,0:00:24.02,Default,,0,0,0,,In {\c&H00F8BD38}2020{\r} {\c&H00F8BD38}-6,{\r}
+Dialogue: 0,0:00:24.56,0:00:24.76,Default,,0,0,0,,{\c&H00F8BD38}short{\r} -form storytelling combined with
+Dialogue: 0,0:00:24.76,0:00:25.12,Default,,0,0,0,,short {\c&H00F8BD38}-form{\r} storytelling combined with
+Dialogue: 0,0:00:25.12,0:00:25.68,Default,,0,0,0,,short -form {\c&H00F8BD38}storytelling{\r} combined with
+Dialogue: 0,0:00:25.68,0:00:26.22,Default,,0,0,0,,short -form storytelling {\c&H00F8BD38}combined{\r} with
+Dialogue: 0,0:00:26.22,0:00:26.54,Default,,0,0,0,,short -form storytelling combined {\c&H00F8BD38}with{\r}
+Dialogue: 0,0:00:26.54,0:00:26.80,Default,,0,0,0,,{\c&H00F8BD38}deep{\r} educational breakdowns drives massive
+Dialogue: 0,0:00:26.80,0:00:27.36,Default,,0,0,0,,deep {\c&H00F8BD38}educational{\r} breakdowns drives massive
+Dialogue: 0,0:00:27.36,0:00:28.26,Default,,0,0,0,,deep educational {\c&H00F8BD38}breakdowns{\r} drives massive
+Dialogue: 0,0:00:28.26,0:00:28.50,Default,,0,0,0,,deep educational breakdowns {\c&H00F8BD38}drives{\r} massive
+Dialogue: 0,0:00:28.50,0:00:28.96,Default,,0,0,0,,deep educational breakdowns drives {\c&H00F8BD38}massive{\r}
+Dialogue: 0,0:00:28.96,0:00:29.48,Default,,0,0,0,,{\c&H00F8BD38}organic{\r} retention.
+Dialogue: 0,0:00:29.48,0:00:30.12,Default,,0,0,0,,organic {\c&H00F8BD38}retention.{\r}
+Dialogue: 0,0:00:30.12,0:00:31.22,Default,,0,0,0,,{\c&H00F8BD38}Wait{\r} what happened next was
+Dialogue: 0,0:00:31.22,0:00:31.58,Default,,0,0,0,,Wait {\c&H00F8BD38}what{\r} happened next was
+Dialogue: 0,0:00:31.58,0:00:31.82,Default,,0,0,0,,Wait what {\c&H00F8BD38}happened{\r} next was
+Dialogue: 0,0:00:31.82,0:00:32.16,Default,,0,0,0,,Wait what happened {\c&H00F8BD38}next{\r} was
+Dialogue: 0,0:00:32.16,0:00:32.46,Default,,0,0,0,,Wait what happened next {\c&H00F8BD38}was{\r}
+Dialogue: 0,0:00:32.46,0:00:33.56,Default,,0,0,0,,{\c&H00F8BD38}unexpected,{\r} when we removed dead
+Dialogue: 0,0:00:33.56,0:00:33.74,Default,,0,0,0,,unexpected, {\c&H00F8BD38}when{\r} we removed dead
+Dialogue: 0,0:00:33.74,0:00:33.96,Default,,0,0,0,,unexpected, when {\c&H00F8BD38}we{\r} removed dead
+Dialogue: 0,0:00:33.96,0:00:34.28,Default,,0,0,0,,unexpected, when we {\c&H00F8BD38}removed{\r} dead
+Dialogue: 0,0:00:34.28,0:00:34.60,Default,,0,0,0,,unexpected, when we removed {\c&H00F8BD38}dead{\r}
+Dialogue: 0,0:00:34.60,0:00:34.94,Default,,0,0,0,,{\c&H00F8BD38}silence{\r} and added animated captions,
+Dialogue: 0,0:00:34.94,0:00:35.28,Default,,0,0,0,,silence {\c&H00F8BD38}and{\r} added animated captions,
+Dialogue: 0,0:00:35.28,0:00:35.54,Default,,0,0,0,,silence and {\c&H00F8BD38}added{\r} animated captions,
+Dialogue: 0,0:00:35.54,0:00:36.00,Default,,0,0,0,,silence and added {\c&H00F8BD38}animated{\r} captions,
+Dialogue: 0,0:00:36.00,0:00:36.52,Default,,0,0,0,,silence and added animated {\c&H00F8BD38}captions,{\r}
+Dialogue: 0,0:00:37.16,0:00:37.52,Default,,0,0,0,,{\c&H00F8BD38}engagement{\r} jumped by {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:37.52,0:00:37.92,Default,,0,0,0,,engagement {\c&H00F8BD38}jumped{\r} by {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:37.92,0:00:38.16,Default,,0,0,0,,engagement jumped {\c&H00F8BD38}by{\r} {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:38.16,0:00:38.56,Default,,0,0,0,,engagement jumped by {\c&H00F8BD38}40{\r} %
+Dialogue: 0,0:00:38.56,0:00:38.98,Default,,0,0,0,,engagement jumped by {\c&H00F8BD38}40{\r} {\c&H00F8BD38}%{\r}
+Dialogue: 0,0:00:38.98,0:00:39.18,Default,,0,0,0,,{\c&H00F8BD38}in{\r} just two weeks.
+Dialogue: 0,0:00:39.18,0:00:39.38,Default,,0,0,0,,in {\c&H00F8BD38}just{\r} two weeks.
+Dialogue: 0,0:00:39.38,0:00:39.70,Default,,0,0,0,,in just {\c&H00F8BD38}two{\r} weeks.
+Dialogue: 0,0:00:39.70,0:00:40.04,Default,,0,0,0,,in just two {\c&H00F8BD38}weeks.{\r}
+Dialogue: 0,0:00:40.94,0:00:41.10,Default,,0,0,0,,{\c&H00F8BD38}Let{\r} me explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:41.10,0:00:41.40,Default,,0,0,0,,Let {\c&H00F8BD38}me{\r} explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:41.40,0:00:41.76,Default,,0,0,0,,Let me {\c&H00F8BD38}explain{\r} the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:41.76,0:00:42.02,Default,,0,0,0,,Let me explain {\c&H00F8BD38}the{\r} {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:42.02,0:00:42.34,Default,,0,0,0,,Let me explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:00:42.34,0:00:42.64,Default,,0,0,0,,{\c&H00F8BD38}three{\r} step framework.
+Dialogue: 0,0:00:42.64,0:00:42.90,Default,,0,0,0,,three {\c&H00F8BD38}step{\r} framework.
+Dialogue: 0,0:00:42.90,0:00:43.30,Default,,0,0,0,,three step {\c&H00F8BD38}framework.{\r}
+Dialogue: 0,0:00:44.42,0:00:44.60,Default,,0,0,0,,{\c&H00F8BD38}Here{\r} is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:44.60,0:00:44.84,Default,,0,0,0,,Here {\c&H00F8BD38}is{\r} the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:44.84,0:00:44.96,Default,,0,0,0,,Here is {\c&H00F8BD38}the{\r} {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:44.96,0:00:45.28,Default,,0,0,0,,Here is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:45.28,0:00:45.72,Default,,0,0,0,,Here is the {\c&H00F8BD38}biggest{\r} {\c&H00F8BD38}secret{\r}
+Dialogue: 0,0:00:45.72,0:00:46.12,Default,,0,0,0,,{\c&H00F8BD38}nobody{\r} talks about when building
+Dialogue: 0,0:00:46.12,0:00:46.50,Default,,0,0,0,,nobody {\c&H00F8BD38}talks{\r} about when building
+Dialogue: 0,0:00:46.50,0:00:46.82,Default,,0,0,0,,nobody talks {\c&H00F8BD38}about{\r} when building
+Dialogue: 0,0:00:46.82,0:00:47.02,Default,,0,0,0,,nobody talks about {\c&H00F8BD38}when{\r} building
+Dialogue: 0,0:00:47.02,0:00:47.32,Default,,0,0,0,,nobody talks about when {\c&H00F8BD38}building{\r}
+Dialogue: 0,0:00:47.32,0:00:47.68,Default,,0,0,0,,{\c&H00F8BD38}AI{\r} tools.
+Dialogue: 0,0:00:47.68,0:00:48.18,Default,,0,0,0,,AI {\c&H00F8BD38}tools.{\r}
+Dialogue: 0,0:00:49.24,0:00:49.30,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:49.30,0:00:49.46,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} {\c&H00F8BD38}do{\r} {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:49.46,0:00:49.88,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % of
+Dialogue: 0,0:00:49.88,0:00:50.26,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} {\c&H00F8BD38}%{\r} of
+Dialogue: 0,0:00:50.26,0:00:50.52,Default,,0,0,0,,{\c&H00F8BD38}Why{\r} do {\c&H00F8BD38}90{\r} % {\c&H00F8BD38}of{\r}
+Dialogue: 0,0:00:50.52,0:00:50.84,Default,,0,0,0,,{\c&H00F8BD38}creators{\r} quit in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:50.84,0:00:51.22,Default,,0,0,0,,creators {\c&H00F8BD38}quit{\r} in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:51.22,0:00:51.42,Default,,0,0,0,,creators quit {\c&H00F8BD38}in{\r} month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:51.42,0:00:51.68,Default,,0,0,0,,creators quit in {\c&H00F8BD38}month{\r} {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:51.68,0:00:52.18,Default,,0,0,0,,creators quit in month {\c&H00F8BD38}1?{\r}
+Dialogue: 0,0:00:52.88,0:00:53.20,Default,,0,0,0,,{\c&H00F8BD38}Because{\r} they over complicate the
+Dialogue: 0,0:00:53.20,0:00:53.50,Default,,0,0,0,,Because {\c&H00F8BD38}they{\r} over complicate the
+Dialogue: 0,0:00:53.50,0:00:53.72,Default,,0,0,0,,Because they {\c&H00F8BD38}over{\r} complicate the
+Dialogue: 0,0:00:53.72,0:00:54.26,Default,,0,0,0,,Because they over {\c&H00F8BD38}complicate{\r} the
+Dialogue: 0,0:00:54.26,0:00:54.54,Default,,0,0,0,,Because they over complicate {\c&H00F8BD38}the{\r}
+Dialogue: 0,0:00:54.54,0:00:54.94,Default,,0,0,0,,{\c&H00F8BD38}workflow.{\r} So,
+Dialogue: 0,0:00:54.94,0:00:55.12,Default,,0,0,0,,workflow. {\c&H00F8BD38}So,{\r}
+Dialogue: 0,0:00:56.04,0:00:56.26,Default,,0,0,0,,{\c&H00F8BD38}remember{\r} this rule,
+Dialogue: 0,0:00:56.26,0:00:56.58,Default,,0,0,0,,remember {\c&H00F8BD38}this{\r} rule,
+Dialogue: 0,0:00:56.58,0:00:56.92,Default,,0,0,0,,remember this {\c&H00F8BD38}rule,{\r}
+Dialogue: 0,0:00:57.36,0:00:57.66,Default,,0,0,0,,{\c&H00F8BD38}focus{\r} on one strong hook,
+Dialogue: 0,0:00:57.66,0:00:57.96,Default,,0,0,0,,focus {\c&H00F8BD38}on{\r} one strong hook,
+Dialogue: 0,0:00:57.96,0:00:58.22,Default,,0,0,0,,focus on {\c&H00F8BD38}one{\r} strong hook,
+Dialogue: 0,0:00:58.22,0:00:58.50,Default,,0,0,0,,focus on one {\c&H00F8BD38}strong{\r} hook,
+Dialogue: 0,0:00:58.50,0:00:58.90,Default,,0,0,0,,focus on one strong {\c&H00F8BD38}hook,{\r}
+Dialogue: 0,0:00:59.30,0:00:59.44,Default,,0,0,0,,{\c&H00F8BD38}tell{\r} an unforgettable story,
+Dialogue: 0,0:00:59.44,0:00:59.70,Default,,0,0,0,,tell {\c&H00F8BD38}an{\r} unforgettable story,
+Dialogue: 0,0:00:59.70,0:01:00.10,Default,,0,0,0,,tell an {\c&H00F8BD38}unforgettable{\r} story,
+Dialogue: 0,0:01:00.10,0:01:00.74,Default,,0,0,0,,tell an unforgettable {\c&H00F8BD38}story,{\r}
+Dialogue: 0,0:01:01.24,0:01:01.40,Default,,0,0,0,,{\c&H00F8BD38}and{\r} {\c&H00F8BD38}never{\r} cut sentences midway.
+Dialogue: 0,0:01:01.40,0:01:01.64,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} cut sentences midway.
+Dialogue: 0,0:01:01.64,0:01:01.92,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} {\c&H00F8BD38}cut{\r} sentences midway.
+Dialogue: 0,0:01:01.92,0:01:02.36,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} cut {\c&H00F8BD38}sentences{\r} midway.
+Dialogue: 0,0:01:02.36,0:01:02.94,Default,,0,0,0,,and {\c&H00F8BD38}never{\r} cut sentences {\c&H00F8BD38}midway.{\r}
+Dialogue: 0,0:01:02.94,0:01:03.14,Default,,0,0,0,,{\c&H00F8BD38}Let{\r} me explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:01:03.14,0:01:03.44,Default,,0,0,0,,Let {\c&H00F8BD38}me{\r} explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:01:03.44,0:01:03.78,Default,,0,0,0,,Let me {\c&H00F8BD38}explain{\r} the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:01:03.78,0:01:04.06,Default,,0,0,0,,Let me explain {\c&H00F8BD38}the{\r} {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:01:04.06,0:01:04.34,Default,,0,0,0,,Let me explain the {\c&H00F8BD38}exact{\r}
+Dialogue: 0,0:01:04.34,0:01:04.68,Default,,0,0,0,,{\c&H00F8BD38}three{\r} step framework.
+Dialogue: 0,0:01:04.68,0:01:04.94,Default,,0,0,0,,three {\c&H00F8BD38}step{\r} framework.
+Dialogue: 0,0:01:04.94,0:01:05.30,Default,,0,0,0,,three step {\c&H00F8BD38}framework.{\r}

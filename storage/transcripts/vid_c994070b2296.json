@@ -1,0 +1,1916 @@
+{
+  "language": "en",
+  "full_text": "Here is the biggest secret nobody talks about when building AI tools. Why do 90% of creators quit in month 1? Because they over complicate the workflow. Remember this rule, focus on one strong hook, tell an unforgettable story, and never cut sentences midway. In 2026, short-form storytelling combined with deep educational breakdowns drives massive organic retention. Wait what happened next was unexpected, when we removed dead silence and added animated captions, engagement jumped by 40% in just two weeks. Let me explain the exact three step framework. Here is the biggest secret nobody talks about when building AI tools. Why do 90% of creators quit in month 1? Because they over complicate the workflow. Remember this rule, focus on one strong hook, tell an unforgettable story, and never cut sentences midway. In 2026, short-form storytelling combined with deep educational breakdowns drives massive organic retention. Wait what happened next was unexpected, when we removed dead silence and added animated captions, engagement jumped by 40% in just two weeks. Let me explain the exact three step framework. Here is the biggest secret nobody talks about when building AI tools. Why do 90% of creators quit in month 1? Because they over complicate the workflow. Remember this rule, focus on one strong hook, tell an unforgettable story, and never cut sentences midway. In 2026, short-form storytelling combined with deep educational breakdowns drives massive organic retention. Wait what happened next was unexpected, when we removed dead silence and added animated captions, engagement jumped by 40% in just two weeks. Let me explain the exact three step framework.",
+  "segments": [
+    {
+      "id": 0,
+      "start": 0.0,
+      "end": 3.9,
+      "text": "Here is the biggest secret nobody talks about when building AI tools.",
+      "words": [
+        {
+          "word": "Here",
+          "start": 0.0,
+          "end": 0.32,
+          "prob": 0.871
+        },
+        {
+          "word": "is",
+          "start": 0.32,
+          "end": 0.56,
+          "prob": 0.991
+        },
+        {
+          "word": "the",
+          "start": 0.56,
+          "end": 0.7,
+          "prob": 0.944
+        },
+        {
+          "word": "biggest",
+          "start": 0.7,
+          "end": 1.0,
+          "prob": 0.937
+        },
+        {
+          "word": "secret",
+          "start": 1.0,
+          "end": 1.44,
+          "prob": 0.972
+        },
+        {
+          "word": "nobody",
+          "start": 1.44,
+          "end": 1.86,
+          "prob": 0.97
+        },
+        {
+          "word": "talks",
+          "start": 1.86,
+          "end": 2.22,
+          "prob": 0.998
+        },
+        {
+          "word": "about",
+          "start": 2.22,
+          "end": 2.56,
+          "prob": 0.999
+        },
+        {
+          "word": "when",
+          "start": 2.56,
+          "end": 2.76,
+          "prob": 0.988
+        },
+        {
+          "word": "building",
+          "start": 2.76,
+          "end": 3.08,
+          "prob": 0.985
+        },
+        {
+          "word": "AI",
+          "start": 3.08,
+          "end": 3.42,
+          "prob": 0.832
+        },
+        {
+          "word": "tools.",
+          "start": 3.42,
+          "end": 3.9,
+          "prob": 0.966
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 1,
+      "start": 5.0,
+      "end": 7.9,
+      "text": "Why do 90% of creators quit in month 1?",
+      "words": [
+        {
+          "word": "Why",
+          "start": 5.0,
+          "end": 5.02,
+          "prob": 0.964
+        },
+        {
+          "word": "do",
+          "start": 5.02,
+          "end": 5.2,
+          "prob": 0.991
+        },
+        {
+          "word": "90",
+          "start": 5.2,
+          "end": 5.6,
+          "prob": 0.978
+        },
+        {
+          "word": "%",
+          "start": 5.6,
+          "end": 5.98,
+          "prob": 0.729
+        },
+        {
+          "word": "of",
+          "start": 5.98,
+          "end": 6.26,
+          "prob": 0.995
+        },
+        {
+          "word": "creators",
+          "start": 6.26,
+          "end": 6.58,
+          "prob": 0.979
+        },
+        {
+          "word": "quit",
+          "start": 6.58,
+          "end": 6.94,
+          "prob": 0.976
+        },
+        {
+          "word": "in",
+          "start": 6.94,
+          "end": 7.16,
+          "prob": 0.998
+        },
+        {
+          "word": "month",
+          "start": 7.16,
+          "end": 7.4,
+          "prob": 0.977
+        },
+        {
+          "word": "1?",
+          "start": 7.4,
+          "end": 7.9,
+          "prob": 0.693
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 2,
+      "start": 8.66,
+      "end": 10.7,
+      "text": "Because they over complicate the workflow.",
+      "words": [
+        {
+          "word": "Because",
+          "start": 8.66,
+          "end": 8.92,
+          "prob": 0.948
+        },
+        {
+          "word": "they",
+          "start": 8.92,
+          "end": 9.22,
+          "prob": 0.997
+        },
+        {
+          "word": "over",
+          "start": 9.22,
+          "end": 9.46,
+          "prob": 0.974
+        },
+        {
+          "word": "complicate",
+          "start": 9.46,
+          "end": 10.02,
+          "prob": 0.72
+        },
+        {
+          "word": "the",
+          "start": 10.02,
+          "end": 10.26,
+          "prob": 0.997
+        },
+        {
+          "word": "workflow.",
+          "start": 10.26,
+          "end": 10.7,
+          "prob": 0.962
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 3,
+      "start": 11.76,
+      "end": 14.62,
+      "text": "Remember this rule, focus on one strong hook,",
+      "words": [
+        {
+          "word": "Remember",
+          "start": 11.76,
+          "end": 12.02,
+          "prob": 0.979
+        },
+        {
+          "word": "this",
+          "start": 12.02,
+          "end": 12.34,
+          "prob": 0.995
+        },
+        {
+          "word": "rule,",
+          "start": 12.34,
+          "end": 12.68,
+          "prob": 0.991
+        },
+        {
+          "word": "focus",
+          "start": 13.14,
+          "end": 13.38,
+          "prob": 0.927
+        },
+        {
+          "word": "on",
+          "start": 13.38,
+          "end": 13.66,
+          "prob": 0.998
+        },
+        {
+          "word": "one",
+          "start": 13.66,
+          "end": 13.94,
+          "prob": 0.973
+        },
+        {
+          "word": "strong",
+          "start": 13.94,
+          "end": 14.24,
+          "prob": 0.983
+        },
+        {
+          "word": "hook,",
+          "start": 14.24,
+          "end": 14.62,
+          "prob": 0.947
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 4,
+      "start": 15.02,
+      "end": 18.72,
+      "text": "tell an unforgettable story, and never cut sentences midway.",
+      "words": [
+        {
+          "word": "tell",
+          "start": 15.02,
+          "end": 15.2,
+          "prob": 0.928
+        },
+        {
+          "word": "an",
+          "start": 15.2,
+          "end": 15.46,
+          "prob": 0.975
+        },
+        {
+          "word": "unforgettable",
+          "start": 15.46,
+          "end": 15.78,
+          "prob": 0.842
+        },
+        {
+          "word": "story,",
+          "start": 15.78,
+          "end": 16.5,
+          "prob": 0.999
+        },
+        {
+          "word": "and",
+          "start": 16.98,
+          "end": 17.16,
+          "prob": 0.995
+        },
+        {
+          "word": "never",
+          "start": 17.16,
+          "end": 17.4,
+          "prob": 0.963
+        },
+        {
+          "word": "cut",
+          "start": 17.4,
+          "end": 17.64,
+          "prob": 0.904
+        },
+        {
+          "word": "sentences",
+          "start": 17.64,
+          "end": 18.08,
+          "prob": 0.987
+        },
+        {
+          "word": "midway.",
+          "start": 18.08,
+          "end": 18.72,
+          "prob": 0.918
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 5,
+      "start": 19.5,
+      "end": 25.96,
+      "text": "In 2026, short-form storytelling combined with deep educational breakdowns drives massive",
+      "words": [
+        {
+          "word": "In",
+          "start": 19.5,
+          "end": 19.72,
+          "prob": 0.986
+        },
+        {
+          "word": "2026,",
+          "start": 19.72,
+          "end": 20.84,
+          "prob": 0.624
+        },
+        {
+          "word": "short",
+          "start": 21.56,
+          "end": 21.76,
+          "prob": 0.931
+        },
+        {
+          "word": "-form",
+          "start": 21.76,
+          "end": 22.12,
+          "prob": 0.666
+        },
+        {
+          "word": "storytelling",
+          "start": 22.12,
+          "end": 22.68,
+          "prob": 0.995
+        },
+        {
+          "word": "combined",
+          "start": 22.68,
+          "end": 23.22,
+          "prob": 0.981
+        },
+        {
+          "word": "with",
+          "start": 23.22,
+          "end": 23.56,
+          "prob": 0.999
+        },
+        {
+          "word": "deep",
+          "start": 23.56,
+          "end": 23.8,
+          "prob": 0.966
+        },
+        {
+          "word": "educational",
+          "start": 23.8,
+          "end": 24.36,
+          "prob": 0.98
+        },
+        {
+          "word": "breakdowns",
+          "start": 24.36,
+          "end": 25.26,
+          "prob": 0.942
+        },
+        {
+          "word": "drives",
+          "start": 25.26,
+          "end": 25.5,
+          "prob": 0.883
+        },
+        {
+          "word": "massive",
+          "start": 25.5,
+          "end": 25.96,
+          "prob": 0.988
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 6,
+      "start": 25.96,
+      "end": 27.12,
+      "text": "organic retention.",
+      "words": [
+        {
+          "word": "organic",
+          "start": 25.96,
+          "end": 26.48,
+          "prob": 0.989
+        },
+        {
+          "word": "retention.",
+          "start": 26.48,
+          "end": 27.12,
+          "prob": 0.988
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 7,
+      "start": 27.9,
+      "end": 33.0,
+      "text": "Wait what happened next was unexpected, when we removed dead silence and added animated",
+      "words": [
+        {
+          "word": "Wait",
+          "start": 27.9,
+          "end": 28.22,
+          "prob": 0.552
+        },
+        {
+          "word": "what",
+          "start": 28.22,
+          "end": 28.58,
+          "prob": 0.693
+        },
+        {
+          "word": "happened",
+          "start": 28.58,
+          "end": 28.82,
+          "prob": 0.993
+        },
+        {
+          "word": "next",
+          "start": 28.82,
+          "end": 29.16,
+          "prob": 0.994
+        },
+        {
+          "word": "was",
+          "start": 29.16,
+          "end": 29.46,
+          "prob": 0.991
+        },
+        {
+          "word": "unexpected,",
+          "start": 29.46,
+          "end": 29.94,
+          "prob": 0.943
+        },
+        {
+          "word": "when",
+          "start": 30.56,
+          "end": 30.74,
+          "prob": 0.985
+        },
+        {
+          "word": "we",
+          "start": 30.74,
+          "end": 30.96,
+          "prob": 0.998
+        },
+        {
+          "word": "removed",
+          "start": 30.96,
+          "end": 31.28,
+          "prob": 0.758
+        },
+        {
+          "word": "dead",
+          "start": 31.28,
+          "end": 31.6,
+          "prob": 0.748
+        },
+        {
+          "word": "silence",
+          "start": 31.6,
+          "end": 31.94,
+          "prob": 0.945
+        },
+        {
+          "word": "and",
+          "start": 31.94,
+          "end": 32.28,
+          "prob": 0.998
+        },
+        {
+          "word": "added",
+          "start": 32.28,
+          "end": 32.54,
+          "prob": 0.978
+        },
+        {
+          "word": "animated",
+          "start": 32.54,
+          "end": 33.0,
+          "prob": 0.98
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 8,
+      "start": 33.0,
+      "end": 37.04,
+      "text": "captions, engagement jumped by 40% in just two weeks.",
+      "words": [
+        {
+          "word": "captions,",
+          "start": 33.0,
+          "end": 33.52,
+          "prob": 0.98
+        },
+        {
+          "word": "engagement",
+          "start": 34.16,
+          "end": 34.52,
+          "prob": 0.917
+        },
+        {
+          "word": "jumped",
+          "start": 34.52,
+          "end": 34.92,
+          "prob": 0.969
+        },
+        {
+          "word": "by",
+          "start": 34.92,
+          "end": 35.16,
+          "prob": 0.998
+        },
+        {
+          "word": "40",
+          "start": 35.16,
+          "end": 35.56,
+          "prob": 0.947
+        },
+        {
+          "word": "%",
+          "start": 35.56,
+          "end": 35.98,
+          "prob": 0.749
+        },
+        {
+          "word": "in",
+          "start": 35.98,
+          "end": 36.18,
+          "prob": 0.971
+        },
+        {
+          "word": "just",
+          "start": 36.18,
+          "end": 36.38,
+          "prob": 0.994
+        },
+        {
+          "word": "two",
+          "start": 36.38,
+          "end": 36.7,
+          "prob": 0.686
+        },
+        {
+          "word": "weeks.",
+          "start": 36.7,
+          "end": 37.04,
+          "prob": 0.999
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 9,
+      "start": 37.94,
+      "end": 40.3,
+      "text": "Let me explain the exact three step framework.",
+      "words": [
+        {
+          "word": "Let",
+          "start": 37.94,
+          "end": 38.1,
+          "prob": 0.961
+        },
+        {
+          "word": "me",
+          "start": 38.1,
+          "end": 38.4,
+          "prob": 0.997
+        },
+        {
+          "word": "explain",
+          "start": 38.4,
+          "end": 38.76,
+          "prob": 0.998
+        },
+        {
+          "word": "the",
+          "start": 38.76,
+          "end": 39.02,
+          "prob": 0.995
+        },
+        {
+          "word": "exact",
+          "start": 39.02,
+          "end": 39.34,
+          "prob": 0.98
+        },
+        {
+          "word": "three",
+          "start": 39.34,
+          "end": 39.64,
+          "prob": 0.691
+        },
+        {
+          "word": "step",
+          "start": 39.64,
+          "end": 39.9,
+          "prob": 0.674
+        },
+        {
+          "word": "framework.",
+          "start": 39.9,
+          "end": 40.3,
+          "prob": 0.891
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 10,
+      "start": 41.42,
+      "end": 45.18,
+      "text": "Here is the biggest secret nobody talks about when building AI tools.",
+      "words": [
+        {
+          "word": "Here",
+          "start": 41.42,
+          "end": 41.6,
+          "prob": 0.987
+        },
+        {
+          "word": "is",
+          "start": 41.6,
+          "end": 41.84,
+          "prob": 0.997
+        },
+        {
+          "word": "the",
+          "start": 41.84,
+          "end": 41.96,
+          "prob": 0.98
+        },
+        {
+          "word": "biggest",
+          "start": 41.96,
+          "end": 42.28,
+          "prob": 0.954
+        },
+        {
+          "word": "secret",
+          "start": 42.28,
+          "end": 42.72,
+          "prob": 0.989
+        },
+        {
+          "word": "nobody",
+          "start": 42.72,
+          "end": 43.12,
+          "prob": 0.974
+        },
+        {
+          "word": "talks",
+          "start": 43.12,
+          "end": 43.5,
+          "prob": 0.998
+        },
+        {
+          "word": "about",
+          "start": 43.5,
+          "end": 43.82,
+          "prob": 0.999
+        },
+        {
+          "word": "when",
+          "start": 43.82,
+          "end": 44.02,
+          "prob": 0.993
+        },
+        {
+          "word": "building",
+          "start": 44.02,
+          "end": 44.32,
+          "prob": 0.977
+        },
+        {
+          "word": "AI",
+          "start": 44.32,
+          "end": 44.68,
+          "prob": 0.903
+        },
+        {
+          "word": "tools.",
+          "start": 44.68,
+          "end": 45.18,
+          "prob": 0.965
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 11,
+      "start": 46.24,
+      "end": 49.18,
+      "text": "Why do 90% of creators quit in month 1?",
+      "words": [
+        {
+          "word": "Why",
+          "start": 46.24,
+          "end": 46.3,
+          "prob": 0.979
+        },
+        {
+          "word": "do",
+          "start": 46.3,
+          "end": 46.46,
+          "prob": 0.995
+        },
+        {
+          "word": "90",
+          "start": 46.46,
+          "end": 46.88,
+          "prob": 0.975
+        },
+        {
+          "word": "%",
+          "start": 46.88,
+          "end": 47.26,
+          "prob": 0.974
+        },
+        {
+          "word": "of",
+          "start": 47.26,
+          "end": 47.52,
+          "prob": 0.998
+        },
+        {
+          "word": "creators",
+          "start": 47.52,
+          "end": 47.84,
+          "prob": 0.981
+        },
+        {
+          "word": "quit",
+          "start": 47.84,
+          "end": 48.22,
+          "prob": 0.975
+        },
+        {
+          "word": "in",
+          "start": 48.22,
+          "end": 48.42,
+          "prob": 0.998
+        },
+        {
+          "word": "month",
+          "start": 48.42,
+          "end": 48.68,
+          "prob": 0.98
+        },
+        {
+          "word": "1?",
+          "start": 48.68,
+          "end": 49.18,
+          "prob": 0.632
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 12,
+      "start": 49.88,
+      "end": 51.94,
+      "text": "Because they over complicate the workflow.",
+      "words": [
+        {
+          "word": "Because",
+          "start": 49.88,
+          "end": 50.2,
+          "prob": 0.951
+        },
+        {
+          "word": "they",
+          "start": 50.2,
+          "end": 50.5,
+          "prob": 0.997
+        },
+        {
+          "word": "over",
+          "start": 50.5,
+          "end": 50.72,
+          "prob": 0.978
+        },
+        {
+          "word": "complicate",
+          "start": 50.72,
+          "end": 51.26,
+          "prob": 0.727
+        },
+        {
+          "word": "the",
+          "start": 51.26,
+          "end": 51.54,
+          "prob": 0.998
+        },
+        {
+          "word": "workflow.",
+          "start": 51.54,
+          "end": 51.94,
+          "prob": 0.964
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 13,
+      "start": 53.02,
+      "end": 55.84,
+      "text": "Remember this rule, focus on one strong hook,",
+      "words": [
+        {
+          "word": "Remember",
+          "start": 53.02,
+          "end": 53.3,
+          "prob": 0.98
+        },
+        {
+          "word": "this",
+          "start": 53.3,
+          "end": 53.58,
+          "prob": 0.997
+        },
+        {
+          "word": "rule,",
+          "start": 53.58,
+          "end": 53.92,
+          "prob": 0.992
+        },
+        {
+          "word": "focus",
+          "start": 54.4,
+          "end": 54.66,
+          "prob": 0.945
+        },
+        {
+          "word": "on",
+          "start": 54.66,
+          "end": 54.94,
+          "prob": 0.996
+        },
+        {
+          "word": "one",
+          "start": 54.94,
+          "end": 55.2,
+          "prob": 0.971
+        },
+        {
+          "word": "strong",
+          "start": 55.2,
+          "end": 55.5,
+          "prob": 0.98
+        },
+        {
+          "word": "hook,",
+          "start": 55.5,
+          "end": 55.84,
+          "prob": 0.973
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 14,
+      "start": 55.84,
+      "end": 59.98,
+      "text": "tell an unforgettable story, and never cut sentences midway.",
+      "words": [
+        {
+          "word": "tell",
+          "start": 55.84,
+          "end": 56.42,
+          "prob": 0.212
+        },
+        {
+          "word": "an",
+          "start": 56.42,
+          "end": 56.7,
+          "prob": 0.943
+        },
+        {
+          "word": "unforgettable",
+          "start": 56.7,
+          "end": 57.1,
+          "prob": 0.834
+        },
+        {
+          "word": "story,",
+          "start": 57.1,
+          "end": 57.76,
+          "prob": 0.999
+        },
+        {
+          "word": "and",
+          "start": 58.24,
+          "end": 58.42,
+          "prob": 0.978
+        },
+        {
+          "word": "never",
+          "start": 58.42,
+          "end": 58.64,
+          "prob": 0.941
+        },
+        {
+          "word": "cut",
+          "start": 58.64,
+          "end": 58.9,
+          "prob": 0.883
+        },
+        {
+          "word": "sentences",
+          "start": 58.9,
+          "end": 59.38,
+          "prob": 0.91
+        },
+        {
+          "word": "midway.",
+          "start": 59.38,
+          "end": 59.98,
+          "prob": 0.93
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 15,
+      "start": 60.8,
+      "end": 67.26,
+      "text": "In 2026, short-form storytelling combined with deep educational breakdowns drives massive",
+      "words": [
+        {
+          "word": "In",
+          "start": 60.8,
+          "end": 60.98,
+          "prob": 0.968
+        },
+        {
+          "word": "2026,",
+          "start": 60.98,
+          "end": 62.14,
+          "prob": 0.552
+        },
+        {
+          "word": "short",
+          "start": 62.78,
+          "end": 63.02,
+          "prob": 0.913
+        },
+        {
+          "word": "-form",
+          "start": 63.02,
+          "end": 63.4,
+          "prob": 0.736
+        },
+        {
+          "word": "storytelling",
+          "start": 63.4,
+          "end": 63.96,
+          "prob": 0.995
+        },
+        {
+          "word": "combined",
+          "start": 63.96,
+          "end": 64.5,
+          "prob": 0.983
+        },
+        {
+          "word": "with",
+          "start": 64.5,
+          "end": 64.8,
+          "prob": 0.999
+        },
+        {
+          "word": "deep",
+          "start": 64.8,
+          "end": 65.06,
+          "prob": 0.933
+        },
+        {
+          "word": "educational",
+          "start": 65.06,
+          "end": 65.64,
+          "prob": 0.983
+        },
+        {
+          "word": "breakdowns",
+          "start": 65.64,
+          "end": 66.54,
+          "prob": 0.956
+        },
+        {
+          "word": "drives",
+          "start": 66.54,
+          "end": 66.76,
+          "prob": 0.887
+        },
+        {
+          "word": "massive",
+          "start": 66.76,
+          "end": 67.26,
+          "prob": 0.988
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 16,
+      "start": 67.26,
+      "end": 68.42,
+      "text": "organic retention.",
+      "words": [
+        {
+          "word": "organic",
+          "start": 67.26,
+          "end": 67.76,
+          "prob": 0.983
+        },
+        {
+          "word": "retention.",
+          "start": 67.76,
+          "end": 68.42,
+          "prob": 0.989
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 17,
+      "start": 69.4,
+      "end": 74.78,
+      "text": "Wait what happened next was unexpected, when we removed dead silence and added animated captions,",
+      "words": [
+        {
+          "word": "Wait",
+          "start": 69.4,
+          "end": 69.52,
+          "prob": 0.86
+        },
+        {
+          "word": "what",
+          "start": 69.52,
+          "end": 69.84,
+          "prob": 0.848
+        },
+        {
+          "word": "happened",
+          "start": 69.84,
+          "end": 70.1,
+          "prob": 0.997
+        },
+        {
+          "word": "next",
+          "start": 70.1,
+          "end": 70.38,
+          "prob": 0.999
+        },
+        {
+          "word": "was",
+          "start": 70.38,
+          "end": 70.72,
+          "prob": 0.997
+        },
+        {
+          "word": "unexpected,",
+          "start": 70.72,
+          "end": 71.18,
+          "prob": 0.958
+        },
+        {
+          "word": "when",
+          "start": 71.82,
+          "end": 71.98,
+          "prob": 0.995
+        },
+        {
+          "word": "we",
+          "start": 71.98,
+          "end": 72.22,
+          "prob": 0.999
+        },
+        {
+          "word": "removed",
+          "start": 72.22,
+          "end": 72.56,
+          "prob": 0.889
+        },
+        {
+          "word": "dead",
+          "start": 72.56,
+          "end": 72.88,
+          "prob": 0.813
+        },
+        {
+          "word": "silence",
+          "start": 72.88,
+          "end": 73.2,
+          "prob": 0.969
+        },
+        {
+          "word": "and",
+          "start": 73.2,
+          "end": 73.54,
+          "prob": 0.999
+        },
+        {
+          "word": "added",
+          "start": 73.54,
+          "end": 73.78,
+          "prob": 0.987
+        },
+        {
+          "word": "animated",
+          "start": 73.78,
+          "end": 74.26,
+          "prob": 0.984
+        },
+        {
+          "word": "captions,",
+          "start": 74.26,
+          "end": 74.78,
+          "prob": 0.984
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 18,
+      "start": 75.44,
+      "end": 78.32,
+      "text": "engagement jumped by 40% in just two weeks.",
+      "words": [
+        {
+          "word": "engagement",
+          "start": 75.44,
+          "end": 75.78,
+          "prob": 0.909
+        },
+        {
+          "word": "jumped",
+          "start": 75.78,
+          "end": 76.18,
+          "prob": 0.982
+        },
+        {
+          "word": "by",
+          "start": 76.18,
+          "end": 76.42,
+          "prob": 0.999
+        },
+        {
+          "word": "40",
+          "start": 76.42,
+          "end": 76.8,
+          "prob": 0.956
+        },
+        {
+          "word": "%",
+          "start": 76.8,
+          "end": 77.26,
+          "prob": 0.653
+        },
+        {
+          "word": "in",
+          "start": 77.26,
+          "end": 77.44,
+          "prob": 0.979
+        },
+        {
+          "word": "just",
+          "start": 77.44,
+          "end": 77.68,
+          "prob": 0.991
+        },
+        {
+          "word": "two",
+          "start": 77.68,
+          "end": 77.9,
+          "prob": 0.794
+        },
+        {
+          "word": "weeks.",
+          "start": 77.9,
+          "end": 78.32,
+          "prob": 1.0
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 19,
+      "start": 79.16,
+      "end": 81.58,
+      "text": "Let me explain the exact three step framework.",
+      "words": [
+        {
+          "word": "Let",
+          "start": 79.16,
+          "end": 79.38,
+          "prob": 0.98
+        },
+        {
+          "word": "me",
+          "start": 79.38,
+          "end": 79.62,
+          "prob": 0.998
+        },
+        {
+          "word": "explain",
+          "start": 79.62,
+          "end": 80.0,
+          "prob": 0.999
+        },
+        {
+          "word": "the",
+          "start": 80.0,
+          "end": 80.28,
+          "prob": 0.995
+        },
+        {
+          "word": "exact",
+          "start": 80.28,
+          "end": 80.6,
+          "prob": 0.988
+        },
+        {
+          "word": "three",
+          "start": 80.6,
+          "end": 80.9,
+          "prob": 0.801
+        },
+        {
+          "word": "step",
+          "start": 80.9,
+          "end": 81.18,
+          "prob": 0.616
+        },
+        {
+          "word": "framework.",
+          "start": 81.18,
+          "end": 81.58,
+          "prob": 0.886
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 20,
+      "start": 82.48,
+      "end": 86.46,
+      "text": "Here is the biggest secret nobody talks about when building AI tools.",
+      "words": [
+        {
+          "word": "Here",
+          "start": 82.48,
+          "end": 82.82,
+          "prob": 0.277
+        },
+        {
+          "word": "is",
+          "start": 82.82,
+          "end": 83.08,
+          "prob": 0.988
+        },
+        {
+          "word": "the",
+          "start": 83.08,
+          "end": 83.24,
+          "prob": 0.959
+        },
+        {
+          "word": "biggest",
+          "start": 83.24,
+          "end": 83.54,
+          "prob": 0.931
+        },
+        {
+          "word": "secret",
+          "start": 83.54,
+          "end": 83.98,
+          "prob": 0.972
+        },
+        {
+          "word": "nobody",
+          "start": 83.98,
+          "end": 84.4,
+          "prob": 0.974
+        },
+        {
+          "word": "talks",
+          "start": 84.4,
+          "end": 84.76,
+          "prob": 0.997
+        },
+        {
+          "word": "about",
+          "start": 84.76,
+          "end": 85.08,
+          "prob": 0.999
+        },
+        {
+          "word": "when",
+          "start": 85.08,
+          "end": 85.3,
+          "prob": 0.989
+        },
+        {
+          "word": "building",
+          "start": 85.3,
+          "end": 85.6,
+          "prob": 0.973
+        },
+        {
+          "word": "AI",
+          "start": 85.6,
+          "end": 85.94,
+          "prob": 0.834
+        },
+        {
+          "word": "tools.",
+          "start": 85.94,
+          "end": 86.46,
+          "prob": 0.966
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 21,
+      "start": 87.54,
+      "end": 90.44,
+      "text": "Why do 90% of creators quit in month 1?",
+      "words": [
+        {
+          "word": "Why",
+          "start": 87.54,
+          "end": 87.56,
+          "prob": 0.97
+        },
+        {
+          "word": "do",
+          "start": 87.56,
+          "end": 87.74,
+          "prob": 0.99
+        },
+        {
+          "word": "90",
+          "start": 87.74,
+          "end": 88.14,
+          "prob": 0.972
+        },
+        {
+          "word": "%",
+          "start": 88.14,
+          "end": 88.5,
+          "prob": 0.757
+        },
+        {
+          "word": "of",
+          "start": 88.5,
+          "end": 88.76,
+          "prob": 0.995
+        },
+        {
+          "word": "creators",
+          "start": 88.76,
+          "end": 89.12,
+          "prob": 0.981
+        },
+        {
+          "word": "quit",
+          "start": 89.12,
+          "end": 89.48,
+          "prob": 0.976
+        },
+        {
+          "word": "in",
+          "start": 89.48,
+          "end": 89.7,
+          "prob": 0.998
+        },
+        {
+          "word": "month",
+          "start": 89.7,
+          "end": 89.96,
+          "prob": 0.975
+        },
+        {
+          "word": "1?",
+          "start": 89.96,
+          "end": 90.44,
+          "prob": 0.694
+        }
+      ],
+      "speaker": "Speaker 1"
+    },
+    {
+      "id": 22,
+      "start": 91.16,
+      "end": 93.22,
+      "text": "Because they over complicate the workflow.",
+      "words": [
+        {
+          "word": "Because",
+          "start": 91.16,
+          "end": 91.48,
+          "prob": 0.949
+        },
+        {
+          "word": "they",
+          "start": 91.48,
+          "end": 91.78,
+          "prob": 0.997
+        },
+        {
+          "word": "over",
+          "start": 91.78,
+          "end": 92.0,
+          "prob": 0.979
+        },
+        {
+          "word": "complicate",
+          "start": 92.0,
+          "end": 92.54,
+          "prob": 0.726
+        },
+        {
+          "word": "the",
+          "start": 92.54,
+          "end": 92.8,
+          "prob": 0.997
+        },
+        {
+          "word": "workflow.",
+          "start": 92.8,
+          "end": 93.22,
+          "prob": 0.972
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 23,
+      "start": 94.28,
+      "end": 99.02,
+      "text": "Remember this rule, focus on one strong hook, tell an unforgettable story,",
+      "words": [
+        {
+          "word": "Remember",
+          "start": 94.28,
+          "end": 94.54,
+          "prob": 0.979
+        },
+        {
+          "word": "this",
+          "start": 94.54,
+          "end": 94.9,
+          "prob": 0.995
+        },
+        {
+          "word": "rule,",
+          "start": 94.9,
+          "end": 95.24,
+          "prob": 0.99
+        },
+        {
+          "word": "focus",
+          "start": 95.66,
+          "end": 95.92,
+          "prob": 0.922
+        },
+        {
+          "word": "on",
+          "start": 95.92,
+          "end": 96.22,
+          "prob": 0.996
+        },
+        {
+          "word": "one",
+          "start": 96.22,
+          "end": 96.48,
+          "prob": 0.971
+        },
+        {
+          "word": "strong",
+          "start": 96.48,
+          "end": 96.78,
+          "prob": 0.98
+        },
+        {
+          "word": "hook,",
+          "start": 96.78,
+          "end": 97.2,
+          "prob": 0.827
+        },
+        {
+          "word": "tell",
+          "start": 97.54,
+          "end": 97.74,
+          "prob": 0.916
+        },
+        {
+          "word": "an",
+          "start": 97.74,
+          "end": 97.96,
+          "prob": 0.986
+        },
+        {
+          "word": "unforgettable",
+          "start": 97.96,
+          "end": 98.36,
+          "prob": 0.836
+        },
+        {
+          "word": "story,",
+          "start": 98.36,
+          "end": 99.02,
+          "prob": 0.999
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 24,
+      "start": 99.52,
+      "end": 101.26,
+      "text": "and never cut sentences midway.",
+      "words": [
+        {
+          "word": "and",
+          "start": 99.52,
+          "end": 99.7,
+          "prob": 0.992
+        },
+        {
+          "word": "never",
+          "start": 99.7,
+          "end": 99.92,
+          "prob": 0.96
+        },
+        {
+          "word": "cut",
+          "start": 99.92,
+          "end": 100.18,
+          "prob": 0.922
+        },
+        {
+          "word": "sentences",
+          "start": 100.18,
+          "end": 100.62,
+          "prob": 0.976
+        },
+        {
+          "word": "midway.",
+          "start": 100.62,
+          "end": 101.26,
+          "prob": 0.921
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 25,
+      "start": 102.06,
+      "end": 108.5,
+      "text": "In 2026, short-form storytelling combined with deep educational breakdowns drives massive",
+      "words": [
+        {
+          "word": "In",
+          "start": 102.06,
+          "end": 102.26,
+          "prob": 0.987
+        },
+        {
+          "word": "2026,",
+          "start": 102.26,
+          "end": 103.4,
+          "prob": 0.619
+        },
+        {
+          "word": "short",
+          "start": 104.1,
+          "end": 104.3,
+          "prob": 0.934
+        },
+        {
+          "word": "-form",
+          "start": 104.3,
+          "end": 104.64,
+          "prob": 0.616
+        },
+        {
+          "word": "storytelling",
+          "start": 104.64,
+          "end": 105.22,
+          "prob": 0.994
+        },
+        {
+          "word": "combined",
+          "start": 105.22,
+          "end": 105.76,
+          "prob": 0.985
+        },
+        {
+          "word": "with",
+          "start": 105.76,
+          "end": 106.08,
+          "prob": 0.999
+        },
+        {
+          "word": "deep",
+          "start": 106.08,
+          "end": 106.34,
+          "prob": 0.976
+        },
+        {
+          "word": "educational",
+          "start": 106.34,
+          "end": 106.9,
+          "prob": 0.989
+        },
+        {
+          "word": "breakdowns",
+          "start": 106.9,
+          "end": 107.78,
+          "prob": 0.926
+        },
+        {
+          "word": "drives",
+          "start": 107.78,
+          "end": 108.02,
+          "prob": 0.859
+        },
+        {
+          "word": "massive",
+          "start": 108.02,
+          "end": 108.5,
+          "prob": 0.991
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 26,
+      "start": 108.5,
+      "end": 109.64,
+      "text": "organic retention.",
+      "words": [
+        {
+          "word": "organic",
+          "start": 108.5,
+          "end": 109.02,
+          "prob": 0.87
+        },
+        {
+          "word": "retention.",
+          "start": 109.02,
+          "end": 109.64,
+          "prob": 0.991
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 27,
+      "start": 110.66,
+      "end": 116.04,
+      "text": "Wait what happened next was unexpected, when we removed dead silence and added animated captions,",
+      "words": [
+        {
+          "word": "Wait",
+          "start": 110.66,
+          "end": 110.78,
+          "prob": 0.812
+        },
+        {
+          "word": "what",
+          "start": 110.78,
+          "end": 111.1,
+          "prob": 0.837
+        },
+        {
+          "word": "happened",
+          "start": 111.1,
+          "end": 111.36,
+          "prob": 0.996
+        },
+        {
+          "word": "next",
+          "start": 111.36,
+          "end": 111.66,
+          "prob": 0.997
+        },
+        {
+          "word": "was",
+          "start": 111.66,
+          "end": 111.98,
+          "prob": 0.998
+        },
+        {
+          "word": "unexpected,",
+          "start": 111.98,
+          "end": 112.48,
+          "prob": 0.922
+        },
+        {
+          "word": "when",
+          "start": 113.08,
+          "end": 113.28,
+          "prob": 0.993
+        },
+        {
+          "word": "we",
+          "start": 113.28,
+          "end": 113.52,
+          "prob": 0.998
+        },
+        {
+          "word": "removed",
+          "start": 113.52,
+          "end": 113.82,
+          "prob": 0.792
+        },
+        {
+          "word": "dead",
+          "start": 113.82,
+          "end": 114.14,
+          "prob": 0.773
+        },
+        {
+          "word": "silence",
+          "start": 114.14,
+          "end": 114.46,
+          "prob": 0.927
+        },
+        {
+          "word": "and",
+          "start": 114.46,
+          "end": 114.82,
+          "prob": 0.999
+        },
+        {
+          "word": "added",
+          "start": 114.82,
+          "end": 115.06,
+          "prob": 0.982
+        },
+        {
+          "word": "animated",
+          "start": 115.06,
+          "end": 115.5,
+          "prob": 0.975
+        },
+        {
+          "word": "captions,",
+          "start": 115.5,
+          "end": 116.04,
+          "prob": 0.981
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 28,
+      "start": 116.7,
+      "end": 119.54,
+      "text": "engagement jumped by 40% in just two weeks.",
+      "words": [
+        {
+          "word": "engagement",
+          "start": 116.7,
+          "end": 117.04,
+          "prob": 0.927
+        },
+        {
+          "word": "jumped",
+          "start": 117.04,
+          "end": 117.44,
+          "prob": 0.982
+        },
+        {
+          "word": "by",
+          "start": 117.44,
+          "end": 117.7,
+          "prob": 0.999
+        },
+        {
+          "word": "40",
+          "start": 117.7,
+          "end": 118.1,
+          "prob": 0.956
+        },
+        {
+          "word": "%",
+          "start": 118.1,
+          "end": 118.54,
+          "prob": 0.673
+        },
+        {
+          "word": "in",
+          "start": 118.54,
+          "end": 118.7,
+          "prob": 0.98
+        },
+        {
+          "word": "just",
+          "start": 118.7,
+          "end": 118.94,
+          "prob": 0.994
+        },
+        {
+          "word": "two",
+          "start": 118.94,
+          "end": 119.2,
+          "prob": 0.672
+        },
+        {
+          "word": "weeks.",
+          "start": 119.2,
+          "end": 119.54,
+          "prob": 1.0
+        }
+      ],
+      "speaker": "Speaker 2"
+    },
+    {
+      "id": 29,
+      "start": 120.46,
+      "end": 122.78,
+      "text": "Let me explain the exact three step framework.",
+      "words": [
+        {
+          "word": "Let",
+          "start": 120.46,
+          "end": 120.66,
+          "prob": 0.979
+        },
+        {
+          "word": "me",
+          "start": 120.66,
+          "end": 120.94,
+          "prob": 0.997
+        },
+        {
+          "word": "explain",
+          "start": 120.94,
+          "end": 121.28,
+          "prob": 0.998
+        },
+        {
+          "word": "the",
+          "start": 121.28,
+          "end": 121.56,
+          "prob": 0.997
+        },
+        {
+          "word": "exact",
+          "start": 121.56,
+          "end": 121.86,
+          "prob": 0.979
+        },
+        {
+          "word": "three",
+          "start": 121.86,
+          "end": 122.18,
+          "prob": 0.739
+        },
+        {
+          "word": "step",
+          "start": 122.18,
+          "end": 122.44,
+          "prob": 0.651
+        },
+        {
+          "word": "framework.",
+          "start": 122.44,
+          "end": 122.78,
+          "prob": 0.887
+        }
+      ],
+      "speaker": "Speaker 2"
+    }
+  ],
+  "chunk_count": 1,
+  "engine_used": "faster-whisper"
+}
