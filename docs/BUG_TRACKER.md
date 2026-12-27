@@ -11,3 +11,5 @@
 |P0|Snapshots 100 then 125 produce 225|Reproduced on original code|
 |P1|Daemon workers, global authorization, platform OAuth state and incomplete revocation|Local only. Requires independent durable processing|
 |P1|Broad dependency ranges, unverified external releases and tracked generated artifacts|Open|
+
+PostgreSQL accepts three distinct channel IDs per workspace and rejects duplicates. SQLite still has one platform slot. The new account catalog has no connected grants. Do not switch the legacy UI to it yet.

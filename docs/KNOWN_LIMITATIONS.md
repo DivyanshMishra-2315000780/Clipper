@@ -5,3 +5,5 @@
 - File validation checks metadata and chunk integrity by length. Full sandboxed decode, source checksums on direct upload, crash reconciliation between rename and commit and distributed upload locking remain open.
 - The strict workflow requires Windows speech synthesis, FFmpeg and real tiny model files. Only CPU inference checked. No licensed editorial benchmark or quality guarantee.
 - Existing Git history includes generated subtitles, transcripts and thumbnails. No content removed. The environment and build copies under .tmp are local only.
+
+PostgreSQL is a separate foundation. No login or application role provisioning, verified OIDC principal, hosted API, full asset import or provider grants. The catalog importer hashes originals, does not copy them and expects a trusted frozen snapshot. The legacy editor still uses SQLite.

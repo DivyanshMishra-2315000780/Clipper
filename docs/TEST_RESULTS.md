@@ -8,3 +8,9 @@
 - Initial prerelease range for the isolated Windows PostgreSQL package failed with npm ETARGET. Explicit 17.12.0-beta.19 installed successfully. PostgreSQL executable reports 17.12.
 - Run from repository root with `python -m pytest -q --durations=5` in the isolated environment. Use Windows System.Speech and set CLIPPER_TEST_MODEL if the local tiny weights are elsewhere. Run `python -m pytest -q tests/test_local_boundaries.py` for the model failure and local controls alone.
 - Gate 1 checkpoint after all local changes, including draft guard, replay and rights assertions. Six tests passed in 137.69s. Real workflow 116.74s, story and editing 16.56s. Rebuilt UI in 3.63s and reran browser smoke successfully.
+
+## PostgreSQL rehearsal
+
+Install requirements-tenant.txt in a clean Python 3.13 environment. Set CLIPPER_TEST_PG_BIN to a local directory containing initdb, postgres and pg_ctl. Run `python -m pytest -q tests/tenant`. The fixture creates a new SCRAM-protected loopback cluster on an ephemeral port and shuts it down. It accepts no database URL. No cluster binaries means explicit skips.
+
+Two tests passed in 8.71s. Reapplied Alembic head, exercised restricted role with no scope and two scopes on the same connection, three account IDs, duplicate and cross-workspace rejection. Verified identical snapshot replay, stable UUIDs, UTC normalization, retained leading zeros, missing media, skipped empty slots, unassigned history, changed checksum rejection and retry. No source changes. Local only.

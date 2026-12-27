@@ -8,3 +8,5 @@ Follow section 8 of the master. Check off only with recorded evidence.
 4. **P1 editing** — after delivery proof, compare licensed fixtures against the preserved editing pipeline. Require measured caption, framing and context criteria.
 5. **P1 integrations and reporting** — provider capability contracts, privacy and reconciled receipts, latest cumulative counters and null-safe earnings. Verify separately per granted provider.
 6. **Release** — require billing and privacy controls, accessibility, restore drill, staging soak and operator sign-off. Keep live work separate from local rehearsals.
+
+Gate 1 local baseline recorded. Gate 2 in progress. Rehearsal covers sources, account identities and historical publication links only. Extend to projects, assets, reporting, managed identity and staged recovery before cutover.

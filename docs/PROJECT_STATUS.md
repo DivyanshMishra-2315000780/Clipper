@@ -7,3 +7,7 @@ Branch `development/clipper-saas`. At intake, `06b4b75` added only AGENTS.md to 
 Implemented locally in backend/config.py, database.py, main.py, models.py and services/{video_analysis,shorts_engine,longform_engine,social_oauth,youtube_intel}. Changes cover isolated configuration, local media access, upload validation, explicit model failures, disabled-by-default YouTube imports, and draft-only external publishing. UploadPage and PublishingQueuePage explain limits. Tests are in tests/conftest.py, test_acceptance.py, test_local_boundaries.py and the original story suite.
 
 Locally tested on Windows. No staging, provider, paid infrastructure or public deployment verification. Gate 1 evidence in [test results](TEST_RESULTS.md). The original application remains a single-user local tool.
+
+## Gate 2 ? First PostgreSQL rehearsal
+
+After local checkpoint `b4f6909`, added requirements-tenant.txt, backend/tenant/database.py, migrations, snapshot.py and tests/tenant. Schema, scope and offline catalog rehearsal passed locally on PostgreSQL 17.12. No API cutover, account connection, staging or production import.
