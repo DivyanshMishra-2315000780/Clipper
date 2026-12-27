@@ -6,10 +6,12 @@
 - The strict workflow requires Windows speech synthesis, FFmpeg and real tiny model files. Only CPU inference checked. No licensed editorial benchmark or quality guarantee.
 - Existing Git history includes generated subtitles, transcripts and thumbnails. No content removed. The environment and build copies under .tmp are local only.
 
-PostgreSQL is a separate foundation. No automatic identity or database role provisioning, live issuer verification, hosted API, full asset import or provider grants. The catalog importer hashes originals, does not copy them and expects a trusted frozen snapshot. The legacy editor still uses SQLite.
+PostgreSQL is a separate foundation. No automatic identity or database role provisioning, live issuer verification, hosted API or provider grants. The catalog-only path hashes originals. The separate library path copies referenced assets from a trusted frozen backup. The legacy editor still uses SQLite.
 
 The local analytics endpoint still scans historical samples, has no scheduled sync or per-tenant retention, and cannot repair ambiguous historical channel bindings. Live YouTube sync was not used. No earnings or performance guarantees.
 
 The separate tenant UI and OIDC routes are tested locally only. No live issuer configured. No production role or credential provisioning. No three-channel transfer proof or live upload. The sandbox isolates local files but is not a network sandbox. Keep it loopback-only and free of credentials. Every run retains its isolated directory under .tmp.
 
 The tenant screen is read-only. OIDC supports one fixed issuer, RS256, client_secret_basic and query response mode. User onboarding, provider logout, access review, rate limiting at ingress, retention cleanup, live metadata and assurance-claim validation remain operational dependencies.
+
+Local archive scope covers editor definitions and referenced media. There is no hosted object store, re-openable tenant editor, incremental cutover, live data restore, provider data retention migration or complete archive of analysis intermediates and export bundles. Known missing objects still require review. The archive integrity check verifies local object bytes and index consistency only.

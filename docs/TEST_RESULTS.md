@@ -28,3 +28,7 @@ Browser verification used installed Chrome and Playwright Core 1.66.1. Both the 
 ## Managed sign-in and tenant frontend
 
 Reverified f66bcf2 with 11 passed in 16.31s and ten-tab Chrome smoke. After implementation 21 targeted tests passed in 21.64s including the tenant HTTPS browser test. Both clean builds and legacy smoke passed. See [local verification](verification/gate-2-login.md).
+
+## Frozen editor archive
+
+Full local suite with Chrome and temporary PostgreSQL passed 24 tests in 177.16s. Editor acceptance 132.62s including the new two-pass verification, story and editing 19.41s, browser 3.29s. After adding the separate restore check reran the four foundation tests in 13.78s, all passed. See [archive evidence](verification/gate-2-library.md).

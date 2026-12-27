@@ -1,4 +1,4 @@
-"""Rehearse a frozen legacy catalog import. No credentials, files or jobs are copied."""
+"""Rehearse a frozen legacy catalog import. Credentials and jobs are never copied."""
 import hashlib
 import sqlite3
 from contextlib import closing
@@ -10,7 +10,9 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
+from backend.tenant.archive import Archive, frozen_path
 from backend.tenant.database import workspace_transaction
+from backend.tenant.library import collect_library
 
 
 def _instant(value: str) -> datetime:
@@ -25,12 +27,7 @@ def _fingerprint(root: Path, filename: str | None):
         return None, None
     # Legacy absolute paths can point at live media. Resolve only the base
     # filename inside the operator-supplied frozen originals directory.
-    name = filename.replace("\\", "/").split("/")[-1]
-    if not name or ":" in name or name.startswith("."):
-        raise ValueError("Invalid original filename")
-    path = (root / name).resolve()
-    if path.parent != root:
-        raise ValueError("Original outside snapshot")
+    path = frozen_path(root, filename)
     if not path.is_file():
         return None, None
     before = path.stat()
@@ -42,9 +39,11 @@ def _fingerprint(root: Path, filename: str | None):
     return digest, before.st_size
 
 
-def _read_snapshot(snapshot: Path, originals: Path, wid: UUID, zone: str):
+def _read_snapshot(snapshot: Path, originals: Path, wid: UUID, zone: str, archive: Archive | None = None):
     ZoneInfo(zone)
     root = originals.resolve(strict=True)
+    if archive and root != archive.root / "originals":
+        raise ValueError("Invalid frozen originals directory")
     db = snapshot.resolve(strict=True)
     if not root.is_dir() or not db.is_file():
         raise ValueError("Supply a frozen database file and originals directory")
@@ -56,6 +55,7 @@ def _read_snapshot(snapshot: Path, originals: Path, wid: UUID, zone: str):
         return {"id": uuid5(wid, f"{table}:{legacy}"), "workspace_id": wid, "legacy_id": legacy}
 
     with closing(sqlite3.connect(db.as_uri() + "?mode=ro&immutable=1", uri=True)) as sql:
+        before = db.stat()
         sql.row_factory = sqlite3.Row
         sql.execute("PRAGMA trusted_schema=OFF")
         sql.execute("PRAGMA query_only=ON")
@@ -73,7 +73,11 @@ def _read_snapshot(snapshot: Path, originals: Path, wid: UUID, zone: str):
         sources = {}
         for row in sql.execute("SELECT id, file_path, created_at FROM videos ORDER BY id"):
             fields = identity("legacy_sources", row["id"])
-            digest, size = _fingerprint(root, row["file_path"])
+            if archive:
+                blob = archive.media("originals", row["file_path"])
+                digest, size = blob["sha256"], blob["size_bytes"]
+            else:
+                digest, size = _fingerprint(root, row["file_path"])
             sources[row["id"]] = fields["id"]
             rows["legacy_sources"].append(dict(
                 fields, sha256=digest, size_bytes=size, source_created_at=_instant(row["created_at"]),
@@ -96,12 +100,37 @@ def _read_snapshot(snapshot: Path, originals: Path, wid: UUID, zone: str):
                 source_id=sources.get(source), remote_id=row["platform_post_id"], historical_status=row["status"],
                 due_at=_instant(row["scheduled_for"]) if row["scheduled_for"] else None,
             ))
+        if archive:
+            collect_library(sql, archive, wid, rows)
+        after = db.stat()
+        if before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns:
+            raise ValueError("Snapshot changed during rehearsal")
     return rows, skipped
 
 
 def rehearse_import(engine: Engine, workspace: UUID, snapshot: Path, originals: Path, zone: str) -> dict:
     """Apply a catalog to a dedicated rehearsal workspace or reject drift atomically."""
     tables, skipped = _read_snapshot(snapshot, originals, workspace, zone)
+    return _commit(engine, workspace, tables, skipped)
+
+
+def rehearse_library(engine: Engine, workspace: UUID, snapshot: Path, frozen_root: Path,
+                     staging: Path, zone: str) -> dict:
+    """Stage a private frozen media tree and commit only a fully reconciled catalog."""
+    with workspace_transaction(engine, workspace) as conn:
+        if not conn.scalar(text("SELECT id FROM workspaces WHERE id=:w"), {"w": workspace}):
+            raise ValueError("Unknown rehearsal workspace")
+    archive = Archive(frozen_root, staging, workspace)
+    tables, skipped = _read_snapshot(snapshot, frozen_root / "originals", workspace, zone, archive)
+    result = _commit(engine, workspace, tables, skipped)
+    assets = tables["legacy_assets"]
+    result["missing_assets"] = [r["legacy_id"] for r in assets if r["object_key"] is None]
+    result["asset_objects"] = {str(r["id"]): r["object_key"] for r in assets}
+    result["objects"] = {r["object_key"]: r["size_bytes"] for r in assets if r["object_key"]}
+    return result
+
+
+def _commit(engine, workspace, tables, skipped):
     manifest = {}
     with workspace_transaction(engine, workspace) as conn:
         if not conn.scalar(text("SELECT id FROM workspaces WHERE id=:w"), {"w": workspace}):
@@ -130,3 +159,21 @@ def rehearse_import(engine: Engine, workspace: UUID, snapshot: Path, originals: 
         "missing_originals": [r["legacy_id"] for r in tables["legacy_sources"] if r["sha256"] is None],
         "unassigned_history": list(manifest["legacy_publications"]),
     }
+
+
+def verify_library(engine: Engine, workspace: UUID, snapshot: Path, frozen_root: Path,
+                   staging: Path, zone: str) -> dict:
+    """Issue an immutable manifest only after two identical local imports."""
+    def fingerprint():
+        with snapshot.open("rb") as stream:
+            return hashlib.file_digest(stream, "sha256").hexdigest()
+
+    before = fingerprint()
+    first = rehearse_library(engine, workspace, snapshot, frozen_root, staging, zone)
+    second = rehearse_library(engine, workspace, snapshot, frozen_root, staging, zone)
+    if second != first or before != fingerprint():
+        raise ValueError("Rehearsals disagree. Preserve both inputs and reconcile.")
+    first.update(version=1, workspace=str(workspace), timezone=zone, snapshot_sha256=before,
+                 counts={table: len(rows) for table, rows in first["mapping"].items()})
+    manifest = Archive(frozen_root, staging, workspace).metadata(first)
+    return dict(first, manifest_key=manifest["object_key"])

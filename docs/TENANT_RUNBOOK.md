@@ -23,3 +23,20 @@ Use only an authorized staging installation. Register the exact HTTPS callback C
 Set CLIPPER_READER_DSN and CLIPPER_IDENTITY_DSN to separate postgresql+psycopg URLs for the same migrated database. Provision users with exact issuer/subject pairs and workspace memberships. Build with `npm.cmd --prefix frontend run build:tenant`. Behind a same-origin TLS proxy use `python -m uvicorn backend.tenant.serve:create_tenant_app --factory --host 127.0.0.1 --no-access-log`. Suppress callback query strings and cookies at the proxy and telemetry layer. Rate-limit authentication and expire old login request records per approved retention policy. No jobs or database upgrades run at startup.
 
 Open /workspaces/{workspace UUID} or enter the workspace ID on /. 303 redirects use fixed local paths. If login fails, check endpoint registration and membership before retry. Stop this separate service to roll back. Retain additive tables and revoke sessions as appropriate. See [local verification](verification/gate-2-login.md).
+
+## Editor archive rehearsal
+
+Only use an authorized checkpointed SQLite copy, frozen media tree and dedicated migrated rehearsal workspace. Keep the storage root private with originals, audio, clips, subtitles, longform, exports and thumbnails in their existing subdirectories. Require a separate writable private staging directory on a hard-link-capable filesystem. Use Python 3.13. Allow enough space for all distinct objects and a temporary copy of the largest file.
+
+Use a restricted operator role with SELECT on workspaces, memberships and login_sessions and SELECT and INSERT on accounts, legacy_sources, legacy_publications, legacy_projects, legacy_assets and legacy_publication_projects. Do not give those insert permissions to the hosted reader.
+
+```python
+from backend.tenant.snapshot import verify_library
+from backend.tenant.archive import check_archive
+
+report = verify_library(engine, workspace_uuid, sqlite_copy, frozen_root, staging, iana_zone)
+digest = report["manifest_key"].split("/")[1]
+restored = check_archive(private_restore_directory, workspace_uuid, digest)
+```
+
+Supply operator-controlled Path arguments. Retain the returned manifest key separately before copying the staged workspace tree for the restore check. Compare counts, skipped_slots, missing_originals, missing_assets and unassigned_history to the offline inventory. The manifest contains historical identifiers. Never send it to clients or logs. Reconcile omissions before any cutover. No schedules, jobs, permissions or provider actions are activated. Stop on any mismatch. Preserve both trees and all provisional rows. Retry identical inputs after interruption or rehearse a corrected freeze in a separate workspace. For live recovery require a write freeze, delivery suspension, provider receipt reconciliation and confirmation of a single writer before resumption.

@@ -87,7 +87,7 @@ def _wait_for_job(client: TestClient, job_id: str, timeout_s: int = 300) -> dict
     raise TimeoutError(f"Job {job_id} did not finish within {timeout_s}s")
 
 
-def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
+def test_full_acceptance_workflow(tmp_path: Path, monkeypatch, request):
     # Isolate acceptance test DB so user's existing library is untouched
     monkeypatch.setattr(settings, "database_path", str(tmp_path / "test_clipforge.db"))
     # Use tiny whisper model during automated acceptance test for faster local execution
@@ -307,6 +307,38 @@ def test_full_acceptance_workflow(tmp_path: Path, monkeypatch):
         assert ana["total_records"] >= 1
         assert len(ana["learning_insights"]) >= 1
 
+        if os.getenv("CLIPPER_TEST_PG_BIN"):
+            _check_frozen_import(request.getfixturevalue("runtime"), tmp_path, dirs["root"], clips, lf0)
+
         # Clean up test videos from DB/storage
         client.delete(f"/api/videos/{vid60_id}")
         client.delete(f"/api/videos/{vid_id}")
+
+
+def _check_frozen_import(engine, tmp_path, root, clips, longform):
+    """Exercise the actual editor layout and checkpoint a copy while the test client is idle."""
+    import sqlite3
+    from contextlib import closing
+    from uuid import uuid4
+
+    from sqlalchemy import text
+    from backend.tenant.database import workspace_transaction
+    from backend.tenant.snapshot import verify_library
+
+    wid = uuid4()
+    with workspace_transaction(engine, wid) as conn:
+        conn.execute(text("INSERT INTO workspaces(id,name) VALUES (:w,'editor fixture')"), {"w": wid})
+    frozen = tmp_path / "backup.db"
+    with db_session() as db, closing(sqlite3.connect(frozen)) as copy:
+        db.backup(copy)
+        copy.execute("PRAGMA journal_mode=DELETE")
+    stage = tmp_path / "private-stage"
+    report = verify_library(engine, wid, frozen, root, stage, "Asia/Kolkata")
+    assert report["missing_assets"] == []
+    assert len(report["mapping"]["legacy_sources"]) == 2
+    assert set(report["mapping"]["legacy_projects"]) == {
+        "longform:" + longform["id"], *("short:" + c["id"] for c in clips)
+    }
+    assert len(report["unassigned_history"]) == 2
+    assert len(report["mapping"]["legacy_publication_projects"]) == 2
+    assert (stage / report["manifest_key"]).is_file()

@@ -9,10 +9,10 @@ Follow section 8 of the master. Check off only with recorded evidence.
 5. **P1 integrations and reporting** — provider capability contracts, privacy and reconciled receipts, latest cumulative counters and null-safe earnings. Verify separately per granted provider.
 6. **Release** — require billing and privacy controls, accessibility, restore drill, staging soak and operator sign-off. Keep live work separate from local rehearsals.
 
-Gate 1 local baseline recorded. Gate 2 in progress. Rehearsal covers sources, account identities and historical publication links only. Extend to projects, assets, reporting, managed identity and staged recovery before cutover.
+Gate 1 local baseline recorded. Gate 2 in progress. Local rehearsal covers sources, projects, referenced assets, account identities and historical publication links. Extend to approved reporting history, verified issuer and staged recovery before cutover.
 
 Addressed the local cumulative-counter regression independently of the tenant migration. Gate 5 still requires real provider evidence, first-party cohorts, retention rules and revenue reconciliation.
 
-The read-only account list is protected by a server-side session and a fresh membership check. Next gate 2 dependencies are a verified identity callback, authenticated UI and full catalog import. The delivery gate remains pending.
+The read-only account list is protected by a server-side session and a fresh membership check. The callback and authenticated UI have local coverage. The delivery gate remains pending.
 
 Gate 2 identity callback and read-only switcher passed local checks. Real issuer approval and full snapshot rehearsal remain open.

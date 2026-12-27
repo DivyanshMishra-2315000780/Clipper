@@ -167,3 +167,116 @@ def test_authenticated_accounts_api(runtime, postgres):
         assert client.get(url).status_code == 401
     with runtime.begin() as conn:
         assert conn.scalar(text("SELECT count(*) FROM login_sessions")) == 0
+
+
+def test_frozen_library_replay_and_damage(runtime, tmp_path):
+    import hashlib
+    import json
+    import sqlite3
+    from contextlib import closing
+
+    from backend.database import SCHEMA_SQL, _apply_migrations
+    from backend.tenant.archive import check_archive
+    from backend.tenant.snapshot import rehearse_library, verify_library
+    from backend.utils.ffmpeg_helper import run_ffmpeg
+
+    frozen = tmp_path / "frozen"
+    stage = tmp_path / "stage"
+    for folder in ("originals", "clips", "longform", "exports", "subtitles"):
+        (frozen / folder).mkdir(parents=True)
+    original = frozen / "originals" / "sample.mp4"
+    run_ffmpeg(["-f", "lavfi", "-i", "color=c=blue:s=320x240:r=5:d=1", "-c:v", "libx264",
+                "-pix_fmt", "yuv420p", str(original)])
+    video = original.read_bytes()
+    for folder in ("clips", "longform", "exports"):
+        (frozen / folder / "sample.mp4").write_bytes(video)
+    (tmp_path / "outside.jpg").write_bytes(b"never import")
+    (frozen / "subtitles" / "sub.srt").write_text("1\n00:00:00,000 --> 00:00:01,000\nCaption\n")
+    stamp = "2026-12-28T05:30:00+05:30"
+    snapshot = frozen / "snapshot.db"
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.row_factory = sqlite3.Row
+        db.executescript(SCHEMA_SQL)
+        _apply_migrations(db)
+        db.execute("""INSERT INTO social_accounts(id,platform,account_id,encrypted_access_token,updated_at)
+                      VALUES ('slot','youtube','A','never import',?)""", (stamp,))
+        db.execute("""INSERT INTO videos(id,title,filename,file_path,created_at,updated_at,rights_verified)
+                      VALUES ('v','sample','sample.mp4','Z:/data/sample.mp4',?,?,1)""", (stamp, stamp))
+        db.execute("""INSERT INTO transcripts(id,video_id,full_text,created_at) VALUES ('t','v','Caption',?)""",
+                   (stamp,))
+        db.execute("""INSERT INTO clips(id,video_id,cycle_id,clip_index,title,start_time,end_time,duration,
+                      edited_clip_path,subtitle_srt_path,subtitle_cues_json,thumbnail_path,status,created_at,updated_at)
+                      VALUES ('1','v','cycle',1,'short',0,1,1,'sample.mp4','sub.srt','[{"text":"edited"}]',
+                              ?,'ready',?,?)""", (str(tmp_path / "outside.jpg"), stamp, stamp))
+        db.execute("""INSERT INTO longform_projects(id,video_id,title,chapters_json,output_path,export_path,
+                      status,created_at,updated_at) VALUES ('1','v','long','[{"title":"start"}]','sample.mp4',
+                      'sample.mp4','ready',?,?)""", (stamp, stamp))
+        db.executemany("""INSERT INTO publish_queue(id,clip_id,longform_id,platform,account_id,content_hash,title,
+                      media_path,status,scheduled_for,created_at) VALUES (?,?,?,'youtube','slot','x','test','sample.mp4',
+                      'scheduled',?,?)""", [("a", "1", None, stamp, stamp), ("b", None, "1", stamp, stamp)])
+    before = snapshot.read_bytes()
+    wid, other = workspace(runtime), workspace(runtime)
+
+    def run(target=wid):
+        return rehearse_library(runtime, target, snapshot, frozen, stage, "Asia/Kolkata")
+
+    with pytest.raises(ValueError, match="separate"):
+        rehearse_library(runtime, wid, snapshot, frozen, frozen / "archive", "UTC")
+    first = run()
+    assert run() == first
+    assert snapshot.read_bytes() == before and original.read_bytes() == video
+    assert first["unassigned_history"] == ["a", "b"]
+    projects = first["mapping"]["legacy_projects"]
+    assert len(set(projects.values())) == 2
+    assert first["missing_assets"] == [projects["short:1"] + ":thumbnail"]
+    assert len(first["mapping"]["legacy_assets"]) == 10
+    assert len(first["objects"]) == len(list((stage / str(wid)).iterdir())) == 6
+    for key, size in first["objects"].items():
+        data = (stage / key).read_bytes()
+        assert len(data) == size and b"never import" not in data
+        assert key == f"{wid}/{hashlib.sha256(data).hexdigest()}"
+    with workspace_transaction(runtime, other) as conn:
+        for table in ("legacy_assets", "legacy_projects", "legacy_publication_projects"):
+            assert not conn.scalar(text(f"SELECT count(*) FROM {table}"))
+    with workspace_transaction(runtime, wid) as conn:
+        assert conn.scalar(text("SELECT count(*) FROM accounts WHERE paused AND state='reconnect_required'")) == 1
+        assert conn.scalar(text("SELECT count(*) FROM legacy_projects WHERE rights_state='unverified'")) == 2
+        rows = conn.execute(text("""SELECT p.legacy_id, j.kind, a.object_key FROM legacy_publications p
+            JOIN legacy_publication_projects l ON p.id=l.publication_id
+            JOIN legacy_projects j ON l.project_id=j.id JOIN legacy_assets a ON a.project_id=j.id
+            WHERE a.kind='definition' AND p.account_id IS NULL ORDER BY p.legacy_id""")).all()
+        assert [(r.legacy_id, r.kind) for r in rows] == [("a", "short"), ("b", "longform")]
+        short, long = [json.loads((stage / r.object_key).read_bytes()) for r in rows]
+        assert short["subtitle_cues_json"][0]["text"] == "edited"
+        assert long["chapters_json"][0]["title"] == "start"
+    assert set(first["objects"]).isdisjoint(run(other)["objects"])
+
+    # Restore from a copy without consulting the original SQLite or media tree.
+    import shutil
+    report = verify_library(runtime, wid, snapshot, frozen, stage, "Asia/Kolkata")
+    receipt = report.pop("manifest_key").split("/")[1]
+    restored = tmp_path / "restored"
+    shutil.copytree(stage / str(wid), restored / str(wid))
+    assert check_archive(restored, wid, receipt) == report
+    with pytest.raises(ValueError, match="reference"):
+        check_archive(restored, wid, "../invalid")
+    with pytest.raises(ValueError, match="Missing archive manifest"):
+        check_archive(stage, other, receipt)
+    (restored / next(iter(first["objects"]))).write_bytes(b"broken")
+    with pytest.raises(ValueError, match="length mismatch"):
+        check_archive(restored, wid, receipt)
+    damaged = stage / str(wid) / hashlib.sha256(video).hexdigest()
+    damaged.write_bytes(b"x" * len(video))
+    with pytest.raises(ValueError, match="checksum"):
+        run()
+    assert damaged.read_bytes() == b"x" * len(video)
+    damaged.write_bytes(video)
+    assert run() == first
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.execute("UPDATE clips SET title='changed'")
+        db.execute("INSERT INTO social_accounts(id,platform,account_id,updated_at) VALUES ('new','tiktok','x',?)",
+                   (stamp,))
+    with pytest.raises(ValueError, match="drift in legacy_assets"):
+        run()
+    with workspace_transaction(runtime, wid) as conn:
+        assert conn.scalar(text("SELECT count(*) FROM accounts")) == 1

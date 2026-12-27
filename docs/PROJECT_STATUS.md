@@ -23,3 +23,7 @@ After `1f08acf`, added backend/tenant/api.py, sessions.py, migration 0002_sessio
 ## Gate 2 - OIDC and account switcher
 
 From f66bcf2 added tenant auth, issuer validation, schema export, application factory and migration 0003, updated tenant API, session, transaction helpers and requirements. Added frontend tenant build and generated OpenAPI types, React Router, TanStack Query and desktop/mobile workspace/account selection. Extended tenant fixtures and browser tests. Verified only with isolated PostgreSQL and signed synthetic identity responses. No live grant, migration or publishing.
+
+## Gate 2 - Frozen editor archive
+
+From 9bd6549 added migration 0004, backend/tenant/{archive,library}.py and the two-pass path in snapshot.py. Shared the disposable PostgreSQL fixture across tests/conftest.py and tests/tenant/conftest.py. Added fault and recovery checks in test_foundation.py and editor integration in test_acceptance.py. Staging deployment and live data remain untouched.

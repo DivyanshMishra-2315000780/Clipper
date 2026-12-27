@@ -19,3 +19,5 @@ Resolved locally: 100 then 125 now returns one post, 125 views and a +25 change.
 Local prevention: a sandbox launch now ignores existing storage, database and provider environment settings. Role and expiry checks cover the separate v1 reader only. Browser smoke originally loaded Vite with the wrong Tailwind working directory. Corrected it and added computed style verification.
 
 Resolved login gap locally. Callback replay, expired handoffs, wrong membership and stale account rows after role downgrade covered by tests. External issuer verification and production retention remain open.
+
+Resolved locally the catalog gap for short and long-form project relationships. Missing references are explicit. A changed project definition rolls back new database inserts. Existing corrupt bytes stop verification without replacement. Unreferenced objects after failure require operator reconciliation.

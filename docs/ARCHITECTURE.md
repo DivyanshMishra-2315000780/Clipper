@@ -6,6 +6,8 @@ Target a versioned workspace API with managed identity. PostgreSQL owns tenant s
 
 backend/tenant is an independent SQLAlchemy/Alembic boundary with workspace-scoped accounts, memberships, legacy_sources and legacy_publications. Only a controlled migration operator creates the schema. Run through a restricted role with an explicit trusted workspace. No startup hook or direct legacy writer.
 
-The separate tenant application accepts a server-issued secure cookie, resolves membership and reads a paginated workspace-specific account list. A session writer role is separate from the account reader. No user-facing login flow is enabled. The developer sandbox runs the existing local API and dashboard against a new private library.
+The separate tenant application accepts a server-issued secure cookie, resolves membership and reads a paginated workspace-specific account list. A session writer role is separate from the account reader. User login on the tenant service requires a configured issuer and pre-provisioned memberships. The developer sandbox runs the existing local API and dashboard against a new private library.
 
 The tenant build uses tenant.html and src/tenant with generated OpenAPI read types. Separate host-only cookies bind the short login flow and session. The reader enumerates only current memberships and rechecks role and MFA for workspace accounts. See [runbook](TENANT_RUNBOOK.md).
+
+The editor archive path is an operator-only import. Project definitions, transcripts and referenced assets use a private workspace-specific object tree. PostgreSQL stores deterministic IDs and enforced source links. See [archive decision](adr/0002-frozen-library.md).

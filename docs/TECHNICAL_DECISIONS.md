@@ -17,3 +17,5 @@ Latest observation wins within platform, account and post. Resolve unambiguous m
 Separate FastAPI app for tenant reads. Global identity sessions bind an opaque host-only cookie to a PostgreSQL digest, with expiry, revocation and current membership checked on each request. Identity issuance is a trusted server-side function, never a route accepting identity claims. See [tenant runbook](TENANT_RUNBOOK.md). Privileged account reads require MFA. Deny billing-only account reads. Per-role policy is provisional until full authorization review.
 
 Use a separate tenant entry point and same-origin API. Keep the legacy server private. See [login decision](adr/0001-tenant-login.md) for OIDC assumptions and operator boundaries.
+
+Archive project definitions as allowlisted JSON and media as workspace-private objects with verified hashes. Use composite source relationships and retain unverified rights. See [archive decision](adr/0002-frozen-library.md).
