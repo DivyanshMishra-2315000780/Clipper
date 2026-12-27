@@ -1,4 +1,5 @@
 """Workspace catalog and sign-in application. Never mount the unauthenticated local API here."""
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 from uuid import UUID
@@ -10,7 +11,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
 from backend.tenant.auth import auth_routes
@@ -38,6 +39,36 @@ class Workspace(BaseModel):
     id: UUID
     name: str
     role: str
+
+
+class Rehearsal(BaseModel):
+    recorded_at: datetime
+    sources: int
+    projects: int
+    assets: int
+    missing_assets: int
+    skipped_slots: int
+    unassigned_posts: int
+    paused_accounts: int
+
+
+def _check_access(conn: Connection, request: Request, wid: UUID, allowed: set[str]):
+    digest = bind_session(conn, request.cookies.get(COOKIE))
+    if not digest:
+        raise HTTPException(401, "Sign in required")
+    session = conn.execute(text("""
+        SELECT m.role, s.mfa_verified FROM login_sessions s
+        LEFT JOIN memberships m ON m.user_id=s.user_id AND m.workspace_id=:wid
+        WHERE s.token_digest=:digest AND s.revoked_at IS NULL AND s.expires_at > now()
+    """), {"digest": digest, "wid": wid}).one_or_none()
+    if not session:
+        raise HTTPException(401, "Sign in required")
+    if session.role is None:
+        raise HTTPException(404, "Workspace unavailable")
+    if session.role not in allowed:
+        raise HTTPException(403, "Account access denied")
+    if session.role in {"owner", "administrator", "publisher"} and not session.mfa_verified:
+        raise HTTPException(403, "Multi-factor authentication required")
 
 
 def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | None = None,
@@ -87,34 +118,27 @@ def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | N
     @app.get("/api/v1/workspaces/{wid}/accounts")
     def accounts(request: Request, wid: UUID, cursor: UUID | None = None,
                  limit: int = Query(25, ge=1, le=100)) -> AccountPage:
-        try:
-            with workspace_transaction(engine, wid) as conn:
-                digest = bind_session(conn, request.cookies.get(COOKIE))
-                if not digest:
-                    raise HTTPException(401, "Sign in required")
-                session = conn.execute(text("""
-                    SELECT m.role, s.mfa_verified FROM login_sessions s
-                    LEFT JOIN memberships m ON m.user_id=s.user_id AND m.workspace_id=:wid
-                    WHERE s.token_digest=:digest AND s.revoked_at IS NULL AND s.expires_at > now()
-                """), {"digest": digest, "wid": wid}).one_or_none()
-                if not session:
-                    raise HTTPException(401, "Sign in required")
-                if session.role is None:
-                    raise HTTPException(404, "Workspace unavailable")
-                if session.role not in {"owner", "administrator", "editor", "publisher", "analyst"}:
-                    raise HTTPException(403, "Account access denied")
-                if session.role in {"owner", "administrator", "publisher"} and not session.mfa_verified:
-                    raise HTTPException(403, "Multi-factor authentication required")
-                rows = conn.execute(text("""
-                    SELECT id, provider, external_id, label, timezone, state, paused
-                    FROM accounts WHERE workspace_id=:wid
-                    AND (CAST(:cursor AS uuid) IS NULL OR id > CAST(:cursor AS uuid))
-                    ORDER BY id LIMIT :size
-                """), {"wid": wid, "cursor": cursor, "size": limit + 1}).mappings().all()
-                return AccountPage(items=[Destination(**r) for r in rows[:limit]],
-                                   next_cursor=rows[limit - 1]["id"] if len(rows) > limit else None)
-        except (SQLAlchemyError, PermissionError) as exc:
-            raise HTTPException(503, "Workspace service unavailable") from exc
+        with workspace_transaction(engine, wid) as conn:
+            _check_access(conn, request, wid, {"owner", "administrator", "editor", "publisher", "analyst"})
+            rows = conn.execute(text("""
+                SELECT id, provider, external_id, label, timezone, state, paused
+                FROM accounts WHERE workspace_id=:wid
+                AND (CAST(:cursor AS uuid) IS NULL OR id > CAST(:cursor AS uuid))
+                ORDER BY id LIMIT :size
+            """), {"wid": wid, "cursor": cursor, "size": limit + 1}).mappings().all()
+            return AccountPage(items=[Destination(**r) for r in rows[:limit]],
+                               next_cursor=rows[limit - 1]["id"] if len(rows) > limit else None)
+
+    @app.get("/api/v1/workspaces/{wid}/rehearsal")
+    def rehearsal(request: Request, wid: UUID) -> Rehearsal | None:
+        with workspace_transaction(engine, wid) as conn:
+            _check_access(conn, request, wid, {"owner", "administrator"})
+            row = conn.execute(text("""
+                SELECT recorded_at, sources, projects, assets, missing_assets, skipped_slots,
+                       unassigned_posts, paused_accounts
+                FROM rehearsal_receipts WHERE workspace_id=:wid
+            """), {"wid": wid}).mappings().one_or_none()
+            return Rehearsal(**row) if row else None
 
     if frontend is not None:
         if not (frontend / "tenant.html").is_file():

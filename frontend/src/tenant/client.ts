@@ -32,3 +32,11 @@ export async function accounts(wid: string, cursor: string | null, signal: Abort
   if (!result.data) throw new Error('Invalid account response');
   return result.data;
 }
+
+export async function rehearsal(wid: string, signal: AbortSignal) {
+  const result = await client.GET('/api/v1/workspaces/{wid}/rehearsal', {
+    signal, params: { path: { wid } },
+  });
+  if (result.data === undefined) throw new Error('Invalid rehearsal response');
+  return result.data;
+}

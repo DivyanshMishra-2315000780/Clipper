@@ -161,7 +161,7 @@ def test_recovery_and_mfa(flow, postgres):
 
 
 @pytest.mark.skipif(os.getenv("CLIPPER_BROWSER_TESTS") != "1", reason="Enable built UI and Chrome tests explicitly")
-def test_browser_sign_in_and_access_changes(runtime, postgres, identity, tmp_path):
+def test_browser_sign_in_and_access_changes(runtime, postgres, identity, reader, tmp_path):
     import socket
     import subprocess
     import threading
@@ -181,7 +181,21 @@ def test_browser_sign_in_and_access_changes(runtime, postgres, identity, tmp_pat
     provider = Provider(origin)
     provider.config = replace(provider.config, authorization_url=origin + "/fixture/authorize")
     wid, other, _ = provision(postgres, provider)
-    app = create_app(runtime, identity=identity, oidc=provider.config,
+    import sqlite3
+    from contextlib import closing
+    from backend.database import SCHEMA_SQL
+    from backend.tenant.snapshot import verify_library
+
+    frozen = tmp_path / "offline"
+    (frozen / "originals").mkdir(parents=True)
+    snapshot = frozen / "test.db"
+    stamp = "2026-12-28T05:30:00+05:30"
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.executescript(SCHEMA_SQL)
+        db.execute("""INSERT INTO videos(id,title,filename,file_path,created_at,updated_at)
+                      VALUES ('private-id','private-title','unknown.mp4','missing.mp4',?,?)""", (stamp, stamp))
+    verify_library(runtime, wid, snapshot, frozen, tmp_path / "stage", "Asia/Kolkata")
+    app = create_app(reader, identity=identity, oidc=provider.config,
                      transport=httpx.MockTransport(provider.response), frontend=root / "frontend/dist-tenant")
 
     @app.get("/fixture/authorize")

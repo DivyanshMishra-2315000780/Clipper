@@ -130,20 +130,27 @@ def rehearse_library(engine: Engine, workspace: UUID, snapshot: Path, frozen_roo
     return result
 
 
+def _lock_workspace(conn, workspace):
+    conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:wid, 0))"), {"wid": str(workspace)})
+    return conn.scalar(text("SELECT manifest_sha256 FROM rehearsal_receipts WHERE workspace_id=:w"),
+                       {"w": workspace})
+
+
 def _commit(engine, workspace, tables, skipped):
     manifest = {}
     with workspace_transaction(engine, workspace) as conn:
         if not conn.scalar(text("SELECT id FROM workspaces WHERE id=:w"), {"w": workspace}):
             raise ValueError("Unknown rehearsal workspace")
-        conn.execute(text("SELECT pg_advisory_xact_lock(hashtextextended(:wid, 0))"), {"wid": str(workspace)})
+        sealed = _lock_workspace(conn, workspace)
         for table, rows in tables.items():
             # Table and column identifiers are constant application-owned keys.
             if rows:
                 names = list(rows[0])
                 cols = ", ".join(names)
                 params = ", ".join(":" + key for key in names)
-                conn.execute(text(f"INSERT INTO {table} ({cols}) VALUES ({params}) "
-                                  "ON CONFLICT (workspace_id, legacy_id) DO NOTHING"), rows)
+                if not sealed:
+                    conn.execute(text(f"INSERT INTO {table} ({cols}) VALUES ({params}) "
+                                      "ON CONFLICT (workspace_id, legacy_id) DO NOTHING"), rows)
                 actual = conn.execute(text(f"SELECT {cols} FROM {table} WHERE workspace_id=:w "
                                            "AND legacy_id IS NOT NULL"), {"w": workspace}).mappings()
                 if {r["legacy_id"]: dict(r) for r in actual} != {r["legacy_id"]: r for r in rows}:
@@ -176,4 +183,25 @@ def verify_library(engine: Engine, workspace: UUID, snapshot: Path, frozen_root:
     first.update(version=1, workspace=str(workspace), timezone=zone, snapshot_sha256=before,
                  counts={table: len(rows) for table, rows in first["mapping"].items()})
     manifest = Archive(frozen_root, staging, workspace).metadata(first)
+    with workspace_transaction(engine, workspace) as conn:
+        previous = _lock_workspace(conn, workspace)
+        if previous and previous != manifest["sha256"]:
+            raise ValueError("Rehearsal already sealed with a different manifest")
+        if not previous:
+            # Other importers may have added rows since the second pass. The
+            # restricted importer never updates or deletes existing mappings.
+            counts = first["counts"]
+            for table, expected in counts.items():
+                count = conn.scalar(text(f"SELECT count(*) FROM {table} WHERE workspace_id=:w "
+                                         "AND legacy_id IS NOT NULL"), {"w": workspace})
+                if count != expected:
+                    raise ValueError("Catalog changed before recording the receipt")
+            conn.execute(text("""INSERT INTO rehearsal_receipts
+                (workspace_id, manifest_sha256, sources, projects, assets, missing_assets,
+                 skipped_slots, unassigned_posts, paused_accounts)
+                VALUES (:w, :digest, :sources, :projects, :assets, :missing, :skipped, :posts, :paused)"""),
+                dict(w=workspace, digest=manifest["sha256"], sources=counts["legacy_sources"],
+                     projects=counts["legacy_projects"], assets=counts["legacy_assets"],
+                     missing=len(first["missing_assets"]), skipped=len(first["skipped_slots"]),
+                     posts=len(first["unassigned_history"]), paused=counts["accounts"]))
     return dict(first, manifest_key=manifest["object_key"])

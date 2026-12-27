@@ -32,3 +32,7 @@ Reverified f66bcf2 with 11 passed in 16.31s and ten-tab Chrome smoke. After impl
 ## Frozen editor archive
 
 Full local suite with Chrome and temporary PostgreSQL passed 24 tests in 177.16s. Editor acceptance 132.62s including the new two-pass verification, story and editing 19.41s, browser 3.29s. After adding the separate restore check reran the four foundation tests in 13.78s, all passed. See [archive evidence](verification/gate-2-library.md).
+
+## Rehearsal report and offline comparison
+
+Full 24-test run with the receipt passed in 177.23s. Added delta coverage and a separate reader role, then reran all 15 tenant tests in 18.00s. Both clean production builds passed. See [measurements and coverage](verification/gate-2-review.md).

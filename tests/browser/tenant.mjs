@@ -32,7 +32,17 @@ try {
   await login();
   await button(/Channel 2/).click();
   await page.getByRole('heading', { name: 'Channel 2' }).waitFor();
-  await page.screenshot({ path: path.join(dir, 'accounts.png') });
+  const review = page.locator('summary').filter({ hasText: 'Migration rehearsal' });
+  await review.click();
+  const receipt = await page.request.get(origin + '/api/v1/workspaces/' + wid + '/rehearsal');
+  assert.equal(receipt.status(), 200);
+  const report = await receipt.json();
+  assert.deepEqual(Object.keys(report).sort(), ['assets', 'missing_assets', 'paused_accounts', 'projects',
+    'recorded_at', 'skipped_slots', 'sources', 'unassigned_posts']);
+  assert.equal(report.missing_assets, 1);
+  assert.equal(await page.locator('.rehearsal dl div').filter({ hasText: 'Missing assets' }).locator('dd').innerText(), '1');
+  assert.match(await review.innerText(), /Review required/);
+  await page.screenshot({ path: path.join(dir, 'accounts.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
   await button('Switch color theme').click();
   await page.screenshot({ path: path.join(dir, 'mobile.png'), fullPage: true });
@@ -40,6 +50,7 @@ try {
   const picker = page.getByRole('combobox', { name: 'Workspace' });
   await picker.selectOption(other);
   await page.getByText(/No destinations/).waitFor();
+  assert.equal(await review.count(), 0);
   assert.equal(await page.locator('button.row').count(), 0);
   await picker.selectOption(wid);
   await button(/Channel 0/).waitFor();
@@ -52,6 +63,7 @@ try {
   await button('Refresh accounts').click();
   await page.getByText('Account access denied').waitFor();
   assert.equal(await page.locator('button.row').count(), 0);
+  assert.equal(await review.count(), 0);
   await button('Sign out').click();
   await button('Continue to sign in').waitFor();
   assert.equal((await page.request.get(origin + '/api/v1/workspaces')).status(), 401);

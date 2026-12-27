@@ -27,3 +27,7 @@ From f66bcf2 added tenant auth, issuer validation, schema export, application fa
 ## Gate 2 - Frozen editor archive
 
 From 9bd6549 added migration 0004, backend/tenant/{archive,library}.py and the two-pass path in snapshot.py. Shared the disposable PostgreSQL fixture across tests/conftest.py and tests/tenant/conftest.py. Added fault and recovery checks in test_foundation.py and editor integration in test_acceptance.py. Staging deployment and live data remain untouched.
+
+## Gate 2 - Rehearsal review and change preview
+
+From d981722 added migration 0005, private receipts, backend/tenant/delta.py, receipt locking in snapshot.py and the read endpoint in api.py. Updated frontend/src/tenant client, generated types, UI and styles. Extended PostgreSQL fixtures, foundation and login tests and tests/browser/tenant.mjs. Only owners and administrators with MFA can view the summary. The change preview is operator-only. No cutover implemented.

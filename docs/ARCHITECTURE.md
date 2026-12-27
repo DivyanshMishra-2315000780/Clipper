@@ -11,3 +11,5 @@ The separate tenant application accepts a server-issued secure cookie, resolves 
 The tenant build uses tenant.html and src/tenant with generated OpenAPI read types. Separate host-only cookies bind the short login flow and session. The reader enumerates only current memberships and rechecks role and MFA for workspace accounts. See [runbook](TENANT_RUNBOOK.md).
 
 The editor archive path is an operator-only import. Project definitions, transcripts and referenced assets use a private workspace-specific object tree. PostgreSQL stores deterministic IDs and enforced source links. See [archive decision](adr/0002-frozen-library.md).
+
+A restricted operator records one rehearsal_receipts row per isolated workspace. The tenant application exposes only summary counts and timestamp via an MFA-protected owner/administrator read. The operator-only change preview checks the restored baseline and stages the candidate independently. No hosted file route or write endpoint is involved.

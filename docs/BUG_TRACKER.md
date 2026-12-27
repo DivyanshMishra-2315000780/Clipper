@@ -21,3 +21,5 @@ Local prevention: a sandbox launch now ignores existing storage, database and pr
 Resolved login gap locally. Callback replay, expired handoffs, wrong membership and stale account rows after role downgrade covered by tests. External issuer verification and production retention remain open.
 
 Resolved locally the catalog gap for short and long-form project relationships. Missing references are explicit. A changed project definition rolls back new database inserts. Existing corrupt bytes stop verification without replacement. Unreferenced objects after failure require operator reconciliation.
+
+Fixed the risk of silently appending a new mapping after a successful two-pass rehearsal. Subsequent runs in a sealed workspace must match the stored mappings. The change preview separately captures file-only changes even if the SQLite hash is unchanged. Direct operator writes outside the importer remain outside this guarantee.

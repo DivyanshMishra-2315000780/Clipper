@@ -104,7 +104,7 @@ def test_frozen_snapshot_replay_and_recovery(runtime, tmp_path):
         run()
 
 
-def test_authenticated_accounts_api(runtime, postgres):
+def test_authenticated_accounts_api(runtime, postgres, reader):
     from http.cookies import SimpleCookie
 
     from fastapi import Response
@@ -135,9 +135,15 @@ def test_authenticated_accounts_api(runtime, postgres):
     with pytest.raises(PermissionError):
         session(True, "unknown")
     url = f"/api/v1/workspaces/{wid}/accounts"
-    with TestClient(create_app(runtime), base_url="https://testserver") as client:
+    report = f"/api/v1/workspaces/{wid}/rehearsal"
+    with pytest.raises(DBAPIError) as error, workspace_transaction(reader, wid) as conn:
+        conn.execute(text("SELECT manifest_sha256 FROM rehearsal_receipts"))
+    assert error.value.orig.sqlstate == "42501"
+    with TestClient(create_app(reader), base_url="https://testserver") as client:
         assert client.get(url, headers={"X-User-ID": str(uid)}).status_code == 401
+        assert client.get(report).status_code == 401
         client.cookies.set(COOKIE, session(False))
+        assert client.get(report).status_code == 403
         assert client.get(url).status_code == 403
         expired = session(True)
         with postgres.begin() as conn:
@@ -147,6 +153,8 @@ def test_authenticated_accounts_api(runtime, postgres):
         assert client.get(url).status_code == 401
         token = session(True)
         client.cookies.set(COOKIE, token)
+        assert client.get(report).json() is None
+        assert client.get(f"/api/v1/workspaces/{other}/rehearsal").status_code == 404
         page = client.get(url, params={"limit": 2})
         assert page.status_code == 200, page.text
         assert "no-store" in page.headers["cache-control"]
@@ -161,6 +169,7 @@ def test_authenticated_accounts_api(runtime, postgres):
             with postgres.begin() as conn:
                 conn.execute(text("UPDATE memberships SET role=:role WHERE user_id=:uid"), {"role": role, "uid": uid})
             assert client.get(url).status_code == (403 if role == "billing" else 200)
+            assert client.get(report).status_code == (200 if role == "administrator" else 403)
         with postgres.begin() as conn:
             conn.exec_driver_sql("SET LOCAL ROLE clipper_test_identity")
             revoke_session(conn, token)
@@ -251,20 +260,6 @@ def test_frozen_library_replay_and_damage(runtime, tmp_path):
         assert long["chapters_json"][0]["title"] == "start"
     assert set(first["objects"]).isdisjoint(run(other)["objects"])
 
-    # Restore from a copy without consulting the original SQLite or media tree.
-    import shutil
-    report = verify_library(runtime, wid, snapshot, frozen, stage, "Asia/Kolkata")
-    receipt = report.pop("manifest_key").split("/")[1]
-    restored = tmp_path / "restored"
-    shutil.copytree(stage / str(wid), restored / str(wid))
-    assert check_archive(restored, wid, receipt) == report
-    with pytest.raises(ValueError, match="reference"):
-        check_archive(restored, wid, "../invalid")
-    with pytest.raises(ValueError, match="Missing archive manifest"):
-        check_archive(stage, other, receipt)
-    (restored / next(iter(first["objects"]))).write_bytes(b"broken")
-    with pytest.raises(ValueError, match="length mismatch"):
-        check_archive(restored, wid, receipt)
     damaged = stage / str(wid) / hashlib.sha256(video).hexdigest()
     damaged.write_bytes(b"x" * len(video))
     with pytest.raises(ValueError, match="checksum"):
@@ -280,3 +275,87 @@ def test_frozen_library_replay_and_damage(runtime, tmp_path):
         run()
     with workspace_transaction(runtime, wid) as conn:
         assert conn.scalar(text("SELECT count(*) FROM accounts")) == 1
+
+    # Use the original backup bytes again for the receipt.
+    snapshot.write_bytes(before)
+    # Restore from a copy without consulting the original SQLite or media tree.
+    import shutil
+    report = verify_library(runtime, wid, snapshot, frozen, stage, "Asia/Kolkata")
+    receipt = report.pop("manifest_key").split("/")[1]
+    restored = tmp_path / "restored"
+    shutil.copytree(stage / str(wid), restored / str(wid))
+    assert check_archive(restored, wid, receipt) == report
+    with pytest.raises(ValueError, match="reference"):
+        check_archive(restored, wid, "../invalid")
+    with pytest.raises(ValueError, match="Missing archive manifest"):
+        check_archive(stage, other, receipt)
+    (restored / next(iter(first["objects"]))).write_bytes(b"broken")
+    with pytest.raises(ValueError, match="length mismatch"):
+        check_archive(restored, wid, receipt)
+
+    assert verify_library(runtime, wid, snapshot, frozen, stage, "Asia/Kolkata")["manifest_key"].endswith(receipt)
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.execute("INSERT INTO social_accounts(id,platform,account_id,updated_at) VALUES ('new','tiktok','x',?)",
+                   (stamp,))
+    with pytest.raises(ValueError, match="drift in accounts"):
+        run()
+    with workspace_transaction(runtime, wid) as conn:
+        assert conn.scalar(text("SELECT count(*) FROM accounts")) == 1
+        assert conn.scalar(text("SELECT manifest_sha256 FROM rehearsal_receipts")) == receipt
+
+
+def test_preview_frozen_delta(runtime, tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    from backend.database import SCHEMA_SQL
+    from backend.tenant.delta import preview_delta
+    from backend.tenant.snapshot import verify_library
+
+    wid = workspace(runtime)
+    frozen = tmp_path / "frozen"
+    stage = tmp_path / "stage"
+    candidate = tmp_path / "candidate"
+    media = frozen / "originals" / "video.mp4"
+    media.parent.mkdir(parents=True)
+    media.write_bytes(b"frozen media fixture")
+    snapshot = frozen / "library.db"
+    stamp = "2026-12-28T05:30:00+05:30"
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.executescript(SCHEMA_SQL)
+        db.execute("""INSERT INTO videos(id,title,filename,file_path,created_at,updated_at)
+                      VALUES ('v','fixture','video.mp4','video.mp4',?,?)""", (stamp, stamp))
+        db.execute("""INSERT INTO publish_queue(id,platform,content_hash,title,media_path,status,created_at)
+                      VALUES ('old','youtube','a','title','video.mp4','published',?)""", (stamp,))
+
+    def preview():
+        return preview_delta(runtime, wid, stage, snapshot, frozen, candidate)
+
+    stage.mkdir()
+    with pytest.raises(ValueError, match="sealed"):
+        preview()
+    receipt = verify_library(runtime, wid, snapshot, frozen, stage, "Asia/Kolkata")
+    no_change = preview()
+    assert no_change["snapshot_changed"] is False
+    assert not any(ids for group in no_change["changes"].values() for ids in group.values())
+    with pytest.raises(ValueError, match="separate"):
+        preview_delta(runtime, wid, stage, snapshot, frozen, stage)
+    media.write_bytes(b"changed fixture")
+    files_only = preview()
+    assert files_only["snapshot_changed"] is False
+    assert files_only["changes"]["legacy_sources"]["changed"] == ["v"]
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.execute("DELETE FROM publish_queue WHERE id='old'")
+        db.execute("UPDATE videos SET title='new title'")
+        db.execute("""INSERT INTO social_accounts(id,platform,account_id,updated_at)
+                      VALUES ('new','youtube','channel',?)""", (stamp,))
+    delta = preview()
+    assert delta == preview() and delta["snapshot_changed"]
+    assert delta["changes"]["accounts"]["added"] == ["new"]
+    assert delta["changes"]["legacy_publications"]["removed"] == ["old"]
+    assert len(delta["changes"]["legacy_assets"]["changed"]) == 2
+    assert (candidate / delta["preview_key"]).is_file()
+    with workspace_transaction(runtime, wid) as conn:
+        assert conn.scalar(text("SELECT count(*) FROM accounts")) == 0
+        assert conn.scalar(text("SELECT legacy_id FROM legacy_publications")) == "old"
+        assert conn.scalar(text("SELECT manifest_sha256 FROM rehearsal_receipts")) == receipt["manifest_key"].split("/")[1]

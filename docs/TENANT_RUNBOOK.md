@@ -28,7 +28,7 @@ Open /workspaces/{workspace UUID} or enter the workspace ID on /. 303 redirects 
 
 Only use an authorized checkpointed SQLite copy, frozen media tree and dedicated migrated rehearsal workspace. Keep the storage root private with originals, audio, clips, subtitles, longform, exports and thumbnails in their existing subdirectories. Require a separate writable private staging directory on a hard-link-capable filesystem. Use Python 3.13. Allow enough space for all distinct objects and a temporary copy of the largest file.
 
-Use a restricted operator role with SELECT on workspaces, memberships and login_sessions and SELECT and INSERT on accounts, legacy_sources, legacy_publications, legacy_projects, legacy_assets and legacy_publication_projects. Do not give those insert permissions to the hosted reader.
+Use a restricted operator role with SELECT on workspaces, memberships and login_sessions and SELECT and INSERT on accounts, legacy_sources, legacy_publications, legacy_projects, legacy_assets, legacy_publication_projects and rehearsal_receipts. Do not give those insert permissions to the hosted reader.
 
 ```python
 from backend.tenant.snapshot import verify_library
@@ -40,3 +40,25 @@ restored = check_archive(private_restore_directory, workspace_uuid, digest)
 ```
 
 Supply operator-controlled Path arguments. Retain the returned manifest key separately before copying the staged workspace tree for the restore check. Compare counts, skipped_slots, missing_originals, missing_assets and unassigned_history to the offline inventory. The manifest contains historical identifiers. Never send it to clients or logs. Reconcile omissions before any cutover. No schedules, jobs, permissions or provider actions are activated. Stop on any mismatch. Preserve both trees and all provisional rows. Retry identical inputs after interruption or rehearse a corrected freeze in a separate workspace. For live recovery require a write freeze, delivery suspension, provider receipt reconciliation and confirmation of a single writer before resumption.
+
+## Rehearsal report and final delta preview
+
+Apply migration 0005 before upgrading the hosted reader or rehearsal operator. For the existing reader grant only these additional columns.
+
+```sql
+GRANT SELECT (workspace_id, recorded_at, sources, projects, assets, missing_assets,
+              skipped_slots, unassigned_posts, paused_accounts)
+ON rehearsal_receipts TO clipper_reader;
+```
+
+After two matching passes, GET /api/v1/workspaces/{wid}/rehearsal returns the recorded summary for owners and administrators with MFA. Expand Migration rehearsal under Accounts. A null result means no sealed receipt. Any missing asset, skipped account, paused account or unassigned post needs operator review. No report authorizes delivery. The reader has no need for object storage, manifest digests or legacy records.
+
+To compare another authorized offline copy with a sealed workspace, retain the original PostgreSQL mappings and archive, then run the following in the operator environment with a fresh private candidate directory. Supply Path objects. Keep the returned dictionary private.
+
+```python
+from backend.tenant.delta import preview_delta
+
+preview = preview_delta(engine, workspace_uuid, staging, new_sqlite_copy, new_frozen_root, candidate)
+```
+
+Review added, changed and removed IDs in each table under changes. Check missing_assets, skipped_slots and unassigned_history separately. A stable SQLite digest does not imply stable media. The candidate tree needs space for a full copy. On failure retain the old receipt and keep delivery suspended. To roll back the UI revert application readers and retain additive tables. No live writer switch or replay is performed.

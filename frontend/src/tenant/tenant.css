@@ -74,3 +74,10 @@ input { min-width: 0; background: var(--base) }
   .list { max-height: 310px }
   .sign-in { margin-top: 6vh; padding: 22px }
 }
+
+.rehearsal { margin-top: 24px; padding: 18px 22px; overflow-wrap: anywhere }
+.rehearsal summary { font-weight: 650; cursor: pointer }
+.rehearsal summary span { font-size: 14px; margin-left: 12px; display: inline-block }
+.rehearsal p { margin-top: 12px }
+.rehearsal dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 36px; margin: 16px 0 0 }
+.rehearsal dd { font-variant-numeric: tabular-nums }

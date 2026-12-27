@@ -19,3 +19,5 @@ Separate FastAPI app for tenant reads. Global identity sessions bind an opaque h
 Use a separate tenant entry point and same-origin API. Keep the legacy server private. See [login decision](adr/0001-tenant-login.md) for OIDC assumptions and operator boundaries.
 
 Archive project definitions as allowlisted JSON and media as workspace-private objects with verified hashes. Use composite source relationships and retain unverified rights. See [archive decision](adr/0002-frozen-library.md).
+
+Use one sealed receipt per rehearsal workspace. Restrict API fields to counts and timestamp. Compare a subsequent freeze in a separate candidate tree. See [receipt decision](adr/0003-rehearsal-review.md).

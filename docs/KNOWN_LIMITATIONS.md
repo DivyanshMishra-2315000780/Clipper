@@ -15,3 +15,5 @@ The separate tenant UI and OIDC routes are tested locally only. No live issuer c
 The tenant screen is read-only. OIDC supports one fixed issuer, RS256, client_secret_basic and query response mode. User onboarding, provider logout, access review, rate limiting at ingress, retention cleanup, live metadata and assurance-claim validation remain operational dependencies.
 
 Local archive scope covers editor definitions and referenced media. There is no hosted object store, re-openable tenant editor, incremental cutover, live data restore, provider data retention migration or complete archive of analysis intermediates and export bundles. Known missing objects still require review. The archive integrity check verifies local object bytes and index consistency only.
+
+A receipt describes a specific rehearsal. It cannot attest to current disk health, a later freeze, legal rights, account ownership or delivery readiness. The preview reads all supported records and stages a fresh candidate copy. It does not apply changes, roll back a live system or resolve historical channel identity. No cloud or production recovery timing has been measured.

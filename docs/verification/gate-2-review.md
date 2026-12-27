@@ -1,0 +1,8 @@
+# Local rehearsal review and change preview
+
+Run the commands in [archive verification](gate-2-library.md) or use `python -m pytest -q tests/tenant` with CLIPPER_TEST_PG_BIN and CLIPPER_BROWSER_TESTS=1 after generating the tenant API types and building the UI. Use an isolated PostgreSQL cluster only.
+
+- After adding the receipt, full suite 24 passed in 177.23s. Editor integration 132.97s, story and interactive editing 19.68s, tenant Chrome exercise 3.54s.
+- After adding the offline change preview, 15 tenant tests passed in 18.70s. Added a separate column-restricted reader role and reran all 15 in 18.00s. PostgreSQL denied direct digest selection with 42501. The browser exercised a genuine receipt from two passes of an offline test database with a missing original. The response contained exactly eight aggregate and timestamp fields. The report was absent in the second workspace and hidden after billing downgrade. Inspected desktop dark and 390 px light screenshots.
+- Verified the owner and administrator restriction, missing MFA and session denial, cross-workspace denial, absence of a receipt, repeat verification, rejection of additional rows after sealing, repeatable private change preview and no modification of the baseline. Changed only media bytes and detected the change despite a stable SQLite file. Then added an account, edited the title and removed a publication in the disposable test copy. The sealed workspace still had its original history and receipt.
+- Clean install of 215 frontend packages, editor production build 4.33s, tenant build 4.60s. No authorized staging, deployment, live provider credentials or writer switch used.

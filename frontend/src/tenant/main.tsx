@@ -4,7 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams, useSear
 import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { AlertCircle, ArrowRight, Building2, Check, ChevronRight, CirclePause, Globe, KeyRound,
   LogOut, Moon, RefreshCw, Scissors, ShieldCheck, Sun, Tv, Youtube } from 'lucide-react';
-import { accounts, ApiError, Destination, Workspace, workspaces } from './client';
+import { accounts, ApiError, Destination, rehearsal, Workspace, workspaces } from './client';
 import './tenant.css';
 
 const cache = new QueryClient({
@@ -70,6 +70,41 @@ function AccountDetails({ account }: { account: Destination }) {
   </section>;
 }
 
+function Rehearsal({ wid, expire }: { wid: string; expire: () => void }) {
+  const result = useQuery({
+    queryKey: ['rehearsal', wid],
+    queryFn: ({ signal }) => rehearsal(wid, signal),
+  });
+  const error = result.error;
+  useEffect(() => {
+    if (error instanceof ApiError && error.status === 401) expire();
+  }, [error, expire]);
+  if (error instanceof ApiError && [401, 403, 404].includes(error.status)) return null;
+  if (error) return <div className="panel rehearsal" role="alert">
+    Could not load the migration report. <button onClick={() => result.refetch()}>Retry report</button>
+  </div>;
+  const report = result.data;
+  if (!report) return null;
+  const issues = report.missing_assets || report.skipped_slots || report.unassigned_posts || report.paused_accounts;
+  return <details className="panel rehearsal">
+    <summary>Migration rehearsal
+      <span className={issues ? 'warning' : 'accent'}>{issues ? 'Review required' : 'Two passes matched'}</span>
+    </summary>
+    <p>Both passes matched on {new Date(report.recorded_at).toLocaleString()}. Publishing stays off.
+      Verify rights and reconnect imported accounts before use.</p>
+    <dl>
+      <div><dt>Source videos</dt><dd>{report.sources}</dd></div>
+      <div><dt>Editor projects</dt><dd>{report.projects}</dd></div>
+      <div><dt>Asset references</dt><dd>{report.assets}</dd></div>
+      <div><dt>Missing assets</dt><dd className={report.missing_assets ? 'warning' : ''}>{report.missing_assets}</dd></div>
+      <div><dt>Skipped accounts</dt><dd>{report.skipped_slots}</dd></div>
+      <div><dt>Paused accounts</dt><dd>{report.paused_accounts}</dd></div>
+      <div><dt>Unassigned posts</dt><dd>{report.unassigned_posts}</dd></div>
+    </dl>
+    {issues > 0 && <p>Ask the migration operator to review the private manifest before switching systems.</p>}
+  </details>;
+}
+
 function Catalog({ workspace, expire }: { workspace: Workspace; expire: () => void }) {
   const [selected, select] = useState('');
   const result = useInfiniteQuery({
@@ -92,8 +127,10 @@ function Catalog({ workspace, expire }: { workspace: Workspace; expire: () => vo
   if (error && !result.isFetchNextPageError) return <Offline refresh={() => result.refetch()}/>;
   const items = result.data?.pages.flatMap(p => p.items) || [];
   const active = items.find(a => a.id === selected) || items[0];
-  if (!active) return <section className="panel empty"><Tv/> No destinations in this workspace yet.</section>;
-  return <div className="catalog">
+  const report = ['owner', 'administrator'].includes(workspace.role)
+    ? <Rehearsal wid={workspace.id} expire={expire}/> : null;
+  if (!active) return <><section className="panel empty"><Tv/> No destinations in this workspace yet.</section>{report}</>;
+  return <><div className="catalog">
     <section className="panel list">
       <div className="list-title"><h2>Destinations</h2>
         <button onClick={() => result.refetch()} disabled={result.isFetching} aria-label="Refresh accounts"><RefreshCw size={16}/></button>
@@ -111,7 +148,7 @@ function Catalog({ workspace, expire }: { workspace: Workspace; expire: () => vo
       </button>}
     </section>
     <AccountDetails account={active}/>
-  </div>;
+  </div>{report}</>;
 }
 
 function WorkspaceScreen() {
