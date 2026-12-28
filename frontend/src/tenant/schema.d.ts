@@ -4,6 +4,108 @@
  */
 
 export interface paths {
+    "/api/v1/workspaces/{wid}/operations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operations */
+        get: operations["operations_api_v1_workspaces__wid__operations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{wid}/connections/youtube/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Connect */
+        post: operations["connect_api_v1_workspaces__wid__connections_youtube_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{wid}/accounts/{aid}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Configure */
+        patch: operations["configure_api_v1_workspaces__wid__accounts__aid__rules_patch"];
+        trace?: never;
+    };
+    "/api/v1/workspaces/{wid}/rules/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_v1_workspaces__wid__rules_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{wid}/deliveries/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batch */
+        post: operations["batch_api_v1_workspaces__wid__deliveries_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workspaces/{wid}/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Command */
+        post: operations["command_api_v1_workspaces__wid__commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces": {
         parameters: {
             query?: never;
@@ -66,6 +168,29 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Batch */
+        Batch: {
+            /** Items */
+            items: components["schemas"]["Intent"][];
+        };
+        /** Command */
+        Command: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "pause" | "resume" | "stop" | "restart" | "disconnect" | "cancel" | "approve" | "reschedule" | "sync" | "revoke";
+            /** Target */
+            target?: string | null;
+            /** Due At */
+            due_at?: string | null;
+        };
+        /** Configuration */
+        Configuration: {
+            /** Timezone */
+            timezone: string;
+            rules: components["schemas"]["Rules"];
+        };
         /** Destination */
         Destination: {
             /**
@@ -94,6 +219,26 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Intent */
+        Intent: {
+            /**
+             * Account Id
+             * Format: uuid
+             */
+            account_id: string;
+            /**
+             * Asset Id
+             * Format: uuid
+             */
+            asset_id: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Occurrence Key */
+            occurrence_key: string;
+        };
         /** Rehearsal */
         Rehearsal: {
             /**
@@ -115,6 +260,123 @@ export interface components {
             unassigned_posts: number;
             /** Paused Accounts */
             paused_accounts: number;
+        };
+        /** Rules */
+        Rules: {
+            /**
+             * Mode
+             * @default manual
+             * @enum {string}
+             */
+            mode: "manual" | "approval" | "policy";
+            /**
+             * Niches
+             * @default []
+             */
+            niches: string[];
+            /**
+             * Languages
+             * @default []
+             */
+            languages: string[];
+            /**
+             * Creators
+             * @default []
+             */
+            creators: string[];
+            /**
+             * Sources
+             * @default []
+             */
+            sources: string[];
+            /**
+             * Brand
+             * @default
+             */
+            brand: string;
+            /**
+             * Preset
+             * @default
+             */
+            preset: string;
+            /**
+             * Audience
+             * @default
+             */
+            audience: string;
+            /**
+             * Weekdays
+             * @default [
+             *       0,
+             *       1,
+             *       2,
+             *       3,
+             *       4,
+             *       5,
+             *       6
+             *     ]
+             */
+            weekdays: number[];
+            /**
+             * Slots
+             * @default []
+             */
+            slots: string[];
+            /** Quiet */
+            quiet?: [
+                string,
+                string
+            ] | null;
+            /**
+             * Daily Cap
+             * @default 3
+             */
+            daily_cap: number;
+            /**
+             * Spacing Minutes
+             * @default 30
+             */
+            spacing_minutes: number;
+            /**
+             * Grace Minutes
+             * @default 15
+             */
+            grace_minutes: number;
+            /**
+             * Priority
+             * @default 0
+             */
+            priority: number;
+            /**
+             * Min Seconds
+             * @default 1
+             */
+            min_seconds: number;
+            /**
+             * Max Seconds
+             * @default 180
+             */
+            max_seconds: number;
+            /**
+             * Min Score
+             * @default 80
+             */
+            min_score: number;
+            /**
+             * Daily Budget Micros
+             * @default 0
+             */
+            daily_budget_micros: number;
+            /**
+             * Repetition Days
+             * @default 30
+             */
+            repetition_days: number;
+            /**
+             * Require Commercial
+             * @default true
+             */
+            require_commercial: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -140,6 +402,11 @@ export interface components {
             name: string;
             /** Role */
             role: string;
+            /**
+             * Distribution
+             * @default false
+             */
+            distribution: boolean;
         };
     };
     responses: never;
@@ -150,6 +417,218 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    operations_api_v1_workspaces__wid__operations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    connect_api_v1_workspaces__wid__connections_youtube_start_post: {
+        parameters: {
+            query?: {
+                reconnect?: string | null;
+            };
+            header?: never;
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    configure_api_v1_workspaces__wid__accounts__aid__rules_patch: {
+        parameters: {
+            query?: never;
+            header: {
+                "if-match": number;
+                "idempotency-key": string;
+            };
+            path: {
+                wid: string;
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Configuration"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v1_workspaces__wid__rules_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Intent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    batch_api_v1_workspaces__wid__deliveries_batch_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Batch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    command_api_v1_workspaces__wid__commands_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Command"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     workspaces_api_v1_workspaces_get: {
         parameters: {
             query?: never;

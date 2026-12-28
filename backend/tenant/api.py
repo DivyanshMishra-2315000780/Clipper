@@ -14,6 +14,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from backend.delivery.routes import router
 from backend.tenant.auth import auth_routes
 from backend.tenant.oidc import OIDC
 from backend.tenant.database import restricted_transaction, workspace_transaction
@@ -39,6 +40,7 @@ class Workspace(BaseModel):
     id: UUID
     name: str
     role: str
+    distribution: bool = False
 
 
 class Rehearsal(BaseModel):
@@ -57,7 +59,7 @@ def _check_access(conn: Connection, request: Request, wid: UUID, allowed: set[st
     if not digest:
         raise HTTPException(401, "Sign in required")
     session = conn.execute(text("""
-        SELECT m.role, s.mfa_verified FROM login_sessions s
+        SELECT m.role, s.mfa_verified, s.user_id FROM login_sessions s
         LEFT JOIN memberships m ON m.user_id=s.user_id AND m.workspace_id=:wid
         WHERE s.token_digest=:digest AND s.revoked_at IS NULL AND s.expires_at > now()
     """), {"digest": digest, "wid": wid}).one_or_none()
@@ -69,12 +71,15 @@ def _check_access(conn: Connection, request: Request, wid: UUID, allowed: set[st
         raise HTTPException(403, "Account access denied")
     if session.role in {"owner", "administrator", "publisher"} and not session.mfa_verified:
         raise HTTPException(403, "Multi-factor authentication required")
+    return session
 
 
 def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | None = None,
+               distribution: Engine | None = None, google=None,
                transport: httpx.BaseTransport | None = None, frontend: Path | None = None) -> FastAPI:
     app = FastAPI(title="Clipper Workspace API", version="1.0.0")
 
+    app.include_router(router(distribution,oidc.origin if oidc else None,google,_check_access))
     if (identity is None) != (oidc is None):
         raise ValueError("Configure both the identity engine and issuer")
     if identity and oidc:
@@ -89,7 +94,7 @@ def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | N
     async def private_responses(request: Request, call_next):
         response = await call_next(request)
         response.headers["Cache-Control"] = "private, no-store"
-        response.headers["Referrer-Policy"] = "no-referrer" if request.url.path.startswith("/auth/") else "same-origin"
+        response.headers["Referrer-Policy"] = "no-referrer" if request.url.path.startswith(("/auth/", "/connections/")) else "same-origin"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
@@ -113,7 +118,7 @@ def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | N
                 JOIN memberships m ON m.workspace_id=w.id WHERE m.user_id=:uid
                 ORDER BY w.name, w.id
             """), {"uid": user})
-            return [Workspace(**row) for row in rows.mappings()]
+            return [Workspace(**row,distribution=distribution is not None) for row in rows.mappings()]
 
     @app.get("/api/v1/workspaces/{wid}/accounts")
     def accounts(request: Request, wid: UUID, cursor: UUID | None = None,

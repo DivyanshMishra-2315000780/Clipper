@@ -1,0 +1,7 @@
+# Scheduling and routing
+
+A delivery names one account, one verified render, an occurrence key and a UTC instant with an explicit offset. An immediate action uses the current instant. Slots are local times under an IANA zone, Monday 0 to Sunday 6. The seven-day preview omits nonexistent times, selects the earlier fold, handles overnight quiet hours and starts at the current local day. Previewing recurrence never multiplies one clip into seven posts. Each occurrence needs a distinct eligible asset. Default late grace is 15 minutes.
+
+Validate source, creator, niche, language, duration, preset, score, worldwide rights and attribution. Compare SHA-256 across all destinations, and exact case-insensitive topic labels within the configured repetition interval. This is not semantic embedding or perceptual fingerprinting. Check per-day caps, spacing and budget in account-local days. Manual and approval modes wait for explicit approval. Policy mode requires source and niche allowlists plus slots. A changed rule version, destination grant, time or content invalidates approval. Failed rechecks stop transfer. Schedule serialization applies only to admission operations within a workspace.
+
+Only the trusted renderer can register a render. Its QC decision, size, fingerprint, metadata, source and evidence must be supplied independently. Legacy upload flags cannot satisfy this contract. No automatic tenant renderer or licensing authority is implied.

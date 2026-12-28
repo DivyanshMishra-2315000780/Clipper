@@ -39,3 +39,7 @@ From a1c2dc7 added 0006_import_guard.py, optional rebuild digest verification in
 ## Gate 2 - Offline writer handoff
 
 From c80cc21 added backend/tenant/handoff.py, source inventory in inventory.py and delta.py, migration 0007 and transaction context reset in backend/tenant/database.py. Updated test grants and fixtures in tests/conftest.py and tests/tenant/{test_foundation,test_login}.py. Added tests/tenant/test_handoff.py. Exercised a locked SQLite replica, PostgreSQL account insert, independent suspension, receipt comparison and rollback with synthetic inputs only. No live data switch.
+
+## Gate 3 distribution engine
+
+From aa0bf57 added backend/delivery, tenant API and factory configuration, migration 0008, generated TypeScript contracts, tests/tenant/test_distribution.py and Gate 3 documents. PostgreSQL distribution workers, policy checks and private test transport verified locally. See [status](GATE_3_IMPLEMENTATION.md). No live transfer or tenant cutover.

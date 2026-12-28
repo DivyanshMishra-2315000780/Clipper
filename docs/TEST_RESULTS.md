@@ -44,3 +44,7 @@ Full 24-test run with the receipt passed in 177.23s. Added delta coverage and a 
 ## Offline handoff
 
 Full suite 30 passed in 195.61s. After the final source inventory addition all 28 non-media tests passed again in 33.34s. Used c80cc21 plus the respective handoff changes in private test copies to exclude concurrent edits to the local server. The final media paths were unchanged by inventory. The first fixture failure, database recovery checks and limitations are recorded in [handoff evidence](verification/gate-2-handoff.md).
+
+## Gate 3 local distribution
+
+Reproduced aa0bf57 on a clean source export, 30 passed in 355.38s including real model editing 270.78s, story checks 38.29s and Chrome 5.91s. Installed missing psutil for measurement. First independent benchmark passed in 135.19s. 40 other tenant tests passed in 48.54s including OAuth, quota, crash, browser and FFmpeg. See [benchmark](CONCURRENCY_TEST_REPORT.md).

@@ -27,3 +27,5 @@ Fixed the risk of silently appending a new mapping after a successful two-pass r
 The application-only insert restriction recorded above could be bypassed by another operator client. Migration 0006 now blocks direct legacy inserts after a receipt exists and serializes competing writers in the same workspace. The guard depends on the documented restricted role grants.
 
 The new account insert guard exposed test setup that inserted native accounts without setting workspace scope. The first rerun stopped at test_authenticated_accounts_api with SQLSTATE 42501. Updated both account fixtures to select their workspace explicitly. Preserved the guard. Verified stale epochs and unresolved remote outcomes keep the writer blocked.
+
+Tenant delivery checks prevent early dispatch, overwrite on reconnect, stale lease updates and automatic re-upload of uncertain transfers. Legacy clients still select by platform. Keep them disconnected from tenant publishing.

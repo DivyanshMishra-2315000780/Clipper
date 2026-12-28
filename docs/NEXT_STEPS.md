@@ -5,3 +5,5 @@ Gate 2 is active. The OIDC callback, sign-out and account switcher passed local 
 Next require a reviewed retention and migration disposition for the excluded source tables. Test issuer claims, restricted grants, a final freeze and restore in an authorized private staging environment. Keep production delivery suspended until independent receipt verification and sign-off. Require explicit authorization before moving live data. Keep unassigned history inert. Implement destination grants, durable due scheduling and the three-channel concurrency and failure matrix before enabling provider transfers.
 
 Completed locally: isolated editing baseline, cumulative analytics correction, PostgreSQL catalog replay, tenant membership checks and a separate read-only account endpoint, verified project archive, private rehearsal receipts, administrator summary, offline change preview, isolated handoff and rollback hold. See TEST_RESULTS.md.
+
+Gate 3 local worker proof recorded. Complete authenticated operator workflows and deployment verification before any live provider work. Keep the Gate 2 staging and retention review open.

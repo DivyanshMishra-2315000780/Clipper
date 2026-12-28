@@ -17,3 +17,5 @@ A restricted operator records one rehearsal_receipts row per isolated workspace.
 The database guard serializes inserts targeting imported rows with the workspace receipt transaction. It excludes native accounts. Rebuilding a sealed catalog uses a fresh database and independently retained digest. This guard covers only the offline importer.
 
 The offline handoff state is local to a verified rehearsal workspace. PostgreSQL fences trial account inserts while the SQLite replica is closed to application writes. Delivery is always suspended. The hosted API cannot start, release or change a drill.
+
+New optional distribution engine uses [account-scoped jobs and delivery](PUBLISHING_ARCHITECTURE.md), a restricted third API role, operator-managed secret wrapping and private-only simulation. The HTTP process never launches workers.
