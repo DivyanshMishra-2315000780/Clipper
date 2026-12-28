@@ -27,10 +27,10 @@ export const AccountsPage: React.FC<Props> = ({ accountsData, onRefresh }) => {
     <div className="space-y-6">
       <div className="bg-panel border border-slate-800/90 rounded-xl p-5">
         <h2 className="text-base font-semibold text-white flex items-center gap-2">
-          <Link2 className="w-5 h-5 text-sky-400" /> Connected Social Media Accounts (Official OAuth 2.0)
+          <Link2 className="w-5 h-5 text-sky-400" /> Local account connections
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          ClipForge AI never asks for passwords. Tokens are stored encrypted locally in SQLite and authorized strictly through official OAuth 2.0 flows.
+          These local slots are separate from hosted workspace accounts. Remote publishing stays disabled.
         </p>
       </div>
 
@@ -50,7 +50,11 @@ export const AccountsPage: React.FC<Props> = ({ accountsData, onRefresh }) => {
                 <div>
                   <h3 className="text-base font-bold text-white capitalize">{acct.platform}</h3>
                   <p className="text-xs text-slate-400">
-                    {connected ? `Connected as ${acct.account_name}` : acct.status === 'export_only' ? 'Export-Ready Spotlight Bundle Enabled' : 'Not connected'}
+                    {connected
+                      ? `Connected as ${acct.account_name}`
+                      : acct.status === 'export_only'
+                        ? 'Export-Ready Spotlight Bundle Enabled'
+                        : 'Not connected'}
                   </p>
                 </div>
                 <span
@@ -80,10 +84,15 @@ export const AccountsPage: React.FC<Props> = ({ accountsData, onRefresh }) => {
               <div className="flex gap-2">
                 {!connected ? (
                   <button
+                    disabled={!cfg.configured || acct.status === 'export_only'}
                     onClick={() => handleConnect(acct.platform)}
                     className="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold inline-flex items-center gap-1.5"
                   >
-                    Connect {acct.platform} OAuth <ExternalLink className="w-3.5 h-3.5" />
+                    {acct.status === 'export_only'
+                      ? 'Local export only'
+                      : cfg.configured
+                        ? 'Connect ' + acct.platform
+                        : 'OAuth unavailable'}
                   </button>
                 ) : (
                   <button

@@ -22,6 +22,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  resources: () => request<{cpu_percent:number|null;ram_used:number|null;ram_total:number|null;free_bytes:number|null}>('/system/resources'),
   health: () => request<any>('/health'),
   dashboard: () => request<any>('/dashboard'),
   togglePause: (paused?: boolean) =>

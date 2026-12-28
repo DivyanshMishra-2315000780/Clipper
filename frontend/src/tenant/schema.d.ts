@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{wid}/accounts/{aid}/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Performance */
+        get: operations["performance_api_v1_workspaces__wid__accounts__aid__performance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{wid}/connections/youtube/start": {
         parameters: {
             query?: never;
@@ -333,6 +350,13 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** Performance */
+        Performance: {
+            /** Observations */
+            observations: components["schemas"]["Sample"][];
+            /** Statements */
+            statements: components["schemas"]["Statement"][] | null;
+        };
         /** Rehearsal */
         Rehearsal: {
             /**
@@ -472,6 +496,35 @@ export interface components {
              */
             require_commercial: boolean;
         };
+        /** Sample */
+        Sample: {
+            /** Remote Id */
+            remote_id: string;
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Views */
+            views: number | null;
+            /** Likes */
+            likes: number | null;
+            /** Comments */
+            comments: number | null;
+        };
+        /** Statement */
+        Statement: {
+            /** Currency */
+            currency: string;
+            /** Period */
+            period: string;
+            /** Amount */
+            amount: string;
+            /** Kind */
+            kind: string;
+            /** Revision */
+            revision: number;
+        };
         /** Task */
         Task: {
             /**
@@ -565,6 +618,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Operations"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    performance_api_v1_workspaces__wid__accounts__aid__performance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wid: string;
+                aid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Performance"];
                 };
             };
             /** @description Validation Error */

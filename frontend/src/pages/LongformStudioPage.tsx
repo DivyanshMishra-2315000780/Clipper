@@ -11,6 +11,7 @@ interface Props {
 }
 
 export const LongformStudioPage: React.FC<Props> = ({ videos, projects, presets, onRefresh }) => {
+  const players = React.useRef<Record<string, HTMLVideoElement | null>>({});
   const [videoId, setVideoId] = useState<string>(videos[0]?.id || '');
   const [bracket, setBracket] = useState<'7-10' | '10-20' | '20-40'>('10-20');
   const [style, setStyle] = useState('educational');
@@ -55,7 +56,9 @@ export const LongformStudioPage: React.FC<Props> = ({ videos, projects, presets,
           <h2 className="text-base font-semibold text-white">Long-form YouTube Studio (7–40 Minutes)</h2>
         </div>
         <p className="text-xs text-slate-400">
-          Reconstructs a coherent narrative from analyzed footage, removes repetitive sections & pauses, adds intro/outro slates, chapters, music ducking, SEO metadata & pinned comment — without artificially stretching short videos.
+          Reconstructs a coherent narrative from analyzed footage, removes repetitive sections & pauses, adds
+          intro/outro slates, chapters, music ducking, SEO metadata & pinned comment — without artificially
+          stretching short videos.
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
@@ -122,11 +125,19 @@ export const LongformStudioPage: React.FC<Props> = ({ videos, projects, presets,
         <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
           <div className="flex gap-5 text-xs text-slate-300">
             <label className="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" checked={includeSubs} onChange={(e) => setIncludeSubs(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={includeSubs}
+                onChange={(e) => setIncludeSubs(e.target.checked)}
+              />
               Include Burned Subtitles
             </label>
             <label className="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" checked={includeMusic} onChange={(e) => setIncludeMusic(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={includeMusic}
+                onChange={(e) => setIncludeMusic(e.target.checked)}
+              />
               Include Background Music Bed
             </label>
           </div>
@@ -152,11 +163,22 @@ export const LongformStudioPage: React.FC<Props> = ({ videos, projects, presets,
       {/* Rendered Long-form Projects */}
       <div className="space-y-4">
         {projects.map((p) => (
-          <div key={p.id} className="bg-panel border border-slate-800/90 rounded-xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div
+            key={p.id}
+            className="bg-panel border border-slate-800/90 rounded-xl p-5 grid grid-cols-1 lg:grid-cols-12 gap-6"
+          >
             <div className="lg:col-span-5 space-y-3">
               <div className="aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
                 {p.preview_url ? (
-                  <video src={p.preview_url} controls className="w-full h-full object-contain" />
+                  <video
+                    ref={(node) => {
+                      players.current[p.id] = node;
+                    }}
+                    preload="metadata"
+                    src={p.preview_url}
+                    controls
+                    className="w-full h-full object-contain"
+                  />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">
                     Status: {p.status}
@@ -164,7 +186,11 @@ export const LongformStudioPage: React.FC<Props> = ({ videos, projects, presets,
                 )}
               </div>
               {p.thumbnail_url && (
-                <img src={p.thumbnail_url} alt="16:9 Thumbnail" className="w-full rounded-lg border border-slate-800" />
+                <img
+                  src={p.thumbnail_url}
+                  alt="16:9 Thumbnail"
+                  className="w-full rounded-lg border border-slate-800"
+                />
               )}
             </div>
 
@@ -215,7 +241,20 @@ export const LongformStudioPage: React.FC<Props> = ({ videos, projects, presets,
                 <div className="bg-slate-900/70 p-3 rounded-lg border border-slate-800 space-y-1 font-mono">
                   {(p.chapters || []).map((ch, idx) => (
                     <div key={idx} className="text-slate-300">
-                      <span className="text-amber-300">{ch.timestamp}</span> — {ch.title}
+                      <button
+                        className="text-amber-300"
+                        disabled={!p.preview_url}
+                        onClick={() => {
+                          const video = players.current[p.id];
+                          if (video) {
+                            video.currentTime = ch.seconds;
+                            video.focus();
+                          }
+                        }}
+                      >
+                        {ch.timestamp}
+                      </button>{' '}
+                      — {ch.title}
                     </div>
                   ))}
                 </div>

@@ -44,7 +44,7 @@ try {
   page.on('response', r => { if (r.status() >= 400) errors.push([r.status(), new URL(r.url()).pathname]); });
   await page.route('**/*', route => new URL(route.request().url()).origin === origin
     ? route.continue() : route.abort());
-  await page.goto(origin);
+  await page.goto(origin + '/studio');
   const health = await (await page.request.get(origin + '/api/health')).json();
   assert.equal(health.ffmpeg_available, true);
   const nav = page.locator('nav button');

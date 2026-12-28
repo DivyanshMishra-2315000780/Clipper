@@ -1,4 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Resources } from './Resources';
+import { Brand } from './Brand';
+import { PanelLeft, Search, Bell, Sun, Moon, X, Layers } from 'lucide-react';
+import './studio.css';
+
 import {
   Activity,
   BarChart3,
@@ -20,6 +25,9 @@ import {
 import { AuthorizationStatus, NavTab } from '../types';
 
 interface LayoutProps {
+  jobs: any[];
+  videos: any[];
+  activity: any[];
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
   globalPaused: boolean;
@@ -59,107 +67,198 @@ export const Layout: React.FC<LayoutProps> = ({
   onEmergencyStop,
   authorization,
   onQuickAuthorize,
+  jobs,
+  videos,
+  activity,
   children,
 }) => {
   const isAuth = Boolean(authorization?.is_authorized && !authorization?.emergency_stopped);
 
+  const [collapsed, collapse] = useState(false),
+    [light, theme] = useState(localStorage.getItem('clipper-theme') === 'light');
+  const [dialog, show] = useState(''),
+    [term, search] = useState(''),
+    [failure, error] = useState('');
+  const panel = useRef<HTMLDialogElement>(null);
+  const open = (view: string) => {
+    search('');
+    show(view);
+    panel.current?.showModal();
+  };
+  const go = (id: NavTab) => {
+    panel.current?.close();
+    onSelectTab(id);
+    window.scrollTo(0, 0);
+  };
+  useEffect(() => {
+    const shortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        open('Search');
+      }
+    };
+    window.addEventListener('keydown', shortcut);
+    return () => window.removeEventListener('keydown', shortcut);
+  }, []);
+  const control = async (action: () => void) => {
+    error('');
+    try {
+      await action();
+    } catch {
+      error('Control failed. Check the local service before continuing.');
+    }
+  };
+  useEffect(() => {
+    document
+      .querySelector('.studio nav [aria-current]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [activeTab]);
+  useEffect(() => {
+    if (dialog === 'Search') panel.current?.querySelector('input')?.focus();
+  }, [dialog]);
+  const matches = (s: string) => s?.toLowerCase().includes(term.toLowerCase());
+  const pending = jobs.filter((j) => !['failed', 'completed', 'cancelled'].includes(j.status));
   return (
-    <div className="min-h-screen bg-obsidian text-slate-100 flex flex-col lg:flex-row">
-      {/* Sidebar */}
-      <aside className="w-full lg:w-64 bg-panel border-b lg:border-b-0 lg:border-r border-slate-800/80 flex flex-col shrink-0">
-        <div className="px-5 py-4 border-b border-slate-800/80 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
-            <Activity className="w-5 h-5 text-slate-950" />
-          </div>
-          <div>
-            <h1 className="font-bold text-base tracking-tight text-white">ClipForge AI</h1>
-            <p className="text-[11px] text-slate-400">Autonomous Video Studio</p>
-          </div>
-        </div>
-
-        <nav className="p-3 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto flex-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectTab(item.id)}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition whitespace-nowrap ${
-                  active
-                    ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent'
-                }`}
-              >
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-amber-400' : 'text-slate-400'}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+    <div className={'studio' + (collapsed ? ' compact' : '') + (light ? ' daylight' : '')}>
+      <aside>
+        <a className="home-link" href="/" aria-label="Clipper home">
+          <Brand />
+        </a>
+        <nav>
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              title={label}
+              aria-label={label}
+              aria-current={activeTab === id ? 'page' : undefined}
+              onClick={() => go(id)}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </button>
+          ))}
         </nav>
-
-        <div className="hidden lg:block p-4 border-t border-slate-800/80 text-xs text-slate-500">
-          <div className="flex items-center justify-between">
-            <span>Local Engine</span>
-            <span className="text-emerald-400 font-medium">SQLite + FFmpeg</span>
-          </div>
-          <div className="mt-1 text-[11px] text-slate-500">12h Publishing Safety Gate</div>
+        <div className="local-foot">
+          <Layers size={18} />
+          <span>
+            Local workspace<small>SQLite / FFmpeg</small>
+          </span>
         </div>
       </aside>
-
-      {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Global Control Topbar */}
-        <header className="bg-panel/90 backdrop-blur border-b border-slate-800/80 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-semibold text-slate-200 capitalize">
-              {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+      <div className="desk">
+        <header>
+          <button
+            className="collapse-nav"
+            aria-label="Collapse sidebar"
+            aria-pressed={collapsed}
+            onClick={() => collapse(!collapsed)}
+          >
+            <PanelLeft />
+          </button>
+          <strong>{NAV_ITEMS.find((n) => n.id === activeTab)?.label}</strong>
+          <button className="find" aria-label="Search workspace" onClick={() => open('Search')}>
+            <Search />
+            <span>
+              Search <kbd>Ctrl K</kbd>
             </span>
-            <button
-              onClick={onQuickAuthorize}
-              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition ${
-                isAuth
-                  ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25'
-                  : authorization?.emergency_stopped
-                    ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30'
-                    : 'bg-amber-500/15 text-amber-300 border-amber-500/30 hover:bg-amber-500/25'
-              }`}
-              title="Click to manage 12-hour publishing authorization"
-            >
-              {isAuth ? <ShieldCheck className="w-3.5 h-3.5" /> : <ShieldOff className="w-3.5 h-3.5" />}
-              {isAuth
-                ? `Pub Auth Active (${formatCountdown(authorization?.remaining_seconds || 0)})`
-                : authorization?.emergency_stopped
-                  ? 'EMERGENCY STOPPED'
-                  : 'Pub Auth Expired — Click to Authorize'}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={onTogglePause}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition border ${
-                globalPaused
-                  ? 'bg-amber-500 text-slate-950 border-amber-400 hover:bg-amber-400'
-                  : 'bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700'
-              }`}
-            >
-              {globalPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-              {globalPaused ? 'RESUME WORKERS' : 'PAUSE'}
-            </button>
-
-            <button
-              onClick={onEmergencyStop}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white border border-rose-500 shadow-lg shadow-rose-900/30 transition"
-            >
-              <OctagonAlert className="w-3.5 h-3.5" />
-              STOP PUBLISHING
-            </button>
-          </div>
+          </button>
+          <button aria-label="Background jobs" onClick={() => open('Background jobs')}>
+            <Activity />
+            {pending.length || ''}
+          </button>
+          <button aria-label="Notifications" onClick={() => open('Notifications')}>
+            <Bell />
+          </button>
+          <button
+            aria-label="Studio theme"
+            onClick={() => {
+              localStorage.setItem('clipper-theme', light ? 'dark' : 'light');
+              theme(!light);
+            }}
+          >
+            {light ? <Moon /> : <Sun />}
+          </button>
+          <button
+            aria-label="Publishing authorization"
+            onClick={onQuickAuthorize}
+            title={isAuth ? formatCountdown(authorization?.remaining_seconds || 0) : 'Check authorization'}
+          >
+            {isAuth ? <ShieldCheck /> : <ShieldOff />}
+          </button>
+          <button
+            aria-label={globalPaused ? 'Resume workers' : 'Pause workers'}
+            onClick={() => control(onTogglePause)}
+          >
+            {globalPaused ? <Play /> : <Pause />}
+          </button>
+          <button className="danger" onClick={() => control(onEmergencyStop)}>
+            <OctagonAlert />
+            {authorization?.emergency_stopped ? 'Stopped' : 'Stop publishing'}
+          </button>
         </header>
-
-        <main className="flex-1 p-4 sm:p-6 overflow-y-auto">{children}</main>
+        {failure && (
+          <p role="alert" className="offline">
+            {failure}
+          </p>
+        )}
+        <main key={activeTab}>{children}</main>
       </div>
+      <dialog ref={panel} aria-label={dialog} onClose={() => show('')}>
+        <button className="float-right" aria-label="Close drawer" onClick={() => panel.current?.close()}>
+          <X />
+        </button>
+        <h2>{dialog}</h2>
+        {dialog === 'Search' ? (
+          <>
+            <input
+              autoFocus
+              aria-label="Find a page or source"
+              placeholder="Find a page or source"
+              value={term}
+              onChange={(e) => search(e.target.value)}
+            />
+            {NAV_ITEMS.filter((n) => matches(n.label)).map((n) => (
+              <button key={n.id} onClick={() => go(n.id)}>
+                {n.label}
+              </button>
+            ))}
+            {videos
+              .filter((v) => matches(v.title || v.filename))
+              .slice(0, 30)
+              .map((v) => (
+                <button
+                  key={v.id}
+                  onClick={() => {
+                    sessionStorage.setItem('clipper-find', v.title || v.filename);
+                    go('upload');
+                    window.dispatchEvent(new Event('clipper-find'));
+                  }}
+                >
+                  {v.title || v.filename}
+                </button>
+              ))}
+          </>
+        ) : dialog === 'Background jobs' ? (
+          <>
+            <Resources />
+            {jobs.length === 0 && <p>No jobs recorded.</p>}
+            {jobs.slice(0, 40).map((j) => (
+              <p key={j.id}>
+                {j.stage_message || j.job_type} ? {j.status}
+                <progress max={100} value={j.progress} />
+              </p>
+            ))}
+            <button onClick={() => go('upload')}>Manage jobs</button>
+          </>
+        ) : (
+          <>
+            {activity.length === 0 && <p>No new activity.</p>}
+            {activity.map((a) => (
+              <p key={a.id}>{a.message}</p>
+            ))}
+          </>
+        )}
+      </dialog>
     </div>
   );
 };

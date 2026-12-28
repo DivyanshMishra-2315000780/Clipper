@@ -21,3 +21,7 @@ The offline handoff state is local to a verified rehearsal workspace. PostgreSQL
 New optional distribution engine uses [account-scoped jobs and delivery](PUBLISHING_ARCHITECTURE.md), a restricted third API role, operator-managed secret wrapping and private-only simulation. The HTTP process never launches workers.
 
 The restricted distribution API uses backend/delivery/operator.sql. Registration belongs to the offline intake process with a separate archive. The browser never supplies QC flags. The account dashboard consumes typed, role-scoped operations snapshots.
+
+## Creative application
+
+The local public entry and /studio load separate Vite chunks. The unified local sandbox serves the built SPA if it exists at startup. The local resource API reports optional numeric counters without returning storage paths. The separate hosted app uses the existing OIDC service. Shared typography and original SVG have no account access. The public demo has no library fetches. See [frontend architecture](FRONTEND_ARCHITECTURE.md).

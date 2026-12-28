@@ -29,3 +29,5 @@ Keep the handoff test separate from live writers. Guard both the disposable SQLi
 Use the [distribution boundary](adr/0006-delivery.md) for tenant scheduling. No fallback to platform-only SQLite grants or ambiguous history.
 
 Admission runs offline using a separate role. The review receipt binds the render, evidence and workspace. The operator API cannot attest QC. Serialize channel connection changes against the handoff lock.
+
+Bundle the campaign and local studio as separate dynamic imports. The hosted application remains a separate build. Use a native media clock, accessible controls, CSS perspective and a lazy three-panel WebGL renderer. The original silent motion studies are the only checked-in video exceptions. Use cumulative observations with distinct statement revisions. Preserve absent values and restrict financial rows to administrators and owners.

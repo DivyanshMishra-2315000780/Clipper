@@ -38,6 +38,7 @@ export interface JobItem {
 }
 
 export interface VideoItem {
+  file_path?: string;
   id: string;
   title: string;
   filename: string;

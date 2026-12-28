@@ -123,3 +123,6 @@ Clearly distinguish:
 - Verified with live providers
 - Blocked
 - Not implemented
+## Permanent creative frontend requirement
+
+Follow docs/FRONTEND_MASTER_SPEC.md alongside the master implementation gates. Keep an original, accessible Clipper identity across public film demos, the local creative studio and the authenticated workspace. Keep public samples independent from private assets. Preserve real controls, consent, safety checks and explicit unavailable states. Test responsive layouts, motion fallbacks and keyboard access. Maintain before and after evidence privately and update the design and performance records after significant changes.

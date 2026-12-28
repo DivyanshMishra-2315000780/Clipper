@@ -12,7 +12,7 @@ The local analytics endpoint still scans historical samples, has no scheduled sy
 
 The separate tenant UI and OIDC routes are tested locally only. No live issuer configured. No production role or credential provisioning. No three-channel transfer proof or live upload. The sandbox isolates local files but is not a network sandbox. Keep it loopback-only and free of credentials. Every run retains its isolated directory under .tmp.
 
-The tenant screen is read-only. OIDC supports one fixed issuer, RS256, client_secret_basic and query response mode. User onboarding, provider logout, access review, rate limiting at ingress, retention cleanup, live metadata and assurance-claim validation remain operational dependencies.
+Without distribution enabled the tenant screen is read-only. OIDC supports one fixed issuer, RS256, client_secret_basic and query response mode. User onboarding, provider logout, access review, rate limiting at ingress, retention cleanup, live metadata and assurance-claim validation remain operational dependencies.
 
 Local archive scope covers editor definitions and referenced media. There is no hosted object store, re-openable tenant editor, incremental cutover, live data restore, provider data retention migration or complete archive of analysis intermediates and export bundles. Known missing objects still require review. The archive integrity check verifies local object bytes and index consistency only.
 
@@ -25,3 +25,7 @@ The offline handoff covers application DML on a new SQLite replica and native Po
 Gate 3 distribution is opt-in. YouTube account consent and metrics require credentials. Upload transport remains test-only. No managed key infrastructure, deployed SQS, licensed tenant rendering, verified live channel, production reporting or five-platform posting. See [capabilities](PROVIDER_CAPABILITIES.md).
 
 The original read-only account catalog can now include opt-in publishing controls. Recent views show up to 250 jobs and 200 assets. Offline admission requires operator review. Automatic recovery of inconclusive provider receipts, component-level license verification and autonomous recurring asset selection remain open.
+
+## Creative rollout
+
+The hosted workspace and local editor remain separate. Workspace-native editing, a freeform branching automation engine, conditional auto-selection beyond existing policies, a full multi-track editor, keyframe persistence, autosave, version comparison, transcript writeback, dynamic folder history and complete commercial reporting are outstanding. The cut monitor uses saved video with a draft cue track. Step size defaults to 1/30 second when the render frame rate is unknown. The public tracking guide follows the procedural aircraft. There is no speaker or audio enhancement demo. Prices, plan limits, checkout, legal copy and public contact or social endpoints require approved inputs. Public landing assets are original studio studies. No published customer outcomes are implied. No live deployment, screen reader certification or memory soak has occurred.

@@ -106,3 +106,11 @@ assert settings.db_file.is_file()
     env = dict(os.environ, OPENAI_API_KEY="fake-marker", DATABASE_PATH=str(marker), STORAGE_ROOT=str(tmp_path))
     subprocess.run([sys.executable, "-c", code, str(tmp_path)], env=env, check=True, timeout=30)
     assert marker.read_bytes() == b"preserve"
+
+
+def test_local_monitor_reports_only_numeric_counters(client):
+    data = client.get("/api/system/resources").json()
+    assert set(data) == {"cpu_percent", "ram_used", "ram_total", "free_bytes"}
+    assert all(v is None or (isinstance(v, (int, float)) and v >= 0) for v in data.values())
+    assert data["cpu_percent"] is None or data["cpu_percent"] <= 100
+    assert data["free_bytes"] is not None

@@ -31,3 +31,7 @@ The new account insert guard exposed test setup that inserted native accounts wi
 Tenant delivery checks prevent early dispatch, overwrite on reconnect, stale lease updates and automatic re-upload of uncertain transfers. Legacy clients still select by platform. Keep them disconnected from tenant publishing.
 
 Fixed stale rule and grant approval after rescheduling, missed cost estimates during scheduling, and a reconnect gap during handoff. Corrected generated header casing and quiet-hour tuple handling after the first TypeScript build failed. Updated the stale read-only label.
+
+## Creative integration
+
+Fixed a dashboard JSX parse error, same-document Shorts navigation, stale analyzer replies, clipped comparison captions, the authorization selector label and low contrast. The WebGL program initially failed to link due to mismatched uniform precision, then produced a black texture from mismatched RGB and RGBA formats. Both faults are corrected. The test checks GL errors, forced loss and recovery. The browser fixture now loads a fresh document before injecting a sample cut and uses the analyzer's current media path after leaving the library.

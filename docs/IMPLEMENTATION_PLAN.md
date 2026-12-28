@@ -26,3 +26,9 @@ The offline writer exercise now includes the final delta check, PostgreSQL epoch
 Gate 3 local engine and synthetic concurrency matrix passed. Operator UI, hosted verification and three independently authorized private trials remain separate checks.
 
 Local operator controls, reviewed intake and the actual worker death drill passed. Keep external release gated on authorized staging and private provider verification.
+
+## Permanent frontend track
+
+Follow [the creative brief](FRONTEND_MASTER_SPEC.md) throughout development in parallel with the backend gates. Audit, references, design system, public interactive film, authentication, workspace, media, publishing, editing, reporting and visual QA are tracked separately. No visual milestone waives delivery or editorial acceptance.
+
+Creative stages 1 through 4 have a local implementation and initial verification. Stages 5 through 10 have partial integration. Preserve the separate identity boundary. Remaining priorities include hosted media and render contracts, full timeline parity, multi-device accessibility and controlled delivery sign-off. See [visual QA](VISUAL_QA_REPORT.md).

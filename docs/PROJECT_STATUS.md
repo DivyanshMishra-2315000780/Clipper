@@ -47,3 +47,9 @@ From aa0bf57 added backend/delivery, tenant API and factory configuration, migra
 ## Gate 2 and 3 operator integration
 
 Added reviewed asset admission, freeze-specific retention validation, handoff safeguards, scoped API permissions, typed operations, calendar, rules, history and stop controls. See [deployment](DEPLOYMENT_REQUIREMENTS.md). Locally verified with private fixtures only.
+
+## Creative frontend rollout
+
+The [permanent frontend track](FRONTEND_MASTER_SPEC.md) is integrated with the gates. Shipped locally an original six-film demo with interactive before/after and 3D frame separation, a responsive studio shell, dashboard, library, analyzer transport, cut monitor, chapter seeking, performance summaries, local resource samples and hosted account controls. Browser verification uses loopback only. Further integration and external gates remain open.
+
+Local Gate 3 acceptance evidence includes 55 isolated Python tests and an additional final hosted browser rerun for the three-account batch planner. See [all files changed since aa0bf57](verification/CHANGESET.md). Gate 2 production handoff, Gate 3 provider verification and Gate 4 editorial acceptance remain open.

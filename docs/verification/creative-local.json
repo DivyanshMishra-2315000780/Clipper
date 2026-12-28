@@ -1,0 +1,60 @@
+{
+  "frames": {
+    "fps": 60.32882524505464,
+    "webgl": false,
+    "initial": {
+      "layout": 0.002117332589047872,
+      "paint": 672,
+      "events": []
+    }
+  },
+  "public": {
+    "overflow": [],
+    "metrics": {
+      "layout": 0.002117332589047872,
+      "paint": 672,
+      "events": []
+    }
+  },
+  "depth": "restored",
+  "dashboard": {
+    "overflow": [],
+    "metrics": {
+      "layout": 0,
+      "paint": 468,
+      "events": []
+    }
+  },
+  "editor": {
+    "overflow": [],
+    "metrics": {
+      "layout": 0,
+      "paint": 468,
+      "events": [
+        16,
+        16,
+        16,
+        40,
+        32,
+        24,
+        24,
+        32,
+        24,
+        24,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
+      ]
+    }
+  },
+  "errors": []
+}

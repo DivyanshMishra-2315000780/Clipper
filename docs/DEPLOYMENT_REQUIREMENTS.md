@@ -60,3 +60,9 @@ Use review_exclusions(snapshot, manifest, decisions) in backend.tenant.inventory
 |discovery_items, highlights, scenes|Review rights and reproducibility before any new import|
 
 Retain frozen copies privately pending approved disposition. Staging, managed keys, provider verification, cloud transport, retention approval, single-writer cutover, backups and rollback evidence remain release requirements.
+
+## Frontend routes and verification
+
+The local entry at http://127.0.0.1:5173/ opens the public film demo. Use http://127.0.0.1:5173/studio for the editor and /studio#shorts for the cut monitor. Alternatively build once with `npm.cmd --prefix frontend run build`, then start backend.sandbox and visit http://127.0.0.1:8000/. The sandbox checks for dist at startup. Do not expose the local editor on the public internet. For a separate hosted login link the only public build variable is VITE_WORKSPACE_ORIGIN, an operator-controlled HTTPS workspace URL. Leave it absent on this workstation. No secrets belong in it.
+
+Use requirements-verification.txt to include psutil for optional CPU and RAM readings. Disk capacity uses the media volume. Apply the latest backend/delivery/operator.sql grants to the restricted role before enabling reports. See [browser verification](VISUAL_QA_REPORT.md).

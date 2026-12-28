@@ -13,6 +13,32 @@ import {
 import { api } from '../api';
 import { JobItem, NavTab, VideoItem } from '../types';
 
+function SourcePoster({ source }: { source: VideoItem }) {
+  const [playing, set] = useState(false);
+  const [failed, fail] = useState(false);
+  const name = source.file_path?.split('\\').join('/').split('/').pop();
+  if (!name || failed) return <Play />;
+  return (
+    <video
+      muted
+      playsInline
+      loop
+      preload="none"
+      src={'/api/media/originals/' + encodeURIComponent(name)}
+      onMouseEnter={(e) => {
+        set(true);
+        e.currentTarget.play().catch(() => set(false));
+      }}
+      onMouseLeave={(e) => {
+        set(false);
+        e.currentTarget.pause();
+      }}
+      onError={() => fail(true)}
+      aria-label={playing ? 'Source preview' : 'Hover to preview'}
+    />
+  );
+}
+
 interface Props {
   videos: VideoItem[];
   jobs: JobItem[];
@@ -23,6 +49,21 @@ interface Props {
 const CHUNK_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAnalyzer }) => {
+  const [query, filter] = useState('');
+  const [grid, toggle] = useState(false);
+  React.useEffect(() => {
+    const apply = () => {
+      const title = sessionStorage.getItem('clipper-find');
+      if (title) {
+        filter(title);
+        sessionStorage.removeItem('clipper-find');
+      }
+    };
+    apply();
+    window.addEventListener('clipper-find', apply);
+    return () => window.removeEventListener('clipper-find', apply);
+  }, []);
+  const shown = videos.filter((v) => (v.title || v.filename).toLowerCase().includes(query.toLowerCase()));
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [autoAnalyze, setAutoAnalyze] = useState(true);
   const [useChunked, setUseChunked] = useState(true);
@@ -145,9 +186,12 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
           className="bg-panel border-2 border-dashed border-slate-700 hover:border-amber-500/60 rounded-xl p-6 flex flex-col items-center justify-center text-center transition"
         >
           <UploadCloud className="w-10 h-10 text-amber-400 mb-3" />
-          <h2 className="text-base font-semibold text-white">Upload Local Videos (MP4, MOV, MKV, WebM, AVI)</h2>
+          <h2 className="text-base font-semibold text-white">
+            Upload Local Videos (MP4, MOV, MKV, WebM, AVI)
+          </h2>
           <p className="text-xs text-slate-400 mt-1 max-w-md">
-            Drop multiple files or long recordings. Chunked resumable upload automatically resumes interrupted transfers.
+            Drop multiple files or long recordings. Chunked resumable upload automatically resumes interrupted
+            transfers.
           </p>
 
           <input
@@ -161,7 +205,11 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
 
           <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-slate-300">
             <label className="flex items-center gap-1.5 cursor-pointer">
-              <input type="checkbox" checked={autoAnalyze} onChange={(e) => setAutoAnalyze(e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={autoAnalyze}
+                onChange={(e) => setAutoAnalyze(e.target.checked)}
+              />
               Auto-run AI Analysis
             </label>
             <label className="flex items-center gap-1.5 cursor-pointer">
@@ -187,14 +235,19 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
             <h2 className="text-base font-semibold text-white">Import Authorized YouTube Source</h2>
           </div>
           <p className="text-xs text-slate-400">
-            Upload an authorized master for editing. URL downloads are off by default. A license check alone cannot authorize a download.
+            Upload an authorized master for editing. URL downloads are off by default. A license check alone
+            cannot authorize a download.
           </p>
 
           <div className="flex gap-2">
             <input
               type="text"
               value={ytUrl}
-              onChange={(e) => { setYtUrl(e.target.value); setYtCheck(null); setConfirmReuse(false); }}
+              onChange={(e) => {
+                setYtUrl(e.target.value);
+                setYtCheck(null);
+                setConfirmReuse(false);
+              }}
               placeholder="https://www.youtube.com/watch?v=..."
               className="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500"
             />
@@ -220,7 +273,9 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
           {ytCheck && (
             <div className="bg-slate-900/80 border border-slate-800 rounded-lg p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-white truncate">{ytCheck.title || ytCheck.youtube_id}</span>
+                <span className="font-semibold text-white truncate">
+                  {ytCheck.title || ytCheck.youtube_id}
+                </span>
                 <span
                   className={`px-2 py-0.5 rounded font-medium ${
                     ytCheck.reuse_permitted || confirmReuse
@@ -241,7 +296,7 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
                   disabled={ytBusy || !confirmReuse || !ytCheck.reuse_permitted || !ytCheck.downloads_enabled}
                   className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold disabled:opacity-40"
                 >
-                  {ytCheck.downloads_enabled ? "Import & Analyze" : "Downloads disabled"}
+                  {ytCheck.downloads_enabled ? 'Import & Analyze' : 'Downloads disabled'}
                 </button>
               </div>
             </div>
@@ -252,7 +307,33 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
       {/* Videos Library */}
       <div className="bg-panel border border-slate-800/90 rounded-xl p-5">
         <h2 className="text-base font-semibold text-white mb-4">Uploaded Source Videos ({videos.length})</h2>
-        {videos.length === 0 ? (
+        <div className="library-tools">
+          <input
+            aria-label="Search library"
+            placeholder="Search sources"
+            value={query}
+            onChange={(e) => filter(e.target.value)}
+          />
+          <button onClick={() => toggle(!grid)}>{grid ? 'List' : 'Grid'} view</button>
+          <span>
+            {(videos.reduce((sum, v) => sum + v.file_size_bytes, 0) / 1048576).toFixed(1)} MiB in sources
+          </span>
+        </div>
+        {query && !shown.length ? (
+          <p>No matching sources.</p>
+        ) : grid && shown.length ? (
+          <div className="library-grid">
+            {shown.map((v) => (
+              <button key={v.id} onClick={() => onOpenAnalyzer(v.id)}>
+                <SourcePoster source={v} />
+                <strong>{v.title || v.filename}</strong>
+                <span>
+                  {v.width} x {v.height} / {v.status}
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : videos.length === 0 ? (
           <p className="text-sm text-slate-500">No source videos yet.</p>
         ) : (
           <div className="overflow-x-auto">
@@ -268,7 +349,7 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/70">
-                {videos.map((v) => (
+                {shown.map((v) => (
                   <tr key={v.id} className="hover:bg-slate-900/40">
                     <td className="py-3 pr-4">
                       <p className="font-semibold text-slate-100">{v.title}</p>
@@ -276,11 +357,11 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
                     </td>
                     <td className="py-3 pr-4 capitalize text-slate-300">{v.source_type}</td>
                     <td className="py-3 pr-4 text-slate-300 font-mono">
-                      {v.duration_seconds ? `${Math.floor(v.duration_seconds / 60)}m ${Math.floor(v.duration_seconds % 60)}s` : '—'}
+                      {v.duration_seconds
+                        ? `${Math.floor(v.duration_seconds / 60)}m ${Math.floor(v.duration_seconds % 60)}s`
+                        : '—'}
                     </td>
-                    <td className="py-3 pr-4 text-slate-400">
-                      {v.width ? `${v.width}x${v.height}` : '—'}
-                    </td>
+                    <td className="py-3 pr-4 text-slate-400">{v.width ? `${v.width}x${v.height}` : '—'}</td>
                     <td className="py-3 pr-4">
                       <span
                         className={`px-2 py-0.5 rounded font-medium ${
@@ -341,7 +422,9 @@ export const UploadPage: React.FC<Props> = ({ videos, jobs, onRefresh, onOpenAna
                   <span className="text-xs text-slate-500 ml-2 font-mono">{j.target_id}</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-300 font-mono">{j.progress}% • {j.status}</span>
+                  <span className="text-xs text-slate-300 font-mono">
+                    {j.progress}% • {j.status}
+                  </span>
                   {(j.status === 'queued' || j.status === 'running') && (
                     <button
                       onClick={async () => {

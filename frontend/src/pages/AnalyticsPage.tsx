@@ -3,9 +3,11 @@ import React, { useState } from 'react';
 import { BarChart3, Brain, PlusCircle, RefreshCw } from 'lucide-react';
 import { api } from '../api';
 
-const counter = (value: number | null | undefined) => value == null ? 'Unavailable' : value.toLocaleString();
-const combined = (a: number | null, b: number | null) => a == null || b == null ? 'Unavailable' : counter(a + b);
-const optional = (value: string) => value === '' ? null : Number(value);
+const counter = (value: number | null | undefined) =>
+  value == null ? 'Unavailable' : value.toLocaleString();
+const combined = (a: number | null, b: number | null) =>
+  a == null || b == null ? 'Unavailable' : counter(a + b);
+const optional = (value: string) => (value === '' ? null : Number(value));
 
 interface Props {
   analytics: any;
@@ -38,6 +40,26 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
   const metrics: any[] = analytics?.metrics || [];
   const breakdown: any[] = analytics?.platform_breakdown || [];
   const insights: any[] = analytics?.learning_insights || [];
+
+  const [platform, select] = useState('');
+  const [since, filter] = useState('');
+  const [chosen, pick] = useState('');
+  const rows = metrics.filter(
+    (m) => (!platform || m.platform === platform) && (!since || m.recorded_at?.slice(0, 10) >= since),
+  );
+  const chart = rows
+    .filter((m) => m.views != null)
+    .slice(0, 40)
+    .reverse();
+  const peak = Math.max(1, ...chart.map((m) => m.views));
+  const point = chart.find((m) => m.id === chosen) || chart[chart.length - 1];
+  const download = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
+    link.download = 'clipper-observations.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
 
   const handleSync = async () => {
     try {
@@ -78,7 +100,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <BarChart3 className="w-5 h-5 text-emerald-400" /> Post performance
           </h2>
           <p className="text-xs text-slate-400">
-            {analytics?.learning_note || 'Tracks genuine API-synced or user-recorded post performance (never fabricated).'}
+            {analytics?.learning_note ||
+              'Tracks genuine API-synced or user-recorded post performance (never fabricated).'}
           </p>
         </div>
         <button
@@ -98,9 +121,9 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       {/* Totals Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
         {[
-          ['Generated Shorts', totals.generated_shorts ?? 0],
-          ['Exported Videos', totals.exported_videos ?? 0],
-          ['Published', totals.published_videos ?? 0],
+          ['Generated Shorts', counter(totals.generated_shorts)],
+          ['Exported Videos', counter(totals.exported_videos)],
+          ['Published', counter(totals.published_videos)],
           ['Views', counter(totals.views)],
           ['Likes', counter(totals.likes)],
           ['Comments', counter(totals.comments)],
@@ -117,21 +140,30 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {breakdown.length === 0 ? (
           <div className="sm:col-span-2 lg:col-span-4 bg-panel border border-dashed border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
-            No performance data recorded yet. Publish videos and sync via OAuth, or record real post stats below.
+            No performance data recorded yet. Publish videos and sync via OAuth, or record real post stats
+            below.
           </div>
         ) : (
           breakdown.map((b) => (
-            <div key={b.platform} className="bg-panel border border-slate-800/90 rounded-xl p-4 space-y-1 text-xs">
+            <div
+              key={b.platform}
+              className="bg-panel border border-slate-800/90 rounded-xl p-4 space-y-1 text-xs"
+            >
               <p className="font-bold uppercase text-amber-400">{b.platform}</p>
               <p className="text-2xl font-bold text-white">{counter(b.views)} views</p>
               <p className="text-slate-400">
-                {counter(b.likes)} likes • {counter(b.comments)} comments • {counter(b.shares)} shares • {counter(b.saves)} saves
+                {counter(b.likes)} likes • {counter(b.comments)} comments • {counter(b.shares)} shares •{' '}
+                {counter(b.saves)} saves
               </p>
               <p className="text-slate-400">
-                Avg Duration: {b.avg_view_duration_sec !== null ? `${b.avg_view_duration_sec}s` : 'Unavailable'} • Retention:{' '}
+                Avg Duration:{' '}
+                {b.avg_view_duration_sec !== null ? `${b.avg_view_duration_sec}s` : 'Unavailable'} •
+                Retention:{' '}
                 {b.retention_pct !== null ? `${b.retention_pct}%` : 'Unavailable (needs OAuth analytics)'}
               </p>
-              <p className="text-emerald-400 font-semibold">{b.avg_engagement == null ? 'Engagement unavailable' : b.avg_engagement + '% engagement'}</p>
+              <p className="text-emerald-400 font-semibold">
+                {b.avg_engagement == null ? 'Engagement unavailable' : b.avg_engagement + '% engagement'}
+              </p>
             </div>
           ))
         )}
@@ -141,7 +173,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-3">
           <h3 className="text-sm font-semibold text-white flex items-center gap-2">
-            <Brain className="w-4 h-4 text-amber-400" /> Manual post comparisons ({analytics?.learning_mode || 'statistical'})
+            <Brain className="w-4 h-4 text-amber-400" /> Manual post comparisons (
+            {analytics?.learning_mode || 'statistical'})
           </h3>
           {insights.length === 0 ? (
             <p className="text-xs text-slate-500">
@@ -155,7 +188,9 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
                     <span className="font-semibold text-sky-300 capitalize">
                       {ins.category.replace(/_/g, ' ')}: {ins.key.replace(/_/g, ' ')}
                     </span>
-                    <span className="font-mono text-amber-300 font-bold">{ins.likes_per_100_views} likes / 100 views</span>
+                    <span className="font-mono text-amber-300 font-bold">
+                      {ins.likes_per_100_views} likes / 100 views
+                    </span>
                   </div>
                   <p className="text-slate-400 mt-1">{ins.summary}</p>
                 </div>
@@ -164,7 +199,10 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
           )}
         </div>
 
-        <form onSubmit={handleRecord} className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-3 text-xs">
+        <form
+          onSubmit={handleRecord}
+          className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-3 text-xs"
+        >
           <h3 className="text-sm font-semibold text-white flex items-center gap-2">
             <PlusCircle className="w-4 h-4 text-emerald-400" /> Record Genuine Post Performance
           </h3>
@@ -185,7 +223,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Clip / Post ID</label>
               <input
-                required pattern="\S+"
+                required
+                pattern="\S+"
                 value={form.content_id}
                 onChange={(e) => setForm({ ...form, content_id: e.target.value })}
                 placeholder="clip_..."
@@ -206,8 +245,10 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Views</label>
               <input
-                type="number" min="0"
-                required value={form.views}
+                type="number"
+                min="0"
+                required
+                value={form.views}
                 onChange={(e) => setForm({ ...form, views: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
               />
@@ -215,7 +256,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Likes</label>
               <input
-                type="number" min="0"
+                type="number"
+                min="0"
                 value={form.likes}
                 onChange={(e) => setForm({ ...form, likes: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
@@ -224,7 +266,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Comments</label>
               <input
-                type="number" min="0"
+                type="number"
+                min="0"
                 value={form.comments}
                 onChange={(e) => setForm({ ...form, comments: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
@@ -233,7 +276,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Shares</label>
               <input
-                type="number" min="0"
+                type="number"
+                min="0"
                 value={form.shares}
                 onChange={(e) => setForm({ ...form, shares: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
@@ -242,7 +286,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Saves</label>
               <input
-                type="number" min="0"
+                type="number"
+                min="0"
                 value={form.saves}
                 onChange={(e) => setForm({ ...form, saves: e.target.value })}
                 className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white"
@@ -251,7 +296,8 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
             <div>
               <label className="block text-slate-400 mb-1">Avg Watch (sec)</label>
               <input
-                type="number" min="0"
+                type="number"
+                min="0"
                 value={form.avg_view_duration_sec}
                 placeholder="Optional"
                 onChange={(e) => setForm({ ...form, avg_view_duration_sec: e.target.value })}
@@ -259,14 +305,63 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
               />
             </div>
           </div>
-          <button type="submit" className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold">
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+          >
             Save snapshot
           </button>
         </form>
       </div>
 
       {/* Recorded History */}
-      {metrics.length > 0 && (
+      {!!metrics.length && (
+        <section className="bg-panel rounded-xl p-5">
+          <h2>Recorded views by observation</h2>
+          <div className="library-tools">
+            <label>
+              From <input type="date" value={since} onChange={(e) => filter(e.target.value)} />
+            </label>
+            <select
+              aria-label="Filter statistics by platform"
+              value={platform}
+              onChange={(e) => select(e.target.value)}
+            >
+              <option value="">All platforms</option>
+              {Array.from(new Set(metrics.map((m) => m.platform))).map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+            <button disabled={!rows.length} onClick={download}>
+              Export filtered JSON
+            </button>
+          </div>
+          {point ? (
+            <>
+              <div className="observation">
+                {chart.map((m) => (
+                  <button
+                    key={m.id}
+                    onMouseEnter={() => pick(m.id)}
+                    onFocus={() => pick(m.id)}
+                    aria-label={m.content_id + ' ' + m.views}
+                    aria-pressed={m === point}
+                    onClick={() => pick(m.id)}
+                    style={{ height: Math.max(2, (m.views * 100) / peak) + '%' }}
+                  />
+                ))}
+              </div>
+              <p>
+                {point.platform} / {point.content_id} / {counter(point.views)} recorded views /{' '}
+                {point.recorded_at}
+              </p>
+            </>
+          ) : (
+            <p>No view counts in this selection.</p>
+          )}
+        </section>
+      )}
+      {rows.length > 0 && (
         <div className="bg-panel border border-slate-800/90 rounded-xl p-5 overflow-x-auto">
           <h3 className="text-sm font-semibold text-white mb-3">Latest performance per post</h3>
           <table className="w-full text-left text-xs">
@@ -284,16 +379,22 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {metrics.map((m) => (
+              {rows.map((m) => (
                 <tr key={m.id}>
                   <td className="py-2 pr-4 capitalize font-semibold">{m.platform}</td>
                   <td className="py-2 pr-4 font-mono text-slate-300">{m.content_id}</td>
                   <td className="py-2 pr-4">{counter(m.views)}</td>
-                  <td className="py-2 pr-4">{m.views_change == null ? 'Unavailable' : (m.views_change > 0 ? '+' : '') + counter(m.views_change)}</td>
+                  <td className="py-2 pr-4">
+                    {m.views_change == null
+                      ? 'Unavailable'
+                      : (m.views_change > 0 ? '+' : '') + counter(m.views_change)}
+                  </td>
                   <td className="py-2 pr-4">{counter(m.likes)}</td>
                   <td className="py-2 pr-4">{counter(m.comments)}</td>
                   <td className="py-2 pr-4">{combined(m.saves, m.shares)}</td>
-                  <td className="py-2 pr-4 text-emerald-400">{m.engagement_rate == null ? 'Unavailable' : m.engagement_rate + '%'}</td>
+                  <td className="py-2 pr-4 text-emerald-400">
+                    {m.engagement_rate == null ? 'Unavailable' : m.engagement_rate + '%'}
+                  </td>
                   <td className="py-2 text-slate-400">{m.data_source}</td>
                 </tr>
               ))}

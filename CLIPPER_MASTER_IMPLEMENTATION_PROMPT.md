@@ -255,3 +255,7 @@ For each route create a contract test, assign a v1 replacement or documented rem
 |GET|`/api/settings`|get_settings_endpoint|1073|
 |PUT|`/api/settings`|update_settings_endpoint|1092|
 |GET|`/{full_path:path}`|serve_spa|1108|
+
+## Permanent frontend supplement
+
+The [creative frontend specification](docs/FRONTEND_MASTER_SPEC.md) applies to public and authenticated experiences alongside the execution gates. Preserve provider safety and verify every enabled interaction against its actual data source.

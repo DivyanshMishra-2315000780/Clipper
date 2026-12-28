@@ -7,3 +7,5 @@ GRANT UPDATE(stopped,updated_at) ON workspaces TO clipper_distribution;
 GRANT UPDATE(revoked_at) ON distribution_assets TO clipper_distribution;
 GRANT INSERT ON operator_events,workflow_events,workflow_outbox TO clipper_distribution;
 GRANT SELECT(id) ON workflow_events TO clipper_distribution;
+
+GRANT SELECT ON account_samples,account_revenue TO clipper_distribution;

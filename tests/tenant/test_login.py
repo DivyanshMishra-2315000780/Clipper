@@ -215,6 +215,13 @@ def test_browser_sign_in_and_access_changes(runtime, postgres, identity, reader,
             Rights(owner="fixture",evidence="offline",commercial=True,derivatives=True,platforms=["youtube"],
                    territory="worldwide",expires=ledger.clock(c)+timedelta(days=3),modifications=[]),
             ready=True,qc=True)
+        for name in ("Second", "Third"):
+            ledger.register_asset(c,wid,"test",sha256(name.encode()).hexdigest(),7,
+                Metadata(title=name,description="",creator="lab",seconds=30,language="en",
+                         style="test",niche="tutorial",score=99,made_for_kids=False,synthetic=False),
+                Rights(owner="fixture",evidence="offline",commercial=True,derivatives=True,platforms=["youtube"],
+                       territory="worldwide",expires=ledger.clock(c)+timedelta(days=3),modifications=["fixture"]),
+                ready=True,qc=True)
     app = create_app(reader, identity=identity, oidc=provider.config, distribution=operator,
                      transport=httpx.MockTransport(provider.response), frontend=root / "frontend/dist-tenant")
 

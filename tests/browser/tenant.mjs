@@ -17,11 +17,12 @@ async function change(step) {
 try {
   const page = await browser.newPage({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 800 } });
   page.setDefaultTimeout(8000);
-  await page.route('**/*', request => new URL(request.request().url()).origin === origin
-    ? request.continue() : request.abort());
+  await page.route('**/*', (request) =>
+    new URL(request.request().url()).origin === origin ? request.continue() : request.abort(),
+  );
   const errors = [];
-  page.on('pageerror', e => errors.push(e.name));
-  const button = name => page.getByRole('button', { name });
+  page.on('pageerror', (e) => errors.push(e.name));
+  const button = (name) => page.getByRole('button', { name });
   const login = async () => {
     await button('Continue to sign in').click();
     await page.getByRole('heading', { name: 'Destinations' }).waitFor();
@@ -30,34 +31,48 @@ try {
   };
   await page.goto(origin + '/workspaces/' + wid);
   await login();
+  await page.keyboard.press('Control+k');
+  await page.getByLabel('Filter loaded channels').fill('Channel 2');
+  assert.equal(await page.locator('button.row').count(), 1);
+  await page.keyboard.press('Enter');
   await button(/Channel 2/).click();
   await page.getByRole('heading', { name: 'Channel 2' }).waitFor();
-  const timings=[];
-  for(let n=0;n<15;n++){
-    const start=performance.now();
-    assert.equal((await page.request.get(origin+'/api/v1/workspaces/'+wid+'/operations')).status(),200);
-    timings.push(performance.now()-start);
+  const timings = [];
+  for (let n = 0; n < 15; n++) {
+    const start = performance.now();
+    assert.equal(
+      (await page.request.get(origin + '/api/v1/workspaces/' + wid + '/operations')).status(),
+      200,
+    );
+    timings.push(performance.now() - start);
   }
-  console.error('Operations GET timings (ms)',JSON.stringify(timings));
+  console.error('Operations GET timings (ms)', JSON.stringify(timings));
   await button('Resume workspace').click();
   await button('Emergency stop').waitFor();
-  assert.equal(await page.locator('.lane').count(),3);
+  assert.equal(await page.locator('.lane').count(), 3);
   await button('Rules').click();
   await page.locator('input[name="niches"]').fill('tutorial');
   await button('Save rules').click();
   await page.getByText('Rules saved.').waitFor();
   await button('Schedule').click();
-  await page.getByLabel('Verified render').selectOption({label:'Studio fixture'});
+  await page.getByLabel('Verified render').selectOption({ label: 'Studio fixture' });
   await button('Check eligibility').click();
   await page.getByText('Eligible for a private queue entry.').waitFor();
   await button('Queue private').click();
   await button('Approve private').waitFor();
   await button('Approve private').click();
-  await page.getByText('scheduled',{exact:true}).waitFor();
+  await page.getByText('scheduled', { exact: true }).waitFor();
+  for (const period of ['Day', 'Week', 'Month', 'Queue']) {
+    await page.getByRole('button', { name: period, exact: true }).click();
+    assert.equal(await page.locator('.delivery').count(), 1);
+  }
   await button('Pause account').click();
   await button('Resume account').waitFor();
   await button('Emergency stop').click();
   await button('Resume workspace').waitFor();
+  await button('Performance').click();
+  await page.getByText('No observations for this account yet.').waitFor();
+  await page.getByText('Revenue unavailable. No statements imported.').waitFor();
   await button('Monitoring').click();
   await page.getByText('Oldest due (s)').waitFor();
   await button('Calendar').click();
@@ -66,10 +81,21 @@ try {
   const receipt = await page.request.get(origin + '/api/v1/workspaces/' + wid + '/rehearsal');
   assert.equal(receipt.status(), 200);
   const report = await receipt.json();
-  assert.deepEqual(Object.keys(report).sort(), ['assets', 'missing_assets', 'paused_accounts', 'projects',
-    'recorded_at', 'skipped_slots', 'sources', 'unassigned_posts']);
+  assert.deepEqual(Object.keys(report).sort(), [
+    'assets',
+    'missing_assets',
+    'paused_accounts',
+    'projects',
+    'recorded_at',
+    'skipped_slots',
+    'sources',
+    'unassigned_posts',
+  ]);
   assert.equal(report.missing_assets, 1);
-  assert.equal(await page.locator('.rehearsal dl div').filter({ hasText: 'Missing assets' }).locator('dd').innerText(), '1');
+  assert.equal(
+    await page.locator('.rehearsal dl div').filter({ hasText: 'Missing assets' }).locator('dd').innerText(),
+    '1',
+  );
   assert.match(await review.innerText(), /Review required/);
   await page.screenshot({ path: path.join(dir, 'accounts.png'), fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
@@ -79,11 +105,27 @@ try {
   const picker = page.getByRole('combobox', { name: 'Workspace' });
   await button('Cancel').click();
   await button('History').click();
-  await page.getByText('cancelled',{exact:true}).waitFor();
+  await page.getByText('cancelled', { exact: true }).waitFor();
+  await button('Resume workspace').click();
+  await button('Emergency stop').waitFor();
+  await button('Resume account').click();
+  await button('Pause account').waitFor();
+  await button('Batch').click();
+  const renders = page.locator('.batch select');
+  for (let i = 0; i < 3; i++) await renders.nth(i).selectOption({ label: 'Studio fixture' });
+  await button('Preview routing').click();
+  await page.getByText('Choose a distinct render for each destination.').waitFor();
+  await renders.nth(1).selectOption({ label: 'Second' });
+  await renders.nth(2).selectOption({ label: 'Third' });
+  await button('Preview routing').click();
+  await button('Queue 3 private deliveries').click();
+  await button('New batch').waitFor();
+  assert.equal(await page.getByText('Recorded in queue', { exact: true }).count(), 3);
+  await page.screenshot({ path: path.join(dir, 'batch.png'), fullPage: true });
   await picker.selectOption(other);
   await page.getByText(/No destinations/).waitFor();
   assert.equal(await review.count(), 0);
-  assert.equal(await page.locator('.delivery').count(),0);
+  assert.equal(await page.locator('.delivery').count(), 0);
   assert.equal(await page.locator('button.row').count(), 0);
   await picker.selectOption(wid);
   await button(/Channel 0/).waitFor();
@@ -97,7 +139,7 @@ try {
   await page.getByText('Account access denied').waitFor();
   assert.equal(await page.locator('button.row').count(), 0);
   assert.equal(await review.count(), 0);
-  assert.equal(await page.locator('.delivery').count(),0);
+  assert.equal(await page.locator('.delivery').count(), 0);
   await button('Sign out').click();
   await button('Continue to sign in').waitFor();
   assert.equal((await page.request.get(origin + '/api/v1/workspaces')).status(), 401);

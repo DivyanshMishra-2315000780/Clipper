@@ -624,6 +624,34 @@ def test_workspace_oauth_controls(studio, postgres, identity, operator):
         rows = ops.json()["accounts"]
         assert len(rows) == 6
         aid = next(r["id"] for r in rows if r["external_id"] == "D")
+        with postgres.begin() as conn:
+            db.execute(
+                conn,
+                """INSERT INTO account_samples(workspace_id,account_id,remote_id,counters,observed_at)
+                       VALUES(:w,:a,'sample',jsonb_build_object('viewCount',125,'likeCount',0),now())""",
+                w=s.workspace,
+                a=aid,
+            )
+            db.execute(
+                conn,
+                """INSERT INTO account_revenue(workspace_id,account_id,statement_key,currency,
+                      amount,period,revision,kind) VALUES
+                      (:w,:a,'fixture','USD',1,current_date,1,'estimate'),
+                      (:w,:a,'fixture','USD',2,current_date,2,'estimate')""",
+                w=s.workspace,
+                a=aid,
+            )
+        report_url = url + "/accounts/" + aid + "/performance"
+        report = client.get(report_url).json()
+        sample = report["observations"][0]
+        assert sample["views"] == 125 and sample["likes"] == 0 and sample["comments"] is None
+        assert len(report["statements"]) == 1 and report["statements"][0]["revision"] == 2
+        assert client.get(url + f"/accounts/{uuid4()}/performance").status_code == 404
+        with postgres.begin() as conn:
+            db.execute(conn, "UPDATE memberships SET role='analyst' WHERE user_id=:u", u=actor)
+        assert client.get(report_url).json()["statements"] is None
+        with postgres.begin() as conn:
+            db.execute(conn, "UPDATE memberships SET role='owner' WHERE user_id=:u", u=actor)
         callback = authorize("?reconnect=" + aid)
         assert "denied" in client.get(callback).headers["location"]
         channel[0] = "D"

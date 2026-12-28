@@ -84,6 +84,27 @@ class Operations(Model):
     stats: dict[str, float]
 
 
+class Sample(Model):
+    remote_id: str
+    observed_at: AwareDatetime
+    views: int | None
+    likes: int | None
+    comments: int | None
+
+
+class Statement(Model):
+    currency: str
+    period: str
+    amount: str
+    kind: str
+    revision: int
+
+
+class Performance(Model):
+    observations: list[Sample]
+    statements: list[Statement] | None
+
+
 class Configuration(Model):
     timezone: str
     rules: Rules
@@ -233,6 +254,45 @@ def router(engine, origin, google, access):
                 external_transfer=False,
                 now=now,
             )
+
+    @routes.get(ROOT + "/accounts/{aid}/performance")
+    def performance(request: Request, wid: UUID, aid: UUID) -> Performance:
+        with tx(wid) as c:
+            user = access(c, request, wid, ADMIN | {"publisher", "analyst"})
+            if not db.one(c, "SELECT id FROM accounts WHERE id=:a", a=aid):
+                raise HTTPException(404, "Destination unavailable")
+            rows = (
+                db.execute(
+                    c,
+                    """
+                SELECT remote_id,observed_at,counters->>'viewCount' AS views,
+                       counters->>'likeCount' AS likes,counters->>'commentCount' AS comments
+                FROM account_samples WHERE account_id=:a
+                ORDER BY observed_at DESC, id LIMIT 250
+            """,
+                    a=aid,
+                )
+                .mappings()
+                .all()
+            )
+            statements = None
+            if user.role in ADMIN:
+                statements = (
+                    db.execute(
+                        c,
+                        """
+                    SELECT currency,CAST(period AS text) AS period,CAST(amount AS text) AS amount,kind,revision
+                    FROM (SELECT DISTINCT ON (statement_key) currency,period,amount,kind,revision,statement_key
+                          FROM account_revenue WHERE account_id=:a
+                          ORDER BY statement_key,revision DESC) latest
+                    ORDER BY period DESC,statement_key LIMIT 100
+                """,
+                        a=aid,
+                    )
+                    .mappings()
+                    .all()
+                )
+            return Performance(observations=rows, statements=statements)
 
     @routes.post(ROOT + "/connections/youtube/start")
     def connect(request: Request, wid: UUID, reconnect: UUID | None = None):

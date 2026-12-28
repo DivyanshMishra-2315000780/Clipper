@@ -179,6 +179,13 @@ def health_check() -> Dict[str, Any]:
     }
 
 
+@app.get("/api/system/resources")
+def local_resources() -> Dict[str, Any]:
+    from backend.local_monitor import sample
+
+    return sample(settings.storage_dir)
+
+
 @app.get("/api/dashboard")
 def get_dashboard() -> Dict[str, Any]:
     with db_session() as conn:

@@ -1,0 +1,281 @@
+import { useEffect, useRef, useState } from 'react';
+import { Maximize, Pause, Play, Scissors, Scan, RotateCcw, Captions } from 'lucide-react';
+import { films } from './media';
+
+export function useVisible(ref: React.RefObject<HTMLElement>) {
+  const [visible, set] = useState(false);
+  useEffect(() => {
+    const element = ref.current!;
+    let inView = false;
+    const change = () => set(inView && !document.hidden);
+    const io = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      change();
+    });
+    io.observe(element);
+    document.addEventListener('visibilitychange', change);
+    return () => {
+      io.disconnect();
+      document.removeEventListener('visibilitychange', change);
+    };
+  }, [ref]);
+  return visible;
+}
+export function Player({ compare = false, quiet = false }: { compare?: boolean; quiet?: boolean }) {
+  const stage = useRef<HTMLDivElement>(null),
+    media = useRef<HTMLVideoElement>(null),
+    surface = useRef<HTMLCanvasElement>(null);
+  const visible = useVisible(stage);
+  const [index, select] = useState(0),
+    [portrait, crop] = useState(false),
+    [divider, wipe] = useState(48);
+  const [running, play] = useState(!quiet && !compare),
+    [clock, seek] = useState(0),
+    [tracking, track] = useState(true);
+  const [caption, write] = useState('Chase the light'),
+    [grade, gradeOn] = useState(true),
+    [cc, captions] = useState(compare);
+  const [generation, restore] = useState(0);
+  const film = films[index];
+  const [split, fan] = useState(false),
+    [fallback, software] = useState(false);
+  const [wide, resize] = useState(innerWidth >= 900);
+  useEffect(() => {
+    const change = () => resize(innerWidth >= 900);
+    window.addEventListener('resize', change);
+    return () => window.removeEventListener('resize', change);
+  }, []);
+
+  useEffect(() => {
+    const el = media.current!;
+    if (visible && running)
+      el.play().catch((e) => {
+        if (e.name !== 'AbortError') play(false);
+      });
+    else el.pause();
+  }, [visible, running, index]);
+  useEffect(() => {
+    if (quiet) {
+      play(false);
+      fan(false);
+    }
+  }, [quiet]);
+  useEffect(() => {
+    const canvas = surface.current,
+      video = media.current!;
+    if (
+      !canvas ||
+      !visible ||
+      quiet ||
+      portrait ||
+      !wide ||
+      (!split && navigator.hardwareConcurrency < 6) ||
+      !('requestVideoFrameCallback' in video)
+    )
+      return;
+    let closed = false,
+      dispose: (() => void) | undefined;
+    const renew = () => restore((n) => n + 1);
+    canvas.addEventListener('webglcontextrestored', renew);
+    import('./plane')
+      .then((mod) => {
+        if (!closed) {
+          dispose = mod.mount(canvas, video, split);
+          software(!dispose);
+        }
+      })
+      .catch(() => {
+        canvas.hidden = true;
+        software(true);
+      });
+    return () => {
+      closed = true;
+      dispose?.();
+      canvas.removeEventListener('webglcontextrestored', renew);
+    };
+  }, [visible, quiet, portrait, generation, wide, split]);
+  function switchTo(n: number) {
+    select(n);
+    fan(false);
+    captions(true);
+    seek(0);
+    if (!compare) crop(true);
+  }
+  const subject = 50 + Math.sin((clock / 5) * Math.PI * 2) * 8;
+  const pos = portrait && tracking ? subject : 50;
+  return (
+    <div
+      className={'deck' + (compare ? ' compare' : '') + (portrait ? ' vertical' : '')}
+      ref={stage}
+      onPointerMove={(e) => {
+        if (quiet || e.pointerType !== 'mouse') return;
+        const box = e.currentTarget.getBoundingClientRect();
+        const dx = (2 * (e.clientX - box.left)) / box.width - 1,
+          dy = (2 * (e.clientY - box.top)) / box.height - 1;
+        e.currentTarget.style.setProperty('--yaw', dx * 5 + 'deg');
+        e.currentTarget.style.setProperty('--pitch', dy * -4 + 'deg');
+        if (surface.current) {
+          surface.current.dataset.x = String(dx);
+          surface.current.dataset.y = String(dy);
+        }
+      }}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.setProperty('--yaw', '0deg');
+        e.currentTarget.style.setProperty('--pitch', '0deg');
+      }}
+    >
+      <div className={'reel' + (split ? ' spread' : '')}>
+        {!compare &&
+          [1, 2].map((k) => {
+            const num = (index + k) % 3;
+            return (
+              <button
+                key={k}
+                className={'side-shot shot' + k}
+                onClick={() => switchTo(num)}
+                aria-label={'Preview ' + films[num].title}
+              >
+                <img alt="" src={films[num].poster} />
+                <span>0{num + 1} / 9:16</span>
+                <b>{films[num].title}</b>
+              </button>
+            );
+          })}
+        <div className="monitor">
+          <video
+            ref={media}
+            src={film.video}
+            poster={film.poster}
+            muted
+            playsInline
+            loop
+            preload={compare ? 'none' : 'metadata'}
+            style={{ objectPosition: pos + '% center' }}
+            onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
+          />
+          {!compare && <canvas data-split={split} ref={surface} width="960" height="540" hidden />}
+          {compare && (
+            <div
+              className="before"
+              style={{ width: divider + '%', backdropFilter: grade ? 'saturate(.25) contrast(.8)' : 'none' }}
+            />
+          )}
+          <div className="monitor-top">
+            <span>{compare ? 'Source' : portrait ? '9:16 / CUT' : '16:9 / MASTER'}</span>
+            <span>{compare ? 'Edit' : 'DEMO  •  24 FPS'}</span>
+          </div>
+          {tracking && !split && (
+            <div
+              className="reticle"
+              style={{
+                left: (portrait ? 51 : subject + 1) + '%',
+                top: 43 + 4 * Math.sin((clock / 5) * Math.PI * 4) + '%',
+              }}
+            />
+          )}
+          {cc && (
+            <div className="subline" style={{ opacity: compare && divider > 85 ? 0 : 1 }}>
+              <strong key={index}>{compare ? caption : film.title}</strong>
+            </div>
+          )}
+          {compare ? (
+            <input
+              aria-label="Compare source and edit"
+              className="wipe"
+              type="range"
+              value={divider}
+              onChange={(e) => wipe(+e.target.value)}
+            />
+          ) : (
+            <button
+              className="play-overlay"
+              aria-label={running ? 'Pause film' : 'Play film'}
+              onClick={() => play(!running)}
+            >
+              {!running && <Play fill="white" />}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="transport">
+        <button
+          title={running ? 'Pause preview' : 'Play preview'}
+          aria-label={running ? 'Pause preview' : 'Play preview'}
+          onClick={() => play(!running)}
+        >
+          {running ? <Pause /> : <Play />}
+        </button>
+        <samp>00:0{clock.toFixed(2)}</samp>
+        <div className="filmstrip" style={{ backgroundImage: 'url(' + film.poster + ')' }}>
+          <input
+            type="range"
+            aria-label="Playhead"
+            min="0"
+            max="4.99"
+            step=".01"
+            value={clock}
+            onChange={(e) => {
+              media.current!.currentTime = +e.target.value;
+              seek(+e.target.value);
+            }}
+          />
+        </div>
+        {!compare && wide && !quiet && !portrait && (
+          <button
+            className="cut-button"
+            title="Separate frames in depth"
+            aria-pressed={split}
+            onClick={() => fan(!split)}
+          >
+            {fallback ? 'Frames' : '3D'}
+          </button>
+        )}
+        <button
+          title="Track aircraft"
+          aria-label="Track aircraft"
+          aria-pressed={tracking}
+          onClick={() => track(!tracking)}
+        >
+          <Scan />
+        </button>
+        <button
+          title="Show captions"
+          aria-label="Show captions"
+          aria-pressed={cc}
+          onClick={() => captions(!cc)}
+        >
+          <Captions />
+        </button>
+        <button
+          className="cut-button"
+          onClick={() => {
+            crop(!portrait);
+            fan(false);
+            captions(true);
+          }}
+        >
+          {portrait ? <RotateCcw /> : <Scissors />}
+          {portrait ? '16:9' : '9:16'}
+        </button>
+      </div>
+      {compare && (
+        <div className="caption-edit">
+          <label>
+            Caption
+            <input
+              maxLength={36}
+              value={caption}
+              onChange={(e) => {
+                write(e.target.value);
+                captions(true);
+              }}
+            />
+          </label>
+          <label>
+            <input type="checkbox" checked={grade} onChange={(e) => gradeOn(e.target.checked)} /> Color grade
+          </label>
+        </div>
+      )}
+    </div>
+  );
+}
