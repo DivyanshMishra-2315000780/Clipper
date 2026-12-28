@@ -62,3 +62,9 @@ preview = preview_delta(engine, workspace_uuid, staging, new_sqlite_copy, new_fr
 ```
 
 Review added, changed and removed IDs in each table under changes. Check missing_assets, skipped_slots and unassigned_history separately. A stable SQLite digest does not imply stable media. The candidate tree needs space for a full copy. On failure retain the old receipt and keep delivery suspended. To roll back the UI revert application readers and retain additive tables. No live writer switch or replay is performed.
+
+## Import writer recovery
+
+Migration 0006 expects the public schema, READ COMMITTED isolation, a restricted non-owner role and a transaction-local workspace. The operator needs SELECT and INSERT on rehearsal_receipts. Retain only the column grants described above for the hosted reader. Import errors 55000 indicate a sealed workspace or unsupported isolation. A workspace scope failure returns 42501. After a disconnect inspect the receipt and retained inputs. Retry only the same frozen rehearsal. Do not disable triggers to force a retry.
+
+For a recovery drill provision an empty private PostgreSQL database with the same migrations and restricted roles. Provision the same workspace UUID. Keep delivery off. In a fresh archive directory call `verify_library(recovery_engine, workspace_uuid, sqlite_copy, frozen_root, recovery_stage, iana_zone, expected_manifest_sha256=digest)`. Compare its manifest and remote IDs with the original evidence. On a mismatch no new receipt is issued. Provisional rows and objects can remain. Quarantine that copy and preserve the last verified database. Never treat this test as authorization to switch the live editor or replay posts.

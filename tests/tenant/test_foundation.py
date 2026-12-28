@@ -359,3 +359,123 @@ def test_preview_frozen_delta(runtime, tmp_path):
         assert conn.scalar(text("SELECT count(*) FROM accounts")) == 0
         assert conn.scalar(text("SELECT legacy_id FROM legacy_publications")) == "old"
         assert conn.scalar(text("SELECT manifest_sha256 FROM rehearsal_receipts")) == receipt["manifest_key"].split("/")[1]
+
+
+def test_import_writer_disconnect_and_seal(runtime, postgres, tmp_path):
+    import sqlite3
+    import time
+    from concurrent.futures import ThreadPoolExecutor
+    from contextlib import closing
+
+    from backend.database import SCHEMA_SQL
+    from backend.tenant.snapshot import verify_library
+
+    wid, other = workspace(runtime), workspace(runtime)
+    snapshot = tmp_path / "library.db"
+    frozen = tmp_path / "backup"
+    (frozen / "originals").mkdir(parents=True)
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.executescript(SCHEMA_SQL)
+    insert = text("""INSERT INTO accounts(workspace_id,provider,external_id,label,timezone,legacy_id)
+                     VALUES (:w,'youtube','fixture','fixture','UTC',:slot)""")
+
+    def seal():
+        return verify_library(runtime, wid, snapshot, frozen, tmp_path / "stage", "UTC")
+
+    with ThreadPoolExecutor(max_workers=1) as worker, postgres.connect() as writer:
+        writer.exec_driver_sql("SET LOCAL ROLE clipper_test_runtime")
+        writer.execute(text("SELECT set_config('clipper.workspace_id',:w,true)"), {"w": str(wid)})
+        pid = writer.scalar(text("SELECT pg_backend_pid()"))
+        writer.execute(insert, {"w": wid, "slot": "uncommitted"})
+        waiting = worker.submit(seal)
+        with postgres.begin() as observer:
+            for _ in range(150):
+                if observer.scalar(text("SELECT EXISTS (SELECT FROM pg_stat_activity "
+                                        "WHERE :pid = ANY(pg_blocking_pids(pid)))"), {"pid": pid}):
+                    break
+                time.sleep(0.02)
+            else:
+                pytest.fail("Second importer did not wait for the first writer")
+            observer.exec_driver_sql("SET LOCAL ROLE clipper_test_runtime")
+            observer.exec_driver_sql("SET LOCAL lock_timeout='1s'")
+            observer.execute(text("SELECT set_config('clipper.workspace_id',:w,true)"), {"w": str(other)})
+            observer.execute(insert, {"w": other, "slot": "independent"})
+        assert not waiting.done()
+        writer.invalidate()  # Abruptly disconnect with an uncommitted insert.
+        assert waiting.result(timeout=15)["counts"]["accounts"] == 0
+    with pytest.raises(DBAPIError) as error, workspace_transaction(runtime, wid) as conn:
+        conn.execute(insert, {"w": wid, "slot": "late"})
+    assert error.value.orig.sqlstate == "55000"
+    with workspace_transaction(runtime, wid) as conn:
+        assert conn.scalar(text("SELECT count(*) FROM accounts")) == 0
+        assert conn.scalar(text("SELECT count(*) FROM rehearsal_receipts")) == 1
+        conn.execute(insert, {"w": wid, "slot": None})
+    with workspace_transaction(runtime, other) as conn:
+        assert conn.scalar(text("SELECT legacy_id FROM accounts")) == "independent"
+
+
+def test_rebuild_sealed_catalog_in_fresh_database(runtime, postgres, tmp_path):
+    import sqlite3
+    from contextlib import closing
+
+    from sqlalchemy import create_engine, event
+    from backend.database import SCHEMA_SQL
+    from backend.tenant.database import migrate
+    from backend.tenant.snapshot import verify_library
+
+    wid = workspace(runtime)
+    frozen = tmp_path / "offline"
+    original = frozen / "originals" / "sample.mp4"
+    original.parent.mkdir(parents=True)
+    original.write_bytes(b"isolated recovery test")
+    snapshot = frozen / "copy.db"
+    stamp = "2026-12-28T05:30:00+05:30"
+    with closing(sqlite3.connect(snapshot)) as db, db:
+        db.executescript(SCHEMA_SQL)
+        db.execute("""INSERT INTO videos(id,title,filename,file_path,created_at,updated_at)
+                      VALUES ('v','fixture','sample.mp4','sample.mp4',?,?)""", (stamp, stamp))
+        db.execute("""INSERT INTO clips(id,video_id,cycle_id,clip_index,title,start_time,end_time,duration,
+                      created_at,updated_at) VALUES ('c','v','cycle',1,'clip',0,30,30,?,?)""", (stamp, stamp))
+        db.execute("""INSERT INTO publish_queue(id,clip_id,platform,content_hash,title,media_path,status,
+                      platform_post_id,created_at) VALUES ('post','c','youtube','a','title','sample.mp4',
+                      'published','0007',?)""", (stamp,))
+    baseline = verify_library(runtime, wid, snapshot, frozen, tmp_path / "first", "UTC")
+    digest = baseline["manifest_key"].split("/")[1]
+    # Both databases belong to this test run's disposable loopback cluster.
+    with postgres.connect().execution_options(isolation_level="AUTOCOMMIT") as admin:
+        admin.exec_driver_sql("CREATE DATABASE recovery_drill")
+    url = postgres.url.set(database="recovery_drill")
+    setup = create_engine(url, hide_parameters=True)
+    try:
+        with setup.begin() as admin:
+            migrate(admin)
+            admin.execute(text("INSERT INTO workspaces(id,name) VALUES (:w,'recovery')"), {"w": wid})
+            admin.exec_driver_sql("GRANT SELECT ON workspaces, memberships, login_sessions TO clipper_test_runtime")
+            admin.exec_driver_sql("""GRANT SELECT, INSERT ON accounts, legacy_sources, legacy_publications,
+                                  legacy_projects, legacy_assets, legacy_publication_projects, rehearsal_receipts
+                                  TO clipper_test_runtime""")
+    finally:
+        setup.dispose()
+    recovery = create_engine(url, hide_parameters=True)
+
+    @event.listens_for(recovery, "connect")
+    def restricted(dbapi, _):
+        dbapi.execute("SET ROLE clipper_test_runtime")
+        dbapi.commit()
+
+    try:
+        def rebuild(expected):
+            return verify_library(recovery, wid, snapshot, frozen, tmp_path / "second", "UTC",
+                                  expected_manifest_sha256=expected)
+
+        with pytest.raises(ValueError, match="retained receipt"):
+            rebuild("0" * 64)
+        with workspace_transaction(recovery, wid) as conn:
+            assert conn.scalar(text("SELECT count(*) FROM rehearsal_receipts")) == 0
+        assert rebuild(digest) == baseline
+        with workspace_transaction(recovery, wid) as conn:
+            assert conn.scalar(text("SELECT manifest_sha256 FROM rehearsal_receipts")) == digest
+            assert conn.execute(text("SELECT remote_id, account_id FROM legacy_publications")).one() == ("0007", None)
+            assert conn.scalar(text("SELECT rights_state FROM legacy_projects")) == "unverified"
+    finally:
+        recovery.dispose()

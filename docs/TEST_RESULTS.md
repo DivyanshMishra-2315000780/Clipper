@@ -36,3 +36,7 @@ Full local suite with Chrome and temporary PostgreSQL passed 24 tests in 177.16s
 ## Rehearsal report and offline comparison
 
 Full 24-test run with the receipt passed in 177.23s. Added delta coverage and a separate reader role, then reran all 15 tenant tests in 18.00s. Both clean production builds passed. See [measurements and coverage](verification/gate-2-review.md).
+
+## Database import guard
+
+26 passed in 173.26s with the direct-insert guard. After adding reconstruction to a second database, 17 tenant tests passed in 23.37s. See [drill evidence](verification/gate-2-recovery.md).

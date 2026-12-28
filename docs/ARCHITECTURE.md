@@ -13,3 +13,5 @@ The tenant build uses tenant.html and src/tenant with generated OpenAPI read typ
 The editor archive path is an operator-only import. Project definitions, transcripts and referenced assets use a private workspace-specific object tree. PostgreSQL stores deterministic IDs and enforced source links. See [archive decision](adr/0002-frozen-library.md).
 
 A restricted operator records one rehearsal_receipts row per isolated workspace. The tenant application exposes only summary counts and timestamp via an MFA-protected owner/administrator read. The operator-only change preview checks the restored baseline and stages the candidate independently. No hosted file route or write endpoint is involved.
+
+The database guard serializes inserts targeting imported rows with the workspace receipt transaction. It excludes native accounts. Rebuilding a sealed catalog uses a fresh database and independently retained digest. This guard covers only the offline importer.

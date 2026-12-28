@@ -169,7 +169,7 @@ def _commit(engine, workspace, tables, skipped):
 
 
 def verify_library(engine: Engine, workspace: UUID, snapshot: Path, frozen_root: Path,
-                   staging: Path, zone: str) -> dict:
+                   staging: Path, zone: str, *, expected_manifest_sha256: str | None = None) -> dict:
     """Issue an immutable manifest only after two identical local imports."""
     def fingerprint():
         with snapshot.open("rb") as stream:
@@ -183,6 +183,8 @@ def verify_library(engine: Engine, workspace: UUID, snapshot: Path, frozen_root:
     first.update(version=1, workspace=str(workspace), timezone=zone, snapshot_sha256=before,
                  counts={table: len(rows) for table, rows in first["mapping"].items()})
     manifest = Archive(frozen_root, staging, workspace).metadata(first)
+    if expected_manifest_sha256 is not None and expected_manifest_sha256 != manifest["sha256"]:
+        raise ValueError("Rebuilt catalog does not match the retained receipt")
     with workspace_transaction(engine, workspace) as conn:
         previous = _lock_workspace(conn, workspace)
         if previous and previous != manifest["sha256"]:

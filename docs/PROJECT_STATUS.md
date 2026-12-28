@@ -31,3 +31,7 @@ From 9bd6549 added migration 0004, backend/tenant/{archive,library}.py and the t
 ## Gate 2 - Rehearsal review and change preview
 
 From d981722 added migration 0005, private receipts, backend/tenant/delta.py, receipt locking in snapshot.py and the read endpoint in api.py. Updated frontend/src/tenant client, generated types, UI and styles. Extended PostgreSQL fixtures, foundation and login tests and tests/browser/tenant.mjs. Only owners and administrators with MFA can view the summary. The change preview is operator-only. No cutover implemented.
+
+## Gate 2 - Import writer recovery
+
+From a1c2dc7 added 0006_import_guard.py, optional rebuild digest verification in snapshot.py and two PostgreSQL integration tests in tests/tenant/test_foundation.py. Verified blocking, independent workspaces, disconnect rollback, sealed insert rejection and catalog reconstruction into a second disposable database. No live cutover.

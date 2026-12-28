@@ -1,0 +1,5 @@
+# Serialize legacy inserts at the database boundary
+
+An application-only receipt check can be missed by a separate import client. Use an invoker-rights PostgreSQL trigger to acquire the same workspace advisory lock on each imported insert and on receipt creation. A waiter must see a committed receipt before inserting. Require READ COMMITTED for that path. Check workspace context before locking, retain RLS and use the public schema explicitly with a fixed function search path. Give the operator no UPDATE, DELETE, TRUNCATE or DDL privileges. Native accounts with null legacy IDs remain independent.
+
+A lost connection releases the transaction lock and rolls back unfinished writes. The guard protects the rehearsal catalog only. It does not freeze a live SQLite editor, elect a delivery worker or fence provider calls. Rebuild in another private database from the exact frozen copy, workspace UUID, timezone and media, with an independently retained manifest digest. A mismatched digest leaves provisional rows without a verified receipt. Stop and investigate before reusing that database.

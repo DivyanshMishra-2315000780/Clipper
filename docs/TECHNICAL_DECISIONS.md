@@ -21,3 +21,5 @@ Use a separate tenant entry point and same-origin API. Keep the legacy server pr
 Archive project definitions as allowlisted JSON and media as workspace-private objects with verified hashes. Use composite source relationships and retain unverified rights. See [archive decision](adr/0002-frozen-library.md).
 
 Use one sealed receipt per rehearsal workspace. Restrict API fields to counts and timestamp. Compare a subsequent freeze in a separate candidate tree. See [receipt decision](adr/0003-rehearsal-review.md).
+
+Enforce the rehearsal writer lock and receipt check on direct inserts as well as application calls. See [database guard and recovery decision](adr/0004-import-guard.md).
