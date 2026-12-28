@@ -29,3 +29,7 @@ The original read-only account catalog can now include opt-in publishing control
 ## Creative rollout
 
 The hosted workspace and local editor remain separate. Workspace-native editing, a freeform branching automation engine, conditional auto-selection beyond existing policies, a full multi-track editor, keyframe persistence, autosave, version comparison, transcript writeback, dynamic folder history and complete commercial reporting are outstanding. The cut monitor uses saved video with a draft cue track. Step size defaults to 1/30 second when the render frame rate is unknown. The public tracking guide follows the procedural aircraft. There is no speaker or audio enhancement demo. Prices, plan limits, checkout, legal copy and public contact or social endpoints require approved inputs. Public landing assets are original studio studies. No published customer outcomes are implied. No live deployment, screen reader certification or memory soak has occurred.
+
+## V2 local composition foundation
+
+Local timeline supports up to 120 seconds of output, 24 primary intervals, one silent B-roll insert, one title and 300 caption cues. Local FFmpeg needs libass and available script fonts. Authorization for staged or live providers remains outstanding.

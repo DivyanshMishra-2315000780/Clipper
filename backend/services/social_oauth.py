@@ -127,6 +127,8 @@ def handle_oauth_callback(platform: str, code: str, state: str) -> Dict[str, Any
         raise ValueError("Invalid or expired OAuth state token.")
 
     now = datetime.now(timezone.utc)
+    if not timedelta(0) <= now - datetime.fromisoformat(saved["created_at"]) <= timedelta(minutes=10):
+        raise ValueError("Authorization expired.")
     access_token = ""
     refresh_token = ""
     expires_in = 3600
@@ -158,6 +160,8 @@ def handle_oauth_callback(platform: str, code: str, state: str) -> Dict[str, Any
                 params={"part": "snippet", "mine": "true"},
                 headers={"Authorization": f"Bearer {access_token}"},
             )
+            if ch.status_code != 200 or len(ch.json().get("items", [])) != 1:
+                raise ValueError("A single channel identity is required.")
             if ch.status_code == 200 and ch.json().get("items"):
                 c0 = ch.json()["items"][0]
                 account_id = c0["id"]
@@ -222,6 +226,11 @@ def handle_oauth_callback(platform: str, code: str, state: str) -> Dict[str, Any
 
     expires_at = (now + timedelta(seconds=expires_in)).isoformat()
     with db_session() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if platform == "youtube":
+            slot = conn.execute("SELECT account_id FROM social_accounts WHERE platform=?", (platform,)).fetchone()
+            if not account_id or not slot or slot[0] and slot[0] != account_id:
+                raise ValueError("Use the original channel or add another in the hosted workspace.")
         conn.execute(
             """
             UPDATE social_accounts
@@ -242,11 +251,14 @@ def handle_oauth_callback(platform: str, code: str, state: str) -> Dict[str, Any
                 platform,
             ),
         )
-    log_activity("info", "oauth", f"Connected {platform} account: {account_name}")
+    log_activity("info", "oauth", f"Connected {platform} account")
     return {"platform": platform, "account_name": account_name, "status": "connected"}
 
 
 def disconnect_social_account(platform: str) -> None:
+    for key, value in list(_OAUTH_STATES.items()):
+        if value["platform"] == platform:
+            _OAUTH_STATES.pop(key, None)
     new_status = "export_only" if platform == "snapchat" else "disconnected"
     with db_session() as conn:
         conn.execute(

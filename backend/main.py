@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import mimetypes
 import uuid
+from html import escape
+from fastapi import Request
 from threading import Lock
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -52,10 +54,12 @@ from backend.services.analytics_engine import (
     record_analytics_metric,
     sync_youtube_published_metrics,
 )
+from backend.services import composition
 from backend.services.discovery_engine import list_recommendations, refresh_recommendations
 from backend.services.editing_engine import EDITING_STYLES
 from backend.services.longform_engine import generate_longform_job
 from backend.services.publishing_manager import (
+    can_execute_publish,
     authorize_publishing_session,
     emergency_stop_publishing,
     get_publishing_auth_status,
@@ -134,6 +138,8 @@ def _youtube_import_job(
 async def lifespan(app: FastAPI):
     settings.ensure_directories()
     init_db()
+    composition.initialize()
+    worker_queue.register_handler("render_composition", composition.render_job)
     worker_queue.register_handler("analyze_video", analyze_video_pipeline)
     worker_queue.register_handler("youtube_import", _youtube_import_job)
     worker_queue.register_handler("generate_shorts", generate_shorts_cycle_job)
@@ -148,6 +154,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="ClipForge AI API", version="1.0.0", lifespan=lifespan)
+app.include_router(composition.router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -161,6 +168,17 @@ app.add_middleware(
 # ---------------------------------------------------------------------------
 # System, Dashboard & Global Controls
 # ---------------------------------------------------------------------------
+@app.middleware("http")
+async def local_boundary(request: Request, call_next):
+    # This application owns a single local library. The hosted API has separate middleware.
+    origin = request.headers.get("origin")
+    local = request.url.hostname in {"localhost", "127.0.0.1", "::1", "testserver"}
+    if not local or (request.method != "OPTIONS" and origin and origin != str(request.base_url).rstrip("/")
+                     and origin not in settings.cors_origin_list):
+        return JSONResponse({"detail": "Use the local studio origin"}, status_code=403)
+    return await call_next(request)
+
+
 @app.get("/api/health")
 def health_check() -> Dict[str, Any]:
     ffmpeg_ok = False
@@ -1031,6 +1049,9 @@ def _approve_export(pub_id: str, expected: str) -> Dict[str, Any]:
             raise HTTPException(403, "External delivery requires verified rights and a destination-specific approval.")
         if row["scheduled_for"] or row["status"] != expected:
             raise HTTPException(409, "Item is scheduled or no longer eligible for this action.")
+        permitted, reason = can_execute_publish(is_manual_trigger=True)
+        if not permitted:
+            raise HTTPException(403, reason)
         changed = conn.execute(
             "UPDATE publish_queue SET status = 'approved', error_message = NULL WHERE id = ? AND status = ?",
             (pub_id, expected),
@@ -1090,12 +1111,12 @@ def oauth_callback(platform: str, code: str = Query(...), state: str = Query(...
         return HTMLResponse(
             f"<html><body style='background:#090d16;color:#f8fafc;font-family:sans-serif;padding:40px;'>"
             f"<h2>ClipForge AI — {platform.title()} Connected</h2>"
-            f"<p>Account: <strong>{res['account_name']}</strong></p>"
+            f"<p>Account: <strong>{escape(res['account_name'])}</strong></p>"
             f"<p>You may close this window and return to ClipForge AI.</p>"
             f"</body></html>"
         )
     except Exception as exc:
-        raise HTTPException(status_code=400, detail=f"OAuth callback failed: {exc}")
+        raise HTTPException(status_code=400, detail="Account authorization failed. Check the selected account and try again.") from exc
 
 
 @app.post("/api/accounts/{platform}/disconnect")

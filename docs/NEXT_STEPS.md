@@ -13,3 +13,7 @@ Operator UI and isolated deployment grants passed. Next verify managed credentia
 ## Current priority
 
 Build supervised private receipt reconciliation and a managed-key adapter under the existing upload lock. Keep test-only transport in place until an owner-approved private verification run. Complete Gate 2 issuer, retention, final freeze and staging recovery review independently. For the frontend, connect a workspace-native media catalog to the editor with versioned edit decisions and verify preview/export parity before expanding creative automation.
+
+## V2 local composition foundation
+
+Verify browser controls against saved and rendered compositions. Compare typography, timing, layering and framing. Continue the production gate checks independently of this local review.

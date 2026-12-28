@@ -35,3 +35,7 @@ Fixed stale rule and grant approval after rescheduling, missed cost estimates du
 ## Creative integration
 
 Fixed a dashboard JSX parse error, same-document Shorts navigation, stale analyzer replies, clipped comparison captions, the authorization selector label and low contrast. The WebGL program initially failed to link due to mismatched uniform precision, then produced a black texture from mismatched RGB and RGBA formats. Both faults are corrected. The test checks GL errors, forced loss and recovery. The browser fixture now loads a fresh document before injecting a sample cut and uses the analyzer's current media path after leaving the library.
+
+## V2 local composition foundation
+
+Existing reliability tests exposed stale OAuth state, local host and origin handling, and approval without an active session. Updated local main.py and social_oauth.py. The first change intercepted CORS preflight with 403. Restored the CORS handler for OPTIONS and verified the expected 400 response. Kept separate in-progress queue changes untouched.

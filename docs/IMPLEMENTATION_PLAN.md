@@ -32,3 +32,7 @@ Local operator controls, reviewed intake and the actual worker death drill passe
 Follow [the creative brief](FRONTEND_MASTER_SPEC.md) throughout development in parallel with the backend gates. Audit, references, design system, public interactive film, authentication, workspace, media, publishing, editing, reporting and visual QA are tracked separately. No visual milestone waives delivery or editorial acceptance.
 
 Creative stages 1 through 4 have a local implementation and initial verification. Stages 5 through 10 have partial integration. Preserve the separate identity boundary. Remaining priorities include hosted media and render contracts, full timeline parity, multi-device accessibility and controlled delivery sign-off. See [visual QA](VISUAL_QA_REPORT.md).
+
+## V2 local composition foundation
+
+Local composition service verified against generated test media. Continue through interactive source editing, styling, private browser evidence and isolated regression checks. Preserve the existing shorts pipeline alongside manual edits.

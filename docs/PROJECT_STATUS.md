@@ -53,3 +53,7 @@ Added reviewed asset admission, freeze-specific retention validation, handoff sa
 The [permanent frontend track](FRONTEND_MASTER_SPEC.md) is integrated with the gates. Shipped locally an original six-film demo with interactive before/after and 3D frame separation, a responsive studio shell, dashboard, library, analyzer transport, cut monitor, chapter seeking, performance summaries, local resource samples and hosted account controls. Browser verification uses loopback only. Further integration and external gates remain open.
 
 Local Gate 3 acceptance evidence includes 55 isolated Python tests and an additional final hosted browser rerun for the three-account batch planner. See [all files changed since aa0bf57](verification/CHANGESET.md). Gate 2 production handoff, Gate 3 provider verification and Gate 4 editorial acceptance remain open.
+
+## V2 local composition foundation
+
+Added backend/services/composition.py, local router and worker registration in backend/main.py, and tests/test_composition.py. Verified local save, conflict checks, poster and hover proxy, render and export. The scoped hosted editor and independent editorial review are open.
