@@ -81,6 +81,7 @@ def provision(postgres, provider):
             if w != private:
                 conn.execute(text("INSERT INTO memberships(user_id,workspace_id,role) VALUES (:u,:w,'owner')"),
                              {"u": uid, "w": w})
+        conn.execute(text("SELECT set_config('clipper.workspace_id', :w, true)"), {"w": str(wid)})
         for n in range(3):
             conn.execute(text("""INSERT INTO accounts(workspace_id, provider, external_id, label, timezone)
                         VALUES (:w,'youtube',:external,:label,'Asia/Kolkata')"""),

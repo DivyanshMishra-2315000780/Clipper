@@ -35,3 +35,7 @@ From d981722 added migration 0005, private receipts, backend/tenant/delta.py, re
 ## Gate 2 - Import writer recovery
 
 From a1c2dc7 added 0006_import_guard.py, optional rebuild digest verification in snapshot.py and two PostgreSQL integration tests in tests/tenant/test_foundation.py. Verified blocking, independent workspaces, disconnect rollback, sealed insert rejection and catalog reconstruction into a second disposable database. No live cutover.
+
+## Gate 2 - Offline writer handoff
+
+From c80cc21 added backend/tenant/handoff.py, source inventory in inventory.py and delta.py, migration 0007 and transaction context reset in backend/tenant/database.py. Updated test grants and fixtures in tests/conftest.py and tests/tenant/{test_foundation,test_login}.py. Added tests/tenant/test_handoff.py. Exercised a locked SQLite replica, PostgreSQL account insert, independent suspension, receipt comparison and rollback with synthetic inputs only. No live data switch.

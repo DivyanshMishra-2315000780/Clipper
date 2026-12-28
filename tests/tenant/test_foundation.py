@@ -119,6 +119,7 @@ def test_authenticated_accounts_api(runtime, postgres, reader):
         conn.execute(text("INSERT INTO memberships(workspace_id,user_id,role) VALUES (:w,:u,'owner')"),
                      {"w": wid, "u": uid})
         for w, name in [(wid, "A"), (wid, "B"), (wid, "C"), (other, "private")]:
+            conn.execute(text("SELECT set_config('clipper.workspace_id', :w, true)"), {"w": str(w)})
             conn.execute(text("""INSERT INTO accounts(workspace_id,provider,external_id,label,timezone)
                                VALUES (:w,'youtube',:name,:name,'UTC')"""), {"w": w, "name": name})
 

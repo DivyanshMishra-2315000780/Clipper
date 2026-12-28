@@ -20,3 +20,5 @@ Gate 2 identity callback and read-only switcher passed local checks. Real issuer
 Gate 2 includes a local sealed receipt, administrator review and an offline comparison against a subsequent freeze. Require an authorized staging environment, scoped access and verified backup before a live cutover. Writer fencing and external receipt reconciliation remain open.
 
 Gate 2 rehearsal writer exclusion and reconstruction tested locally. Live handoff still requires independent write suspension, a reviewed final delta, provider receipt reconciliation and authorized staging.
+
+The offline writer exercise now includes the final delta check, PostgreSQL epoch, persistent scratch write guard, suspension and rollback hold. Production handoff, authorized staging and live provider evidence remain open.

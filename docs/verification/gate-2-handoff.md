@@ -1,0 +1,11 @@
+# Local handoff, final delta and reconciliation evidence
+
+Use the disposable PostgreSQL configuration in [login verification](gate-2-login.md). Run `python -m pytest -q tests/tenant/test_handoff.py` for the focused exercise or use `python -m pytest -q tests/tenant` with CLIPPER_BROWSER_TESTS=1, a built tenant UI and Chrome.
+
+- First combined run stopped after two passes with SQLSTATE 42501. The account seeding helpers inserted accounts without binding workspace context. Set the workspace explicitly in test_foundation and test_login. The guard stayed enabled. All 20 tenant tests then passed in 27.27s.
+- Added durable SQLite triggers to the newly created scratch file. All 20 tests passed in 24.53s. A second writer failed while SQLite was locked. An altered source file blocked handoff. A matching freeze admitted a trial PostgreSQL insert, rolled back via a savepoint. A wrong epoch and a stale writer after suspension were rejected.
+- A published fixture stayed on hold with no evidence, the wrong provider or a shortened remote ID. It released only with a matching independent observation and intact baseline. Publishing and failed historical states stayed on hold even with a matching ID. After closing and reopening the scratch file, the guard still rejected writes on both unresolved cases. The original SQLite file was unchanged. The account probe left no destination behind.
+- Added source inventory checks. The exact snapshot reported one excluded analytics row without returning its content. An unknown table stopped the review. All 20 tenant tests passed in 25.15s including Chrome.
+- No network publishing. The observations were test inputs. The drill covers local writer exclusion and rollback handling only. Real provider receipts, authorization, remaining data dispositions, private staging and live failover are outstanding.
+
+Full run before the inventory addition passed 30 tests in 195.61s. Editor acceptance took 140.64s, story and editing 20.92s and browser 3.77s. After inventory the isolated non-media run passed 28 tests in 33.34s, including the browser in 3.88s. Both runs used source exports of c80cc21 plus the applicable handoff changes, the built tenant frontend, browser dependencies, disposable database cluster and isolated media storage. Unrelated legacy worker changes in the shared working tree were outside these runs.

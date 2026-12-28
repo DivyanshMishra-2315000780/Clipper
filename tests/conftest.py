@@ -91,6 +91,8 @@ def runtime(postgres):
                              "legacy_publication_projects TO clipper_test_runtime")
         conn.exec_driver_sql("GRANT SELECT ON login_sessions TO clipper_test_runtime")
         conn.exec_driver_sql("GRANT SELECT, INSERT ON rehearsal_receipts TO clipper_test_runtime")
+        conn.exec_driver_sql("""GRANT SELECT, INSERT, UPDATE(phase, epoch, held_at, restored_at, evidence_sha256)
+                               ON rehearsal_handoffs TO clipper_test_runtime""")
         conn.exec_driver_sql("CREATE ROLE clipper_test_identity NOLOGIN NOSUPERUSER NOBYPASSRLS")
         conn.exec_driver_sql("GRANT SELECT ON users, memberships TO clipper_test_identity")
         conn.exec_driver_sql("GRANT SELECT, INSERT, UPDATE(revoked_at, updated_at) ON login_sessions TO clipper_test_identity")

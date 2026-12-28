@@ -15,3 +15,5 @@ The editor archive path is an operator-only import. Project definitions, transcr
 A restricted operator records one rehearsal_receipts row per isolated workspace. The tenant application exposes only summary counts and timestamp via an MFA-protected owner/administrator read. The operator-only change preview checks the restored baseline and stages the candidate independently. No hosted file route or write endpoint is involved.
 
 The database guard serializes inserts targeting imported rows with the workspace receipt transaction. It excludes native accounts. Rebuilding a sealed catalog uses a fresh database and independently retained digest. This guard covers only the offline importer.
+
+The offline handoff state is local to a verified rehearsal workspace. PostgreSQL fences trial account inserts while the SQLite replica is closed to application writes. Delivery is always suspended. The hosted API cannot start, release or change a drill.

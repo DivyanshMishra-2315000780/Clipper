@@ -28,6 +28,7 @@ def restricted_transaction(engine: Engine):
         if privileged is not False:
             raise PermissionError("Use a restricted runtime role")
         conn.execute(text("SELECT set_config('clipper.workspace_id', '', true), "
+                          "set_config('clipper.rehearsal_epoch', '', true), "
                           "set_config('clipper.session_digest', '', true), set_config('clipper.login_state', '', true)"))
         yield conn
 

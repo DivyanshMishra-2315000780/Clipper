@@ -1,5 +1,4 @@
 """Compare a new offline freeze against sealed mappings without mutating either catalog."""
-from hashlib import file_digest
 from pathlib import Path
 from uuid import UUID
 
@@ -8,12 +7,8 @@ from sqlalchemy.engine import Engine
 
 from backend.tenant.archive import Archive, check_archive
 from backend.tenant.database import workspace_transaction
+from backend.tenant.inventory import inspect_inventory, snapshot_digest
 from backend.tenant.snapshot import _read_snapshot
-
-
-def _hash(snapshot: Path) -> str:
-    with snapshot.open("rb") as stream:
-        return file_digest(stream, "sha256").hexdigest()
 
 
 def preview_delta(engine: Engine, workspace: UUID, staging: Path, snapshot: Path,
@@ -29,9 +24,9 @@ def preview_delta(engine: Engine, workspace: UUID, staging: Path, snapshot: Path
         raise ValueError("A sealed rehearsal is required")
     baseline = check_archive(stage, workspace, receipt)
     archive = Archive(frozen_root, candidate, workspace)
-    fingerprint = _hash(snapshot)
+    fingerprint = snapshot_digest(snapshot)
     tables, skipped = _read_snapshot(snapshot, frozen_root / "originals", workspace, baseline["timezone"], archive)
-    if _hash(snapshot) != fingerprint:
+    if snapshot_digest(snapshot) != fingerprint:
         raise ValueError("Candidate snapshot changed")
     changes = {}
     with workspace_transaction(engine, workspace) as conn:
@@ -55,7 +50,8 @@ def preview_delta(engine: Engine, workspace: UUID, staging: Path, snapshot: Path
                 changed=sorted(k for k in prior.keys() & current.keys() if prior[k] != current[k]),
             )
     assets = tables["legacy_assets"]
-    report = dict(version=1, workspace=str(workspace), baseline_manifest=receipt,
+    inventory = inspect_inventory(snapshot, baseline) if fingerprint == baseline["snapshot_sha256"] else None
+    report = dict(version=1, workspace=str(workspace), baseline_manifest=receipt, inventory=inventory,
                   snapshot_sha256=fingerprint, snapshot_changed=fingerprint != baseline["snapshot_sha256"],
                   changes=changes, skipped_slots=skipped,
                   unassigned_history=[p["legacy_id"] for p in tables["legacy_publications"]],

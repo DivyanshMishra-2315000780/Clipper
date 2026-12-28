@@ -40,3 +40,7 @@ Full 24-test run with the receipt passed in 177.23s. Added delta coverage and a 
 ## Database import guard
 
 26 passed in 173.26s with the direct-insert guard. After adding reconstruction to a second database, 17 tenant tests passed in 23.37s. See [drill evidence](verification/gate-2-recovery.md).
+
+## Offline handoff
+
+Full suite 30 passed in 195.61s. After the final source inventory addition all 28 non-media tests passed again in 33.34s. Used c80cc21 plus the respective handoff changes in private test copies to exclude concurrent edits to the local server. The final media paths were unchanged by inventory. The first fixture failure, database recovery checks and limitations are recorded in [handoff evidence](verification/gate-2-handoff.md).

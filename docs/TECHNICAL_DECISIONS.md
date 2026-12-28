@@ -23,3 +23,5 @@ Archive project definitions as allowlisted JSON and media as workspace-private o
 Use one sealed receipt per rehearsal workspace. Restrict API fields to counts and timestamp. Compare a subsequent freeze in a separate candidate tree. See [receipt decision](adr/0003-rehearsal-review.md).
 
 Enforce the rehearsal writer lock and receipt check on direct inserts as well as application calls. See [database guard and recovery decision](adr/0004-import-guard.md).
+
+Keep the handoff test separate from live writers. Guard both the disposable SQLite copy and PostgreSQL account inserts, commit suspension first and require matching evidence to release. See [offline handoff](adr/0005-offline-handoff.md).

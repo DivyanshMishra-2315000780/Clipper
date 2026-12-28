@@ -25,3 +25,5 @@ Resolved locally the catalog gap for short and long-form project relationships. 
 Fixed the risk of silently appending a new mapping after a successful two-pass rehearsal. Subsequent runs in a sealed workspace must match the stored mappings. The change preview separately captures file-only changes even if the SQLite hash is unchanged. Direct operator writes outside the importer remain outside this guarantee.
 
 The application-only insert restriction recorded above could be bypassed by another operator client. Migration 0006 now blocks direct legacy inserts after a receipt exists and serializes competing writers in the same workspace. The guard depends on the documented restricted role grants.
+
+The new account insert guard exposed test setup that inserted native accounts without setting workspace scope. The first rerun stopped at test_authenticated_accounts_api with SQLSTATE 42501. Updated both account fixtures to select their workspace explicitly. Preserved the guard. Verified stale epochs and unresolved remote outcomes keep the writer blocked.
