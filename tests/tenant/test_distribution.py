@@ -16,35 +16,11 @@ if not os.getenv("CLIPPER_TEST_PG_BIN"):
 
 from cryptography.fernet import Fernet
 import httpx
-from sqlalchemy import create_engine, event
 
 from backend.delivery import ledger as db
 from backend.delivery.grants import Google, SCOPES, Vault, disconnect, revoke_local
 from backend.delivery.policy import Metadata, Rights, Rules, week
 from backend.delivery.workers import Worker, SafeRetry, LostLease
-
-
-@pytest.fixture(scope="module")
-def fleet(postgres, runtime):
-    with postgres.begin() as c:
-        c.exec_driver_sql("CREATE ROLE fleet NOLOGIN NOSUPERUSER NOBYPASSRLS")
-        c.exec_driver_sql("""GRANT SELECT, INSERT, UPDATE ON accounts,workspaces,oauth_grants,oauth_flows,
-            workflow_jobs,workflow_outbox,distribution_assets,deliveries,provider_capacity,account_samples TO fleet""")
-        c.exec_driver_sql(
-            "GRANT SELECT ON rehearsal_handoffs,memberships,login_sessions,account_revenue TO fleet"
-        )
-        c.exec_driver_sql("GRANT SELECT,INSERT ON workflow_events,operator_events,dependencies TO fleet")
-        c.exec_driver_sql("""INSERT INTO provider_capacity(provider,ceiling,reset_at,stopped)
-                           VALUES('youtube',100000,now()+interval '1 day',false)""")
-    engine = create_engine(postgres.url, pool_size=10, max_overflow=5, hide_parameters=True)
-
-    @event.listens_for(engine, "connect")
-    def restricted(conn, _):
-        conn.execute("SET ROLE fleet")
-        conn.commit()
-
-    yield engine
-    engine.dispose()
 
 
 class Crash(BaseException):
@@ -571,7 +547,7 @@ def test_shared_grant_and_policy(studio):
     assert s.state(jid) == "held" and not s.provider.calls
 
 
-def test_workspace_oauth_controls(studio, postgres, identity):
+def test_workspace_oauth_controls(studio, postgres, identity, operator):
     from fastapi.testclient import TestClient
     from urllib.parse import parse_qs, urlsplit
     from backend.tenant.api import create_app
@@ -621,7 +597,7 @@ def test_workspace_oauth_controls(studio, postgres, identity):
         identity=identity,
         oidc=login.config,
         transport=httpx.MockTransport(login.response),
-        distribution=s.engine,
+        distribution=operator,
         google=adapter,
     )
     url = f"/api/v1/workspaces/{s.workspace}"
@@ -778,3 +754,191 @@ def test_retry_dead_letter(studio):
                 assert row["status"] == "retry_wait" and row["run_at"] > db.clock(c)
                 db.execute(c, "UPDATE workflow_jobs SET run_at=now() WHERE id=:j", j=jid)
     assert not s.take("analysis")
+
+
+def test_reviewed_intake_and_budget(studio, tmp_path):
+    import subprocess
+    from imageio_ffmpeg import get_ffmpeg_exe
+    from backend.delivery.intake import admit
+    from pydantic import ValidationError
+
+    frozen = tmp_path / "review"
+    frozen.mkdir()
+    video = frozen / "render.mp4"
+    subprocess.run(
+        [
+            get_ffmpeg_exe(),
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=size=320x240:rate=24",
+            "-f",
+            "lavfi",
+            "-i",
+            "anullsrc",
+            "-t",
+            "1",
+            "-threads",
+            "2",
+            "-c:v",
+            "libx264",
+            "-c:a",
+            "aac",
+            str(video),
+        ],
+        check=True,
+    )
+    license_file = frozen / "license.bin"
+    license_file.write_bytes(b"isolated evidence fixture")
+    review = dict(
+        source="source",
+        reviewer="fixture",
+        workspace=str(studio.workspace),
+        render_sha256=sha256(video.read_bytes()).hexdigest(),
+        evidence_sha256=sha256(license_file.read_bytes()).hexdigest(),
+        qc_passed=True,
+        rights_confirmed=False,
+        metadata=dict(
+            title="Review",
+            description="",
+            language="en",
+            niche="test",
+            creator="fixture",
+            style="plain",
+            seconds=1,
+            score=90,
+            made_for_kids=False,
+            synthetic=True,
+            cost_micros=100,
+        ),
+        rights=dict(
+            owner="fixture",
+            evidence="test license",
+            commercial=True,
+            derivatives=True,
+            platforms=["youtube"],
+            territory="worldwide",
+            modifications=["render"],
+            expires=(datetime.now(UTC) + timedelta(days=1)).isoformat(),
+        ),
+    )
+
+    def accept():
+        (frozen / "review.json").write_text(json.dumps(review), encoding="utf-8")
+        return admit(studio.engine, studio.workspace, frozen, tmp_path / "store")
+
+    with pytest.raises(ValidationError):
+        accept()
+    review["rights_confirmed"] = True
+    review["metadata"]["seconds"] = 10
+    with pytest.raises(ValueError, match="matching"):
+        accept()
+    review["metadata"]["seconds"] = 1
+    aid = accept()
+    assert accept() == aid
+    license_file.write_bytes(b"replaced")
+    with pytest.raises(ValueError, match="changed"):
+        accept()
+    account = studio.accounts["A"]
+    with studio.tx() as c:
+        now = db.clock(c)
+        assert "Account budget exceeded" in db.route(c, account, aid, now)[1]
+        db.execute(c, """UPDATE accounts SET rules='{"daily_budget_micros": 110}' WHERE id=:a""", a=account)
+        jid = db.schedule(c, studio.workspace, account, aid, now, "test")
+        assert db.schedule(c, studio.workspace, account, aid, now, "test") == jid
+        assert db.detail(c, jid)["cost_micros"] == 100
+
+
+def _abrupt_worker(url, wid, key, receipt):
+    """Spawned only by the disposable-cluster test. Exit without cleanup after fake acceptance."""
+    from sqlalchemy import create_engine, event
+
+    assert url.host == "127.0.0.1" and url.username == "test_admin"
+    engine = create_engine(url, hide_parameters=True)
+
+    @event.listens_for(engine, "connect")
+    def restricted(conn, _):
+        conn.execute("SET ROLE fleet")
+        conn.commit()
+
+    s = Studio(engine)
+    s.workspace = wid
+    s.credentials.vault = Vault(key)
+
+    def accepted(channel, jid):
+        assert channel == "A"
+        with receipt.open("x", encoding="ascii") as stream:
+            stream.write(str(jid))
+            stream.flush()
+            os.fsync(stream.fileno())
+        os._exit(23)
+
+    s.provider.after = accepted
+    s.once()
+
+
+def test_process_death_and_real_lease_timeout(fleet, postgres, tmp_path):
+    import multiprocessing
+
+    if os.getenv("CLIPPER_BENCHMARK") != "1":
+        pytest.skip("Set CLIPPER_BENCHMARK=1 for the full 90s worker lease")
+    s = Studio(fleet)
+    key = Fernet.generate_key()
+    s.credentials.vault = Vault(key)
+    with postgres.begin() as c:
+        actor = db.one(c, "INSERT INTO users(issuer,subject) VALUES('exit',:s) RETURNING id", s=str(uuid4()))[
+            "id"
+        ]
+    s.seed(actor)
+    jid = s.batch("A")["A"]
+    receipt = tmp_path / "accepted"
+    child = multiprocessing.get_context("spawn").Process(
+        target=_abrupt_worker, args=(fleet.url, s.workspace, key, receipt)
+    )
+    child.start()
+    child.join(30)
+    if child.is_alive():
+        child.terminate()
+        child.join(5)
+        pytest.fail("Synthetic worker did not exit")
+    assert child.exitcode == 23
+    start = monotonic()
+    assert receipt.read_text(encoding="ascii") == str(jid)
+    # The replacement reads the simulated provider's separate durable receipt.
+    s.provider.accepted[jid] = (str(jid), start)
+    s.engine.dispose()
+    assert s.state(jid) == "transferring"
+    healthy = s.batch("BC")
+    s.parallel(2)
+    assert all(s.state(j) == "confirmed" for j in healthy.values())
+    while s.state(jid) == "transferring" and monotonic() - start < 105:
+        assert s.once() is None
+        sleep(0.25)
+    assert s.state(jid) == "unknown"
+    s.reconcile(jid)
+    assert s.state(jid) == "confirmed"
+    assert sorted(x[0] for x in s.provider.calls) == ["B", "C"]
+    print("Process exit observed to reconciled (s)", monotonic() - start)
+
+
+def test_emergency_stop_after_acceptance(studio):
+    s = studio
+    jid = s.batch("A")["A"]
+
+    def stop(channel, target):
+        with s.tx() as c:
+            db.execute(c, "UPDATE workspaces SET stopped=true")
+
+    s.provider.after = stop
+    s.once()
+    assert s.state(jid) == "unknown"
+    with s.tx() as c:
+        assert db.detail(c, jid)["remote_id"] == str(jid)
+    s.reconcile(jid)
+    assert s.state(jid) == "unknown" and not s.take()
+    with s.tx() as c:
+        db.execute(c, "UPDATE workspaces SET stopped=false")
+    s.reconcile(jid)
+    assert s.state(jid) == "confirmed" and len(s.provider.calls) == 1

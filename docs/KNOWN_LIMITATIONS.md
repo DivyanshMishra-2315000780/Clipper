@@ -23,3 +23,5 @@ The import guard covers restricted PostgreSQL inserts in the public schema at RE
 The offline handoff covers application DML on a new SQLite replica and native PostgreSQL account inserts in a dedicated rehearsal workspace. It does not intercept live editor writes, privileged DDL, external media mutations or remote publication. Reconciliation compares operator-supplied observations and cannot fetch or authenticate provider receipts. An unresolvable outcome stays on hold. No channel grant, upload or scheduling proof is implied.
 
 Gate 3 distribution is opt-in. YouTube account consent and metrics require credentials. Upload transport remains test-only. No managed key infrastructure, deployed SQS, licensed tenant rendering, verified live channel, production reporting or five-platform posting. See [capabilities](PROVIDER_CAPABILITIES.md).
+
+The original read-only account catalog can now include opt-in publishing controls. Recent views show up to 250 jobs and 200 assets. Offline admission requires operator review. Automatic recovery of inconclusive provider receipts, component-level license verification and autonomous recurring asset selection remain open.

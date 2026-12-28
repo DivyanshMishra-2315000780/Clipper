@@ -78,10 +78,10 @@ def enqueue(c, wid, kind, target, key, due, account=None, priority=0, status="sc
 DETAIL = """
     SELECT j.*, d.asset_id,d.grant_id,d.visibility,d.approval_hash,d.approval_until,d.rule_version,
         d.timezone,d.cost_micros,d.session_ref,d.committed_bytes,d.remote_id,d.occurrence_key,
-        a.provider,a.external_id,a.rules,a.paused,a.state,a.grant_id AS current_grant,
+        a.provider,a.external_id,a.rules,a.paused,a.state,a.timezone AS current_timezone,a.grant_id AS current_grant,
         a.rule_version AS current_version, w.stopped OR EXISTS (
             SELECT FROM rehearsal_handoffs h WHERE h.workspace_id=w.id) AS stopped,
-        coalesce(p.stopped,true) AS project_stopped, g.scopes,g.revoked_at,g.vault IS NOT NULL AS has_secret,
+        coalesce(p.stopped,true) AS project_stopped, g.scopes,g.subject,g.revoked_at,g.vault IS NOT NULL AS has_secret,
         s.fingerprint,s.metadata,s.rights,s.source_ref,s.ready,s.qc,s.expires_at,
         s.revoked_at AS license_revoked,s.size_bytes
     FROM workflow_jobs j JOIN deliveries d ON d.id=j.id JOIN accounts a ON a.id=j.account_id
@@ -106,7 +106,7 @@ def route(c, account, asset, due, cost=0):
         """SELECT a.id AS account_id,s.id AS asset_id,a.grant_id,a.grant_id AS current_grant,
         a.provider,a.external_id,a.rules,a.paused,a.state,a.timezone,a.rule_version,a.rule_version AS current_version,
         w.stopped OR EXISTS (SELECT FROM rehearsal_handoffs h WHERE h.workspace_id=w.id) AS stopped,
-        coalesce(p.stopped,true) AS project_stopped,g.scopes,g.revoked_at,g.vault IS NOT NULL AS has_secret,
+        coalesce(p.stopped,true) AS project_stopped,g.scopes,g.subject,g.revoked_at,g.vault IS NOT NULL AS has_secret,
         s.fingerprint,s.metadata,s.rights,s.source_ref,s.ready,s.qc,s.expires_at,s.revoked_at AS license_revoked
         FROM accounts a JOIN workspaces w ON w.id=a.workspace_id
         JOIN distribution_assets s ON s.workspace_id=a.workspace_id
@@ -117,6 +117,7 @@ def route(c, account, asset, due, cost=0):
     )
     if not row:
         raise ValueError("Account or asset unavailable")
+    cost = max(cost, row["metadata"].get("cost_micros", 0))
     data = dict(row, due_at=due, cost_micros=cost, visibility="private")
     return data, reasons(data, clock(c)) + collisions(c, data)
 
@@ -126,12 +127,14 @@ def schedule(c, wid, account, asset, due, key, cost=0):
     execute(c, "SELECT pg_advisory_xact_lock(hashtextextended(:w,7))", w=str(wid))
     prior = one(
         c,
-        """SELECT j.id,j.due_at,d.asset_id,d.cost_micros FROM deliveries d
+        """SELECT j.id,j.due_at,d.asset_id,d.cost_micros,s.metadata FROM deliveries d
+        JOIN distribution_assets s ON s.id=d.asset_id
         JOIN workflow_jobs j ON j.id=d.id WHERE d.account_id=:a AND d.occurrence_key=:key""",
         a=account,
         key=key,
     )
     if prior:
+        cost = max(cost, prior["metadata"].get("cost_micros", 0))
         if (asset, due, cost) != (prior["asset_id"], prior["due_at"], prior["cost_micros"]):
             raise ValueError("Occurrence key conflicts with existing delivery")
         return prior["id"]
@@ -155,7 +158,7 @@ def schedule(c, wid, account, asset, due, key, cost=0):
         tz=row["timezone"],
         version=row["rule_version"],
         g=row["grant_id"],
-        cost=cost,
+        cost=row["cost_micros"],
         digest=approval(row) if auto else None,
         expiry=row["expires_at"] if auto else None,
     )
@@ -180,6 +183,10 @@ def change(c, jid, action, actor=None, due=None):
     if state not in editable or row["session_ref"]:
         raise ValueError("Review the existing attempt before changing this delivery")
     if action == "reschedule" and due and due.utcoffset() is not None:
+        candidate = dict(row, due_at=due, timezone=row["current_timezone"])
+        conflicts = collisions(c, candidate, jid)
+        if conflicts:
+            raise ValueError(", ".join(conflicts))
         execute(
             c,
             """UPDATE workflow_jobs SET due_at=:due,run_at=:due,updated_at=now(),
@@ -194,6 +201,12 @@ def change(c, jid, action, actor=None, due=None):
         )
     elif action == "approve" and actor:
         now = clock(c)
+        row = dict(
+            row,
+            grant_id=row["current_grant"],
+            rule_version=row["current_version"],
+            timezone=row["current_timezone"],
+        )
         rule = Rules.model_validate(row["rules"])
         issues = reasons(row, now) + collisions(c, row, jid)
         if now > row["due_at"] + timedelta(minutes=rule.grace_minutes):
@@ -202,8 +215,11 @@ def change(c, jid, action, actor=None, due=None):
             raise ValueError(", ".join(issues))
         execute(
             c,
-            """UPDATE deliveries SET approval_hash=:hash,approved_by=:actor,approval_until=:expiry
-            WHERE id=:j""",
+            """UPDATE deliveries SET approval_hash=:hash,approved_by=:actor,approval_until=:expiry,
+            grant_id=:g,rule_version=:v,timezone=:tz,updated_at=now() WHERE id=:j""",
+            g=row["grant_id"],
+            v=row["rule_version"],
+            tz=row["timezone"],
             hash=approval(row),
             actor=actor,
             j=jid,

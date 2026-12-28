@@ -79,6 +79,7 @@ class Metadata(Model):
     made_for_kids: bool
     synthetic: bool
     topic: str = ""
+    cost_micros: int = Field(0, ge=0, le=10**12)
 
 
 def zone(name):
@@ -148,6 +149,7 @@ def reasons(row, now, sending=False):
             row["state"] != "connected"
             or not row["grant_id"]
             or row["grant_id"] != row["current_grant"]
+            or (row["provider"] == "youtube" and row["subject"] != row["external_id"])
             or row["revoked_at"]
             or not row["has_secret"],
             "Reconnect this account",
@@ -195,7 +197,9 @@ def reasons(row, now, sending=False):
             [
                 (due > now, "Scheduled time has not arrived"),
                 (
-                    row["attempt"] <= 1 and now > due + timedelta(minutes=rule.grace_minutes),
+                    row["status"] == "claimed"
+                    and row["attempt"] <= 1
+                    and now > due + timedelta(minutes=rule.grace_minutes),
                     "Late slot requires review",
                 ),
                 (

@@ -53,6 +53,13 @@ class Vault:
         raise Unavailable("Reconnection required")
 
 
+def require_active_workspace(c, wid):
+    # Serialize connection changes with the exclusive handoff lock.
+    execute(c, "SELECT pg_advisory_xact_lock_shared(hashtextextended(:w,0))", w=str(wid))
+    if one(c, "SELECT workspace_id FROM rehearsal_handoffs WHERE workspace_id=:w", w=wid):
+        raise Unavailable("Connections are disabled throughout the handoff drill")
+
+
 class Google:
     def __init__(self, origin, client_id, secret, vault, transport=None):
         parts = urlsplit(origin)
@@ -77,6 +84,7 @@ class Google:
             raise Busy("YouTube unavailable") from None
 
     def start(self, c, wid, actor, session, reconnect=None):
+        require_active_workspace(c, wid)
         if reconnect and not one(
             c, "SELECT id FROM accounts WHERE id=:a AND provider='youtube'", a=reconnect
         ):
@@ -183,6 +191,7 @@ class Google:
 
     def attach(self, c, wid, actor, reconnect, result):
         (channel, label, avatar), tokens, ttl, scopes = result
+        require_active_workspace(c, wid)
         execute(c, "SELECT pg_advisory_xact_lock(hashtextextended(:key,11))", key=str(wid) + channel)
         old = one(
             c,

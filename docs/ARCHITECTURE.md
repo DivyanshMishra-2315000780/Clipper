@@ -19,3 +19,5 @@ The database guard serializes inserts targeting imported rows with the workspace
 The offline handoff state is local to a verified rehearsal workspace. PostgreSQL fences trial account inserts while the SQLite replica is closed to application writes. Delivery is always suspended. The hosted API cannot start, release or change a drill.
 
 New optional distribution engine uses [account-scoped jobs and delivery](PUBLISHING_ARCHITECTURE.md), a restricted third API role, operator-managed secret wrapping and private-only simulation. The HTTP process never launches workers.
+
+The restricted distribution API uses backend/delivery/operator.sql. Registration belongs to the offline intake process with a separate archive. The browser never supplies QC flags. The account dashboard consumes typed, role-scoped operations snapshots.

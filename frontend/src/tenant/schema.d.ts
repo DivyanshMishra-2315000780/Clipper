@@ -168,6 +168,27 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Asset */
+        Asset: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Ready */
+            ready: boolean;
+            /** Qc */
+            qc: boolean;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Revoked */
+            revoked: boolean;
+        };
         /** Batch */
         Batch: {
             /** Items */
@@ -238,6 +259,79 @@ export interface components {
             due_at: string;
             /** Occurrence Key */
             occurrence_key: string;
+        };
+        /** Lane */
+        Lane: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Provider */
+            provider: string;
+            /** External Id */
+            external_id: string;
+            /** Label */
+            label: string;
+            /** State */
+            state: string;
+            /** Timezone */
+            timezone: string;
+            /** Paused */
+            paused: boolean;
+            rules: components["schemas"]["Rules"];
+            /** Rule Version */
+            rule_version: number;
+            /** Error Code */
+            error_code: string | null;
+            /** Last Sync */
+            last_sync: string | null;
+            /** Blocked Until */
+            blocked_until: string | null;
+            /** Avatar */
+            avatar: string | null;
+            /** Scopes */
+            scopes: string[] | null;
+            /** Expires At */
+            expires_at: string | null;
+            /** Subject */
+            subject: string | null;
+            /** Provider Stopped */
+            provider_stopped: boolean;
+            /** Next Due */
+            next_due: string | null;
+            /** Pending */
+            pending: number;
+            /** Week */
+            week: string[];
+        };
+        /** Operations */
+        Operations: {
+            /**
+             * Now
+             * Format: date-time
+             */
+            now: string;
+            /** Timezone */
+            timezone: string;
+            /** Stopped */
+            stopped: boolean;
+            /** Drill */
+            drill: boolean;
+            /** Google */
+            google: boolean;
+            /** External Transfer */
+            external_transfer: boolean;
+            /** Accounts */
+            accounts: components["schemas"]["Lane"][];
+            /** Assets */
+            assets: components["schemas"]["Asset"][];
+            /** Jobs */
+            jobs: components["schemas"]["Task"][];
+            /** Stats */
+            stats: {
+                [key: string]: number;
+            };
         };
         /** Rehearsal */
         Rehearsal: {
@@ -378,6 +472,42 @@ export interface components {
              */
             require_commercial: boolean;
         };
+        /** Task */
+        Task: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Account Id */
+            account_id: string | null;
+            /** Kind */
+            kind: string;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /**
+             * Run At
+             * Format: date-time
+             */
+            run_at: string;
+            /** Status */
+            status: string;
+            /** Progress */
+            progress: number;
+            /** Attempt */
+            attempt: number;
+            /** Reason */
+            reason: string | null;
+            /** Remote Id */
+            remote_id: string | null;
+            /** Actual Visibility */
+            actual_visibility: string | null;
+            /** Title */
+            title: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -434,7 +564,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["Operations"];
                 };
             };
             /** @description Validation Error */

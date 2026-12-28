@@ -97,7 +97,7 @@ def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | N
         response.headers["Referrer-Policy"] = "no-referrer" if request.url.path.startswith(("/auth/", "/connections/")) else "same-origin"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+            "default-src 'self'; img-src 'self' https://yt3.ggpht.com https://yt3.googleusercontent.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
         )
         return response
 

@@ -27,3 +27,5 @@ Enforce the rehearsal writer lock and receipt check on direct inserts as well as
 Keep the handoff test separate from live writers. Guard both the disposable SQLite copy and PostgreSQL account inserts, commit suspension first and require matching evidence to release. See [offline handoff](adr/0005-offline-handoff.md).
 
 Use the [distribution boundary](adr/0006-delivery.md) for tenant scheduling. No fallback to platform-only SQLite grants or ambiguous history.
+
+Admission runs offline using a separate role. The review receipt binds the render, evidence and workspace. The operator API cannot attest QC. Serialize channel connection changes against the handoff lock.

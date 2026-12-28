@@ -162,7 +162,7 @@ def test_recovery_and_mfa(flow, postgres):
 
 
 @pytest.mark.skipif(os.getenv("CLIPPER_BROWSER_TESTS") != "1", reason="Enable built UI and Chrome tests explicitly")
-def test_browser_sign_in_and_access_changes(runtime, postgres, identity, reader, tmp_path):
+def test_browser_sign_in_and_access_changes(runtime, postgres, identity, reader, fleet, operator, tmp_path):
     import socket
     import subprocess
     import threading
@@ -196,7 +196,26 @@ def test_browser_sign_in_and_access_changes(runtime, postgres, identity, reader,
         db.execute("""INSERT INTO videos(id,title,filename,file_path,created_at,updated_at)
                       VALUES ('private-id','private-title','unknown.mp4','missing.mp4',?,?)""", (stamp, stamp))
     verify_library(runtime, wid, snapshot, frozen, tmp_path / "stage", "Asia/Kolkata")
-    app = create_app(reader, identity=identity, oidc=provider.config,
+    from cryptography.fernet import Fernet
+    from backend.delivery import ledger
+    from backend.delivery.grants import Google, SCOPES, Vault
+    from backend.delivery.policy import Metadata, Rights
+    from backend.tenant.database import workspace_transaction
+
+    adapter = Google(origin, "test-client", "test-only", Vault(Fernet.generate_key()), httpx.MockTransport(provider.response))
+    with workspace_transaction(fleet, wid) as c:
+        actor = c.scalar(text("SELECT user_id FROM memberships WHERE workspace_id=:w"), {"w":wid})
+        accounts = c.execute(text("SELECT id,external_id,label FROM accounts")).all()
+        for a in accounts:
+            adapter.attach(c,wid,actor,a.id,((a.external_id,a.label,None),{"access":"fixture","refresh":"unused"},3600,list(SCOPES)))
+        c.execute(text("UPDATE accounts SET paused=false"))
+        ledger.register_asset(c,wid,"test",sha256(b"offline").hexdigest(),7,
+            Metadata(title="Studio fixture",description="",creator="lab",seconds=30,language="en",
+                     style="test",niche="tutorial",score=99,made_for_kids=False,synthetic=False),
+            Rights(owner="fixture",evidence="offline",commercial=True,derivatives=True,platforms=["youtube"],
+                   territory="worldwide",expires=ledger.clock(c)+timedelta(days=3),modifications=[]),
+            ready=True,qc=True)
+    app = create_app(reader, identity=identity, oidc=provider.config, distribution=operator,
                      transport=httpx.MockTransport(provider.response), frontend=root / "frontend/dist-tenant")
 
     @app.get("/fixture/authorize")

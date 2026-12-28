@@ -49,9 +49,9 @@ def sync_handler(worker):
             valid(c, job)
             destination = one(
                 c,
-                """SELECT a.grant_id,a.external_id FROM accounts a JOIN workspaces w
+                """SELECT a.grant_id,a.external_id FROM accounts a JOIN oauth_grants g ON g.id=a.grant_id AND g.subject=a.external_id JOIN workspaces w
                 ON a.workspace_id=w.id WHERE a.id=:a AND a.provider='youtube' AND a.state='connected'
-                AND NOT w.stopped AND NOT a.paused""",
+                AND NOT w.stopped AND NOT a.paused AND NOT EXISTS (SELECT FROM rehearsal_handoffs)""",
                 a=job["account_id"],
             )
             if not destination:

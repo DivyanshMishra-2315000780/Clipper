@@ -29,3 +29,5 @@ The application-only insert restriction recorded above could be bypassed by anot
 The new account insert guard exposed test setup that inserted native accounts without setting workspace scope. The first rerun stopped at test_authenticated_accounts_api with SQLSTATE 42501. Updated both account fixtures to select their workspace explicitly. Preserved the guard. Verified stale epochs and unresolved remote outcomes keep the writer blocked.
 
 Tenant delivery checks prevent early dispatch, overwrite on reconnect, stale lease updates and automatic re-upload of uncertain transfers. Legacy clients still select by platform. Keep them disconnected from tenant publishing.
+
+Fixed stale rule and grant approval after rescheduling, missed cost estimates during scheduling, and a reconnect gap during handoff. Corrected generated header casing and quiet-hour tuple handling after the first TypeScript build failed. Updated the stale read-only label.

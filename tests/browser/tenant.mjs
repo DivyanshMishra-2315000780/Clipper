@@ -32,6 +32,35 @@ try {
   await login();
   await button(/Channel 2/).click();
   await page.getByRole('heading', { name: 'Channel 2' }).waitFor();
+  const timings=[];
+  for(let n=0;n<15;n++){
+    const start=performance.now();
+    assert.equal((await page.request.get(origin+'/api/v1/workspaces/'+wid+'/operations')).status(),200);
+    timings.push(performance.now()-start);
+  }
+  console.error('Operations GET timings (ms)',JSON.stringify(timings));
+  await button('Resume workspace').click();
+  await button('Emergency stop').waitFor();
+  assert.equal(await page.locator('.lane').count(),3);
+  await button('Rules').click();
+  await page.locator('input[name="niches"]').fill('tutorial');
+  await button('Save rules').click();
+  await page.getByText('Rules saved.').waitFor();
+  await button('Schedule').click();
+  await page.getByLabel('Verified render').selectOption({label:'Studio fixture'});
+  await button('Check eligibility').click();
+  await page.getByText('Eligible for a private queue entry.').waitFor();
+  await button('Queue private').click();
+  await button('Approve private').waitFor();
+  await button('Approve private').click();
+  await page.getByText('scheduled',{exact:true}).waitFor();
+  await button('Pause account').click();
+  await button('Resume account').waitFor();
+  await button('Emergency stop').click();
+  await button('Resume workspace').waitFor();
+  await button('Monitoring').click();
+  await page.getByText('Oldest due (s)').waitFor();
+  await button('Calendar').click();
   const review = page.locator('summary').filter({ hasText: 'Migration rehearsal' });
   await review.click();
   const receipt = await page.request.get(origin + '/api/v1/workspaces/' + wid + '/rehearsal');
@@ -48,9 +77,13 @@ try {
   await page.screenshot({ path: path.join(dir, 'mobile.png'), fullPage: true });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   const picker = page.getByRole('combobox', { name: 'Workspace' });
+  await button('Cancel').click();
+  await button('History').click();
+  await page.getByText('cancelled',{exact:true}).waitFor();
   await picker.selectOption(other);
   await page.getByText(/No destinations/).waitFor();
   assert.equal(await review.count(), 0);
+  assert.equal(await page.locator('.delivery').count(),0);
   assert.equal(await page.locator('button.row').count(), 0);
   await picker.selectOption(wid);
   await button(/Channel 0/).waitFor();
@@ -64,6 +97,7 @@ try {
   await page.getByText('Account access denied').waitFor();
   assert.equal(await page.locator('button.row').count(), 0);
   assert.equal(await review.count(), 0);
+  assert.equal(await page.locator('.delivery').count(),0);
   await button('Sign out').click();
   await button('Continue to sign in').waitFor();
   assert.equal((await page.request.get(origin + '/api/v1/workspaces')).status(), 401);

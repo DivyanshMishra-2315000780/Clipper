@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider, useInfiniteQuery, useQuery } from '@t
 import { AlertCircle, ArrowRight, Building2, Check, ChevronRight, CirclePause, Globe, KeyRound,
   LogOut, Moon, RefreshCw, Scissors, ShieldCheck, Sun, Tv, Youtube } from 'lucide-react';
 import { accounts, ApiError, Destination, rehearsal, Workspace, workspaces } from './client';
+import Distribution from './Distribution';
 import './tenant.css';
 
 const cache = new QueryClient({
@@ -49,7 +50,7 @@ function Icon({ account }: { account: Destination }) {
     ? <Youtube aria-label="YouTube" size={22}/> : <Tv aria-label={account.provider} size={20}/>}</span>;
 }
 
-function AccountDetails({ account }: { account: Destination }) {
+function AccountDetails({ account, controls }: { account: Destination; controls: boolean }) {
   return <section className="panel details" aria-live="polite">
     <div className="identity">
       <Icon account={account}/>
@@ -64,8 +65,8 @@ function AccountDetails({ account }: { account: Destination }) {
       <div><dt>Account schedule</dt><dd><CirclePause/>{account.paused ? 'Paused' : 'Not paused'}</dd></div>
     </dl>
     <div className="note"><ShieldCheck size={20}/>
-      <p>Read-only access. {account.state !== 'connected' && 'An administrator must reconnect this account before use. '}
-      Publishing is unavailable in this workspace.</p>
+      <p>{!controls && 'Read-only access. '}{account.state !== 'connected' && 'An administrator must reconnect this account before use. '}
+      Live publishing is disabled.</p>
     </div>
   </section>;
 }
@@ -127,9 +128,10 @@ function Catalog({ workspace, expire }: { workspace: Workspace; expire: () => vo
   if (error && !result.isFetchNextPageError) return <Offline refresh={() => result.refetch()}/>;
   const items = result.data?.pages.flatMap(p => p.items) || [];
   const active = items.find(a => a.id === selected) || items[0];
+  const controls = workspace.distribution && <Distribution workspace={workspace} selected={active?.id} expire={expire}/>;
   const report = ['owner', 'administrator'].includes(workspace.role)
     ? <Rehearsal wid={workspace.id} expire={expire}/> : null;
-  if (!active) return <><section className="panel empty"><Tv/> No destinations in this workspace yet.</section>{report}</>;
+  if (!active) return <><section className="panel empty"><Tv/> No destinations in this workspace yet.</section>{controls}{report}</>;
   return <><div className="catalog">
     <section className="panel list">
       <div className="list-title"><h2>Destinations</h2>
@@ -147,8 +149,8 @@ function Catalog({ workspace, expire }: { workspace: Workspace; expire: () => vo
         {result.isFetchingNextPage ? 'Loading…' : result.isFetchNextPageError ? 'Retry page' : 'Load more'}
       </button>}
     </section>
-    <AccountDetails account={active}/>
-  </div>{report}</>;
+    <AccountDetails account={active} controls={workspace.distribution}/>
+  </div>{controls}{report}</>;
 }
 
 function WorkspaceScreen() {
@@ -191,11 +193,13 @@ function WorkspaceScreen() {
     {signedOut ? <SignIn wid={wid}/> : <main className="wrap content">
       {query.isPending ? <p role="status">Checking access…</p> :
         query.isError ? <Offline refresh={() => query.refetch()}/> :
-        !wid && rows.length ? <Navigate replace to={'/workspaces/' + rows[0].id}/> :
+        !wid && rows.length ? <Navigate replace to={'/workspaces/' + rows[0].id + (location.search === '?connection=denied' ? location.search : '')}/> :
         !active ? <div role="alert" className="panel empty">You don’t have access to this workspace.</div> :
         <>
           <span className="overline">{active.name} / {active.role}</span>
           <h1>Accounts</h1>
+          {new URLSearchParams(location.search).get('connection')==='denied' &&
+            <p role="alert">Channel authorization failed. Check consent and channel identity.</p>}
           <Catalog key={active.id} workspace={active} expire={query.refetch}/>
         </>}
     </main>}

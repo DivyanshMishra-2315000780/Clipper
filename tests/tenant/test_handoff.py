@@ -48,6 +48,18 @@ def test_handoff_and_recovery_hold(runtime, tmp_path, outcome):
     assert inventory["excluded_counts"]["analytics_metrics"] == 1
     assert inventory["source_counts"]["publish_queue"] == 1
     assert "private-value" not in str(inventory)
+    from backend.tenant.inventory import review_exclusions
+    review = dict(workspace=str(wid), snapshot_sha256=report["snapshot_sha256"], tables={})
+    with pytest.raises(ValueError, match="every"):
+        review_exclusions(source, report, review)
+    review["tables"] = {name: dict(count=count, action="retain_offline", reviewer="fixture", policy_ref="test")
+                        for name, count in inventory["excluded_counts"].items() if count}
+    assert review_exclusions(source, report, review)["transfer_authorized"] is False
+    review["tables"]["analytics_metrics"]["count"] = 2
+    with pytest.raises(ValueError, match="analytics_metrics"):
+        review_exclusions(source, report, review)
+    with pytest.raises(ValueError, match="freeze"):
+        review_exclusions(source, report, dict(review, workspace=str(uuid4())))
     unknown = tmp_path / "unexpected.db"
     unknown.write_bytes(original)
     with closing(sqlite3.connect(unknown)) as db, db:
@@ -70,6 +82,9 @@ def test_handoff_and_recovery_hold(runtime, tmp_path, outcome):
         media.write_bytes(b"isolated fixture")
         epoch = start_drill(runtime, wid, stage, replica, frozen, candidate)
         assert state() == ("postgres", True)
+        from backend.delivery.grants import require_active_workspace, Unavailable
+        with workspace_transaction(runtime, wid) as conn, pytest.raises(Unavailable):
+            require_active_workspace(conn, wid)
         with pytest.raises(ValueError, match="already started"):
             start_drill(runtime, wid, stage, replica, frozen, candidate)
         probe_writer(runtime, wid, epoch)

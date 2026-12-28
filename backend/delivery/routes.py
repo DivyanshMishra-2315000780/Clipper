@@ -24,6 +24,66 @@ VIEW = PUBLISH | {"analyst", "editor"}
 ROOT = "/api/v1/workspaces/{wid}"
 
 
+class Lane(Model):
+    id: UUID
+    provider: str
+    external_id: str
+    label: str
+    state: str
+    timezone: str
+    paused: bool
+    rules: Rules
+    rule_version: int
+    error_code: str | None
+    last_sync: AwareDatetime | None
+    blocked_until: AwareDatetime | None
+    avatar: str | None
+    scopes: list[str] | None
+    expires_at: AwareDatetime | None
+    subject: str | None
+    provider_stopped: bool
+    next_due: AwareDatetime | None
+    pending: int
+    week: list[AwareDatetime]
+
+
+class Task(Model):
+    id: UUID
+    account_id: UUID | None
+    kind: str
+    due_at: AwareDatetime
+    run_at: AwareDatetime
+    status: str
+    progress: int
+    attempt: int
+    reason: str | None
+    remote_id: str | None
+    actual_visibility: str | None
+    title: str | None
+
+
+class Asset(Model):
+    id: UUID
+    title: str
+    ready: bool
+    qc: bool
+    expires_at: AwareDatetime
+    revoked: bool
+
+
+class Operations(Model):
+    now: AwareDatetime
+    timezone: str
+    stopped: bool
+    drill: bool
+    google: bool
+    external_transfer: bool
+    accounts: list[Lane]
+    assets: list[Asset]
+    jobs: list[Task]
+    stats: dict[str, float]
+
+
 class Configuration(Model):
     timezone: str
     rules: Rules
@@ -108,7 +168,7 @@ def router(engine, origin, google, access):
             return result
 
     @routes.get(ROOT + "/operations")
-    def operations(request: Request, wid: UUID):
+    def operations(request: Request, wid: UUID) -> Operations:
         with tx(wid) as c:
             access(c, request, wid, VIEW)
             now = db.clock(c)
@@ -169,7 +229,7 @@ def router(engine, origin, google, access):
                 assets=assets,
                 jobs=jobs,
                 stats=stats,
-                google=bool(google),
+                google=bool(google) and not workspace["drill"],
                 external_transfer=False,
                 now=now,
             )
@@ -185,7 +245,7 @@ def router(engine, origin, google, access):
                 url = google.start(
                     c, wid, user.user_id, bind_session(c, request.cookies.get(COOKIE)), reconnect
                 )
-            except ValueError:
+            except (ValueError, Unavailable):
                 raise HTTPException(404, "Channel unavailable") from None
             return RedirectResponse(url, 303)
 
@@ -281,6 +341,10 @@ def router(engine, origin, google, access):
 
         def apply(c, actor):
             target = body.target
+            if act not in {"pause", "stop", "cancel", "revoke", "disconnect"} and db.one(
+                c, "SELECT workspace_id FROM rehearsal_handoffs WHERE workspace_id=:w", w=wid
+            ):
+                raise ValueError("Delivery is suspended for this rehearsal")
             if act in {"stop", "restart"}:
                 db.execute(
                     c,

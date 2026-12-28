@@ -48,3 +48,5 @@ Full suite 30 passed in 195.61s. After the final source inventory addition all 2
 ## Gate 3 local distribution
 
 Reproduced aa0bf57 on a clean source export, 30 passed in 355.38s including real model editing 270.78s, story checks 38.29s and Chrome 5.91s. Installed missing psutil for measurement. First independent benchmark passed in 135.19s. 40 other tenant tests passed in 48.54s including OAuth, quota, crash, browser and FFmpeg. See [benchmark](CONCURRENCY_TEST_REPORT.md).
+
+Isolated source export from c390904 plus the listed operator changes passed 52 tests in 235.06s across tests/tenant, test_analytics and test_local_boundaries. Both clean production frontend builds passed. Chrome exercised login, rule updates, private queue entry, stops, mobile theme, cancellation, workspace isolation, expiry, demotion and logout. The sample of 15 operations requests took 9.40 to 34.20 ms. Chrome test duration 4.48s.

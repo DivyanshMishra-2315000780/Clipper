@@ -91,7 +91,7 @@ def start_drill(engine: Engine, workspace: UUID, staging: Path, replica: Replica
         digest = _lock_workspace(conn, workspace)
         if digest != preview["baseline_manifest"]:
             raise ValueError("Baseline changed")
-        if conn.scalar(text("SELECT EXISTS (SELECT FROM accounts WHERE legacy_id IS NULL)")):
+        if conn.scalar(text("SELECT EXISTS (SELECT FROM accounts WHERE legacy_id IS NULL OR grant_id IS NOT NULL)")):
             raise ValueError("Use an isolated rehearsal workspace")
         epoch = conn.scalar(text("""INSERT INTO rehearsal_handoffs(workspace_id, phase, delta_sha256)
             VALUES (:w, 'postgres', :digest) ON CONFLICT DO NOTHING RETURNING epoch"""),
@@ -138,7 +138,7 @@ def restore_drill(engine: Engine, workspace: UUID, staging: Path, observations: 
         if conn.scalar(text("SELECT phase FROM rehearsal_handoffs WHERE workspace_id=:w"),
                        {"w": workspace}) != "reconciling":
             raise ValueError("Suspend the writer before rollback")
-        if conn.scalar(text("SELECT EXISTS (SELECT FROM accounts WHERE legacy_id IS NULL)")):
+        if conn.scalar(text("SELECT EXISTS (SELECT FROM accounts WHERE legacy_id IS NULL OR grant_id IS NOT NULL)")):
             raise ValueError("Reconcile new account writes before rollback")
         rows = conn.execute(text("""SELECT id, legacy_id, provider, remote_id, historical_status
                                     FROM legacy_publications ORDER BY legacy_id""")).all()

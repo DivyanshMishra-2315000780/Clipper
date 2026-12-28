@@ -81,3 +81,25 @@ input { min-width: 0; background: var(--base) }
 .rehearsal p { margin-top: 12px }
 .rehearsal dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 36px; margin: 16px 0 0 }
 .rehearsal dd { font-variant-numeric: tabular-nums }
+
+.delivery-panel { margin-top: 24px; padding: clamp(16px, 3vw, 32px); overflow-wrap: anywhere; display: grid; gap: 16px }
+.delivery-panel > *, .delivery-panel label, .delivery-panel input, .delivery-panel select { min-width: 0; max-width: 100% }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center }
+.actions button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: var(--active) }
+.stop { background: #7b2634; color: white }
+.stop:hover:not(:disabled) { background: #902638 }
+.health { padding: 16px; background: var(--soft); border-radius: 10px }
+.health img { border-radius: 50%; vertical-align: middle; margin-right: 10px }
+.lanes, .settings-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)); gap: 16px }
+.lane { padding: 18px; border: 1px solid var(--line); border-radius: 12px; min-width: 0 }
+.lane p, .lane details { margin-top: 10px }
+.lane summary { color: var(--accent); cursor: pointer }
+.delivery { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px }
+.delivery .actions { margin-top: 10px }
+.delivery progress { accent-color: var(--accent); max-width: 75% }
+.settings-grid > label { display: grid; gap: 6px; align-content: start; font-size: 14px }
+.settings-grid > label::first-letter { text-transform: uppercase }
+.settings-grid fieldset { border: 1px solid var(--line); border-radius: 10px; min-width: 0 }
+.settings-grid fieldset label { display: inline-flex; margin: 4px; align-items: center; font-size: 13px }
+.wide { grid-column: 1/-1 }
+.wide p { margin-bottom: 14px }

@@ -43,3 +43,7 @@ From c80cc21 added backend/tenant/handoff.py, source inventory in inventory.py a
 ## Gate 3 distribution engine
 
 From aa0bf57 added backend/delivery, tenant API and factory configuration, migration 0008, generated TypeScript contracts, tests/tenant/test_distribution.py and Gate 3 documents. PostgreSQL distribution workers, policy checks and private test transport verified locally. See [status](GATE_3_IMPLEMENTATION.md). No live transfer or tenant cutover.
+
+## Gate 2 and 3 operator integration
+
+Added reviewed asset admission, freeze-specific retention validation, handoff safeguards, scoped API permissions, typed operations, calendar, rules, history and stop controls. See [deployment](DEPLOYMENT_REQUIREMENTS.md). Locally verified with private fixtures only.

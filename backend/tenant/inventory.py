@@ -46,3 +46,24 @@ def inspect_inventory(snapshot: Path, manifest: dict) -> dict:
     if any(counts[key] != value for key, value in expected.items()):
         raise ValueError("Source rows do not reconcile with sealed archive")
     return {"source_counts": expected, "excluded_counts": {k: v for k, v in counts.items() if k in EXCLUDED}}
+
+
+def review_exclusions(snapshot: Path, manifest: dict, decisions: dict) -> dict:
+    """Validate an operator's retention record without authorizing a migration or deleting data."""
+    inventory = inspect_inventory(snapshot, manifest)
+    counts = {k: v for k, v in inventory["excluded_counts"].items() if v}
+    if (decisions.get("workspace") != manifest["workspace"]
+            or decisions.get("snapshot_sha256") != manifest["snapshot_sha256"]):
+        raise ValueError("Retention record does not match this workspace and freeze")
+    rows = decisions.get("tables")
+    if not isinstance(rows, dict) or set(rows) != set(counts):
+        raise ValueError("Review every nonempty excluded table")
+    for table, count in counts.items():
+        row = rows[table]
+        if (not isinstance(row, dict) or type(row.get("count")) is not int or row["count"] != count
+                or row.get("action") != "retain_offline"
+                or set(row) != {"count", "action", "reviewer", "policy_ref"}
+                or not all(isinstance(row[k], str) and row[k].strip() for k in ("reviewer", "policy_ref"))):
+            raise ValueError("Record an offline retention decision for " + table)
+    return dict(workspace=manifest["workspace"], snapshot_sha256=manifest["snapshot_sha256"],
+                retained_counts=counts, transfer_authorized=False)

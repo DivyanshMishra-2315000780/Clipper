@@ -24,3 +24,5 @@ Gate 2 rehearsal writer exclusion and reconstruction tested locally. Live handof
 The offline writer exercise now includes the final delta check, PostgreSQL epoch, persistent scratch write guard, suspension and rollback hold. Production handoff, authorized staging and live provider evidence remain open.
 
 Gate 3 local engine and synthetic concurrency matrix passed. Operator UI, hosted verification and three independently authorized private trials remain separate checks.
+
+Local operator controls, reviewed intake and the actual worker death drill passed. Keep external release gated on authorized staging and private provider verification.

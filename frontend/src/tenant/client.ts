@@ -8,7 +8,7 @@ export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
 
-const client = createClient<paths>({ cache: 'no-store', credentials: 'same-origin' });
+export const client = createClient<paths>({ cache: 'no-store', credentials: 'same-origin' });
 client.use({
   async onResponse({ response }) {
     if (!response.ok) {
