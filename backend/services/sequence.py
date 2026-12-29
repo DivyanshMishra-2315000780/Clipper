@@ -1,10 +1,13 @@
 """Validated source timeline v2. All ranges are half-open integer milliseconds."""
 
 from __future__ import annotations
-import math
-from typing import Literal
+import hashlib
+import json
+from typing import Literal, TYPE_CHECKING
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from backend.services.composition import Composition, SIZES
+
+if TYPE_CHECKING:
+    from backend.services.composition import Composition
 
 
 class Strict(BaseModel):
@@ -167,6 +170,12 @@ class Sequence(Strict):
     saturation: float = Field(default=1, ge=0, le=2)
     normalize: bool = False
     limit: bool = True
+
+    def decision_digest(self):
+        payload = json.dumps(
+            self.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode()
+        return hashlib.sha256(payload).hexdigest()
 
     @property
     def duration(self):

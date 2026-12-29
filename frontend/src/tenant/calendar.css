@@ -17,6 +17,47 @@
   margin-block: 18px;
   min-width: 0;
 }
+.app .cal-preview {
+  background: var(--panel);
+  color: var(--ink);
+  width: min(440px, 94vw);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+.app .cal-preview::backdrop {
+  background: #04050bad;
+}
+.app .cal-preview h3 {
+  margin: 8px 0;
+}
+.app .cal-preview small,
+.app .cal-preview p {
+  color: var(--sub);
+}
+.app .cal-preview label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 16px 0;
+}
+.app .cal-preview select {
+  width: 100%;
+  min-width: 0;
+}
+.app .cal-preview .actions {
+  margin: 16px 0 0;
+  flex-wrap: wrap;
+}
+.app .calendar-board .cal-move {
+  width: 100%;
+  font-size: 12px;
+  padding: 5px;
+  margin-top: 6px;
+  background: var(--panel);
+  border-radius: 6px;
+}
 .app .cal-keys {
   display: flex;
   gap: 8px;

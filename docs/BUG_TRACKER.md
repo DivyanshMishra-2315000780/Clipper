@@ -55,3 +55,7 @@ Fixed stale estimated caption intervals, missing-probability fallback, color-mat
 ## 2026-12-29 · V3 media and verification follow-up
 
 Resolved excessive full-frame blending on portrait fills and an off-by-one manual frame step. Added explicit multiline bounds and rechecked font output. Long waveform peaks now spool to disk in variable-sized tiles. Replayed an interrupted screen capture after an anomalous clock jump and verified the replacement duration.
+
+## 2026-12-29 · V3 review, revision comparison and offline intake
+
+A stricter admission schema exposed a removed json import used by FFprobe. Restored it and reran both intake tests. Original source drift with identical length and modification time is now detected at review. A browser test reused the prior player instead of reloading the same hash route. The revised test reloads explicitly. The comparison modal inherited drawer dimensions and overflowed. Scoped the dialog sizing and repeated the desktop and narrow tests successfully.

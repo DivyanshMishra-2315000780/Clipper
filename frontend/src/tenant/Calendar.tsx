@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import type { components } from './schema';
 type Operations = components['schemas']['Operations'];
 type Command = components['schemas']['Command'];
@@ -28,6 +28,14 @@ export default function Calendar({
   write: boolean;
   send: (cmd: Command) => void;
 }) {
+  const preview = useRef<HTMLDialogElement>(null);
+  const [move, setMove] = useState<{
+    workspace: string;
+    account: string;
+    job: string;
+    from: string;
+    to: string;
+  }>();
   const start = new Date(first + 'T12:00:00Z');
   const month = period === 'Month',
     day = period === 'Day';
@@ -63,6 +71,28 @@ export default function Calendar({
     write &&
     j.kind === 'publish' &&
     ['draft', 'awaiting_approval', 'scheduled', 'held', 'retry_wait'].includes(j.status);
+  type Channel = (typeof channels)[number];
+  function propose(a: Channel, id: string, to = '') {
+    const job = a.entries.find((j) => j.id === id);
+    if (!job || !eligible(job) || (to && !a.week.includes(to))) return;
+    setMove({ workspace: wid, account: a.id, job: id, from: job.due_at, to });
+    preview.current?.showModal();
+  }
+  const account = channels.find((a) => a.id === move?.account && wid === move?.workspace);
+  const job = account?.entries.find((j) => j.id === move?.job && j.due_at === move?.from && eligible(j));
+  const timeLabel = (t: string) =>
+    new Date(t).toLocaleString('en-GB', {
+      timeZone: account?.timezone,
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZoneName: 'shortOffset',
+    });
+  const conflict = (t: string) =>
+    account?.entries.some((j) => j.kind === 'publish' && Date.parse(j.due_at) === Date.parse(t));
+  const canMove = !!(account && job && move?.to && account.week.includes(move.to) && !conflict(move.to));
   return (
     <section className="calendar-board" aria-label={period + ' schedule'}>
       <div className="actions">
@@ -89,6 +119,55 @@ export default function Calendar({
           </span>
         ))}
       </div>
+      <dialog
+        className="cal-preview"
+        ref={preview}
+        aria-label="Move publication"
+        onClose={() => setMove(undefined)}
+      >
+        {account && job && move ? (
+          <>
+            <small>
+              {account.label || account.external_id} · {account.timezone}
+            </small>
+            <h3>{job.title || job.kind}</h3>
+            <p>Current time · {timeLabel(job.due_at)}</p>
+            <label>
+              New channel slot
+              <select value={move.to} onChange={(ev) => setMove({ ...move, to: ev.target.value })}>
+                <option value="">Choose a time</option>
+                {account.week.map((t) => (
+                  <option key={t} value={t} disabled={conflict(t)}>
+                    {timeLabel(t)}
+                    {conflict(t) ? ' · In use' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p role="status">
+              {move.to && !canMove
+                ? 'Slot unavailable. Choose another time.'
+                : 'Moving sends this item back for approval. Channel rules are checked again.'}
+            </p>
+          </>
+        ) : (
+          <p role="status">Schedule changed. Reopen the calendar to choose another time.</p>
+        )}
+        <div className="actions">
+          <button onClick={() => preview.current?.close()}>Cancel move</button>
+          <button
+            className="primary"
+            disabled={!canMove}
+            onClick={() => {
+              if (!canMove || !job || !move) return;
+              preview.current?.close();
+              send({ action: 'reschedule', target: job.id, due_at: move.to });
+            }}
+          >
+            Request approval
+          </button>
+        </div>
+      </dialog>
       <div className="cal-scroll">
         {month ? (
           <div className="cal-month">
@@ -189,6 +268,17 @@ export default function Calendar({
                             {j.attempt > 1 && <small>Attempt {j.attempt}</small>}
                             {j.reason && <small>{j.reason}</small>}
                             {j.progress > 0 && <progress max={100} value={j.progress} />}
+                            {eligible(j) && a.week.length > 0 && (
+                              <button
+                                className="cal-move"
+                                aria-label={
+                                  'Move ' + (j.title || j.kind) + ' on ' + (a.label || a.external_id)
+                                }
+                                onClick={() => propose(a, j.id)}
+                              >
+                                Move
+                              </button>
+                            )}
                           </span>
                         ))}
                       {write &&
@@ -201,23 +291,7 @@ export default function Calendar({
                               onDragOver={(ev) => ev.preventDefault()}
                               onDrop={(ev) => {
                                 ev.preventDefault();
-                                const job = a.entries.find(
-                                  (j) => j.id === ev.dataTransfer.getData('application/x-clipper-job'),
-                                );
-                                if (
-                                  job &&
-                                  eligible(job) &&
-                                  confirm(
-                                    'Move to ' +
-                                      localDay(t, a.timezone) +
-                                      ' ' +
-                                      local(t) +
-                                      ' ' +
-                                      a.timezone +
-                                      ' and request approval?',
-                                  )
-                                )
-                                  send({ action: 'reschedule', target: job.id, due_at: t });
+                                propose(a, ev.dataTransfer.getData('application/x-clipper-job'), t);
                               }}
                             >
                               ＋ {local(t)}

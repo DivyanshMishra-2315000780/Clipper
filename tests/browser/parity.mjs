@@ -147,7 +147,9 @@ try {
   assert(save.ok(), await save.text());
   const btn = (name) => page.getByRole('button', { name, exact: true });
   const open = async () => {
-    await page.goto(target + '/studio#shorts');
+    const address = target + '/studio#shorts';
+    if (page.url() === address) await page.reload();
+    else await page.goto(address);
     await btn('Multitrack').click();
     await page.locator('.as-picture img').waitFor();
   };
@@ -222,6 +224,70 @@ try {
       'overflow ' + width,
     );
   }
+  const manifest = await page.request.get(url + '/1/lineage');
+  assert(manifest.ok());
+  const evidence = await manifest.json();
+  assert.equal(evidence.checks.sha256, data.qc.sha256);
+  assert.equal(Object.keys(evidence.checks.source_sha256).length, 2);
+  const second = { ...edit, saturation: 0, tracks: [row('Flight', 'video', { source: main, length: 1500 })] };
+  const draft = await page.request.post(url + '?base=1', { data: second });
+  assert(draft.ok(), await draft.text());
+  assert((await page.request.post(url + '/2/render', { data: {} })).ok());
+  const deadline = Date.now() + 90000;
+  while (!(await (await page.request.get(url)).json()).history[0].ready) {
+    assert(Date.now() < deadline, 'second revision did not render');
+    await page.waitForTimeout(400);
+  }
+  await open();
+  const review = page.getByRole('dialog', { name: 'Compare versions' });
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    if (width < 880) await btn('Monitor').click();
+    await btn('Compare versions').click();
+    await review.waitFor();
+    const slider = review.getByLabel('Compare playhead');
+    await page.waitForFunction(() => document.querySelector('.as-review input')?.max === '1500');
+    assert.equal(await review.getByLabel('Version A').inputValue(), '2');
+    assert.equal(await review.getByLabel('Version B').inputValue(), '1');
+    await slider.fill('510');
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.as-versions video')].every(
+        (v) => v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - 0.51) < 0.01,
+      ),
+    );
+    await btn('Audio B').click();
+    assert.deepEqual(await review.locator('video').evaluateAll((videos) => videos.map((v) => v.muted)), [
+      true,
+      false,
+    ]);
+    await page.screenshot({ path: path.join(where, 'versions' + width + '.png') });
+    const metrics = await review.evaluate((d) => [
+      d.scrollWidth,
+      d.clientWidth,
+      d.getBoundingClientRect().right,
+      innerWidth,
+    ]);
+    assert(metrics[0] <= metrics[1] + 1 && metrics[2] <= metrics[3], JSON.stringify(metrics));
+    await btn('Play both').click();
+    await btn('Pause both').waitFor();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.as-versions video')].every((v) => v.currentTime > 0.75 && !v.paused),
+    );
+    await btn('Pause both').click();
+    assert(await review.locator('video').evaluateAll((videos) => videos.every((v) => v.paused)));
+    await slider.fill('1240');
+    await btn('Play both').click();
+    await page.waitForFunction(() => document.querySelector('.as-review input').value === '1500');
+    await btn('Play both').click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.as-versions video')].every((v) => v.currentTime < 0.8 && !v.paused),
+    );
+    if (width === 390) await btn('Close comparison').click();
+    else await page.keyboard.press('Escape');
+    await review.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.as-versions video').count(), 0);
+  }
+  assert.equal((await (await page.request.get(url)).json()).history.length, 2);
   console.log('PASS');
 } finally {
   await browser?.close();

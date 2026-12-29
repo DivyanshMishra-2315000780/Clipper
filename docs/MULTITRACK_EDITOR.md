@@ -2,7 +2,7 @@
 
 In Shorts Studio select a source in Timeline editor, then open Multitrack. The primary source identifies a local project. Import timeline copies the latest saved single-source edit. It preserves the original revision. Older Timeline and Generated shorts entries remain available separately. Inspect the converted title, font and framing before export.
 
-Save version appends a validated snapshot. Identical saves reuse a version. A stale base returns a conflict. Restore a version from the source bin and save to append it again. Closing a dirty page prompts for confirmation. Local undo holds 40 changes. A changed source file invalidates a saved render based on its file name, size and modification time. This is a change detector. Use a content fingerprint for verified admission.
+Save version appends a validated snapshot. Identical saves reuse a version. A stale base returns a conflict. Restore a version from the source bin and save to append it again. Closing a dirty page prompts for confirmation. Local undo holds 40 changes. A changed source file invalidates a saved render based on its file name, size and modification time. This is a change detector. The render worker also checks source bytes before and after encoding. Download review evidence for a further content check before offline admission. See [ADR 0007](adr/0007-local-assembly-and-private-previews.md).
 
 |Capability|How to use it|Boundary|
 |---|---|---|
@@ -14,6 +14,7 @@ Save version appends a validated snapshot. Identical saves reuse a version. A st
 |Text|Choose Arial, Georgia or Nirmala UI, size, letter spacing, line gap and color. Plain titles accept up to four explicit lines. Import aligned captions and correct individual tokens.|Uses installed fonts. Only actual model word spans become timed words. Import adds a separate track.|
 |Sound|Scrub selected source, adjust channel strips, gain keys, fades, master limiting and normalization.|Waveforms represent source peaks. To audition the mix use Render MP4.|
 |Inspection|The frame at the playhead is computed by the actual compositor. Save, render, play and download the checked H.264 file.|Frame requests are debounced. Full-motion playback requires rendering.|
+|Compare versions|Render two saved versions of one project, then open **Compare versions** in Monitor. Choose distinct revisions and use the shared playhead. Select Audio A or Audio B to hear one mix.|Desktop shows both pictures side by side. Narrow screens stack them. The shared transport stops at the end of the shorter cut. Native video clocks can drift. Use the rendered frame tests for precise inspection.|
 |Delivery|Editorial votes and frame picks apply to generated shorts.|Assembly files are local exports. No automatic delivery or approval.|
 
 ## Capacity and recovery

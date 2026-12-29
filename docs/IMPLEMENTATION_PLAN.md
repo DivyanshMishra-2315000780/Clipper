@@ -52,3 +52,7 @@ Completed local implementation slices for media budgeting, non-destructive editi
 ## 2026-12-29 · V3 media and verification follow-up
 
 The authenticated preview path now covers registered immutable assets. Next validate admission of edits with complete source lineage and independent sign-off. Preserve the read-only archive contract and previously saved projects.
+
+## 2026-12-29 · V3 review, revision comparison and offline intake
+
+Verified local assembly admission, save and playback across revisions, mobile comparison, and keyboard and drag rescheduling in an isolated workspace. Preserve the existing authorization boundary. The next independent engineering work is progressive source playback for long edits with bounded storage and invalidation. Live delivery and independent editorial acceptance stay open.

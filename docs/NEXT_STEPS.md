@@ -33,3 +33,7 @@ Profile the portrait fill path. Complete hosted admission with immutable source 
 ## 2026-12-29 · V3 media and verification follow-up
 
 Next checkpoint should bind every assembly source fingerprint and the checked render digest to a frozen, operator-reviewed intake record. Reject permission changes, source drift, expired licensing and stale approvals. No real uploads without authorization. The benchmark report currently has zero eligible inputs and null quality metrics.
+
+## 2026-12-29 · V3 review, revision comparison and offline intake
+
+Implement a bounded, seekable proxy for long local edits, with tests for cancellation, source drift, playback timing and storage pressure. Measure warm one-hour input to three 45-second edits on approved material. Keep real publication disabled pending staging and authorized private receipts. Obtain the licensed 60-source corpus and independent panel before assessing multilingual quality, narrative integrity, preservation and preference.

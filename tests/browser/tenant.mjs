@@ -151,15 +151,44 @@ try {
   page.on('request', observe);
   await tasks.nth((channelIndex + 1) % 3).dragTo(target);
   assert.equal(attempts.length, 0);
-  page.once('dialog', (d) => d.accept());
+  const preview = page.getByRole('dialog', { name: 'Move publication' });
+  assert.equal(await preview.isVisible(), false);
+  const moveButton = tasks.nth(channelIndex).locator('.cal-move');
+  await moveButton.focus();
+  await page.keyboard.press('Enter');
+  await preview.waitFor();
+  const submit = preview.getByRole('button', { name: 'Request approval' });
+  assert(await submit.isDisabled());
+  const slot = preview.getByLabel('New channel slot');
+  await slot.focus();
+  await page.keyboard.press('ArrowDown');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert(
+    await preview.evaluate(
+      (d) => d.scrollWidth <= d.clientWidth + 1 && d.getBoundingClientRect().right <= innerWidth,
+    ),
+  );
+  assert(await submit.isEnabled());
+  await page.keyboard.press('Escape');
+  await preview.waitFor({ state: 'hidden' });
+  assert.equal(attempts.length, 0);
+  await page.setViewportSize({ width: 1440, height: 980 });
   const moved = page.waitForResponse((r) => r.url().endsWith('/commands') && r.request().method() === 'POST');
   await tasks.nth(channelIndex).dragTo(target);
+  await preview.waitFor();
+  assert.equal(attempts.length, 0);
+  const time = await slot.inputValue();
+  assert(time && beforeMove.accounts[channelIndex].week.includes(time));
+  await submit.press('Enter');
   assert.ok((await moved).ok());
+  assert.equal(Date.parse(time), Date.parse(attempts[0].due_at));
   page.off('request', observe);
   assert.equal(attempts.length, 1);
   assert.equal(attempts[0].action, 'reschedule');
   const afterMove = await operations();
-  const changed = afterMove.jobs.filter((j) => j.due_at !== beforeMove.jobs.find((k) => k.id === j.id)?.due_at);
+  const changed = afterMove.jobs.filter(
+    (j) => j.due_at !== beforeMove.jobs.find((k) => k.id === j.id)?.due_at,
+  );
   assert.equal(changed.length, 1);
   assert.equal(changed[0].account_id, beforeMove.accounts[channelIndex].id);
   assert.equal(changed[0].status, 'awaiting_approval');

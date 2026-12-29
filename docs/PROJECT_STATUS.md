@@ -73,3 +73,7 @@ Implemented and locally exercised a separate versioned Multitrack editor, render
 ## 2026-12-29 · V3 media and verification follow-up
 
 After f215902, added reviewed private calendar media, a responsive portrait path, explicit line spacing, match-cut suggestions, guardrails under resource pressure, multiresolution waveforms and an annotation report. See ADR 0007. PostgreSQL and browser evidence is isolated and local.
+
+## 2026-12-29 · V3 review, revision comparison and offline intake
+
+The verified offline gallery and 123,883,073-byte ZIP are complete at G:\Clipper-Visual-Review-V3 and G:\Clipper-Visual-Review-V3.zip. Subsequent changes add mobile and desktop comparison of two real rendered versions, source-bound offline review and keyboard-accessible channel slot previews. Technical samples are in G:\Clipper-V3-Engineering-Samples. See [V3 implementation](V3_IMPLEMENTATION.md) for the file list, evidence, commands and scope. No personal library, live provider or deployed workspace was used.

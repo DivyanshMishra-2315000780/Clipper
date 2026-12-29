@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { VideoItem, JobItem } from '../types';
 import { clock, poster, clamp, media } from './model';
+import VersionReview from './VersionReview';
 import './assembly.css';
 type Kind = 'video' | 'audio' | 'text' | 'graphic';
 type Word = { text: string; start: number; end: number; color?: string; origin?: string };
@@ -748,8 +749,25 @@ export default function Assembly({
                   <Download />
                   MP4
                 </a>
+                {qc?.source_sha256 && (
+                  <a
+                    href={url + '/' + base + '/lineage'}
+                    download="lineage.json"
+                    title="Private source and edit evidence"
+                  >
+                    <Download /> Review evidence
+                  </a>
+                )}
               </>
             )}
+            <VersionReview
+              url={url}
+              versions={history.filter((h) => h.ready).map((h) => h.revision)}
+              suspend={() => {
+                film.current?.pause();
+                scrub.current?.pause();
+              }}
+            />
           </div>
           <div className="as-picture">
             {proof && playable ? (

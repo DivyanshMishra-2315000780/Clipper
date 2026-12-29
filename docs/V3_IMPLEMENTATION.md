@@ -32,3 +32,38 @@ The independent V2 score is historical. V3 has no external score. See V3_KNOWN_L
 Updated compositor, sequence model, admission and mixing logic, assembly inspector, authenticated delivery routes and tenant calendar. The later implementation adds manual line gaps, adjacent-frame matching, load-sensitive admission, 301-second waveform coverage and protected preview access. See ADR 0007 for archive setup and rollback. Benchmark report aggregates independent annotations and retains nulls for missing evidence.
 
 Hardware profiles and engineering rehearsals do not replace the three authorized live uploads or the editorial panel. No provider, staging or deployment verification claimed.
+
+## Review delivery
+
+The offline gallery is at G:\Clipper-Visual-Review-V3\index.html. The archive G:\Clipper-Visual-Review-V3.zip is 123,883,073 bytes with SHA-256 fba4e89cf07efd8e11187739526b6e994635eef1ddc3aa97435638e2b43947f2. It covers the development pass from f215902 through 9f87a3f. The gallery contains isolated, labeled examples. No live channels are represented.
+
+|Evidence|Count|
+|---|---:|
+|Viewport stills|76|
+|Full pages|26|
+|V2 and V3 comparisons|20|
+|Interaction recordings|34|
+|Walkthroughs|2|
+|Reports, README and gallery|6|
+
+The ZIP passed integrity, path and byte comparisons against the expanded folder. All 162 gallery targets resolved. Desktop and emulated mobile walkthroughs ran 191.57 and 180.33 seconds. The archive remains outside the repository.
+
+G:\Clipper-V3-Engineering-Samples contains the five synthetic speech test edits, selection.srt, a layered Hindi text test with pink noise, actual frame pairs and desktop and mobile captures of the later revision viewer. Check SHA256SUMS.txt for the copied files. These technical samples are separate from the independent evaluation corpus. Both dedicated benchmark directories were empty. No real-world benchmark package or ratings were produced.
+
+### Changes after capture
+
+- backend/services/sequence.py, backend/services/cutting_room.py, backend/delivery/intake.py and tests/tenant/test_distribution.py bind reviewed edits, frozen sources and renders to private intake. See [ADR 0007](adr/0007-local-assembly-and-private-previews.md) for operator steps.
+- frontend/src/editor/Assembly.tsx, VersionReview.tsx and assembly.css add private evidence download and a two-version player. tests/browser/parity.mjs exercises the playhead, pause, restart, audio switch, native close and Escape across desktop and narrow layouts.
+- frontend/src/tenant/Calendar.tsx and calendar.css add channel-local move previews. tests/browser/tenant.mjs covers keyboard access, cancellation and cross-channel isolation.
+
+### Reopen the isolated studio
+
+Run in PowerShell on the development machine. Each launch creates a fresh library. The review gallery remains usable without a running server.
+
+```powershell
+Set-Location G:\Clipper
+$env:Path = "$(Resolve-Path .tmp/gate1/tools/node_modules/@ffprobe-installer/win32-x64);$env:Path"
+& .\.tmp\gate1\env\Scripts\python.exe -m backend.sandbox
+```
+
+Open http://127.0.0.1:8000/studio and import an original video. Choose Shorts Studio, Timeline editor and Multitrack. The hosted workspace requires its own isolated PostgreSQL and identity configuration. See [test history](TEST_RESULTS.md) and [open items](V3_KNOWN_LIMITATIONS.md).

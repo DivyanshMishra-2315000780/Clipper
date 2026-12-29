@@ -1024,3 +1024,135 @@ def test_emergency_stop_after_acceptance(studio):
         db.execute(c, "UPDATE workspaces SET stopped=false")
     s.reconcile(jid)
     assert s.state(jid) == "confirmed" and len(s.provider.calls) == 1
+
+
+def test_assembly_handoff(studio, tmp_path, monkeypatch):
+    """Bind a real local version to a frozen, independently reviewed workspace intake."""
+    from backend.delivery.intake import admit
+    from backend.services import composition, cutting_room
+    from backend.services.worker_queue import worker_queue
+    from backend.main import app
+    from backend.utils.ffmpeg_helper import run_ffmpeg
+    from fastapi.testclient import TestClient
+
+    monkeypatch.setattr(worker_queue, "start", lambda **kwargs: None)
+    monkeypatch.setattr(worker_queue, "stop", lambda: None)
+    with TestClient(app) as client:
+        raw = tmp_path / "fixture.mp4"
+        run_ffmpeg(
+            [
+                "-f",
+                "lavfi",
+                "-i",
+                "color=c=red:size=320x180:rate=24:d=2",
+                "-f",
+                "lavfi",
+                "-i",
+                "sine=frequency=450:sample_rate=48000:duration=2",
+                "-shortest",
+                str(raw),
+            ]
+        )
+        created = client.post(
+            "/api/videos/upload",
+            files={"files": ("fixture.mp4", raw.read_bytes(), "video/mp4")},
+            data={"auto_analyze": "false"},
+        )
+        key = created.json()["uploaded"][0]["video"]["id"]
+        url = "/api/assembly/" + key
+        edit = dict(
+            version=2,
+            ratio="16:9",
+            tracks=[
+                dict(
+                    id="video",
+                    kind="video",
+                    name="Test",
+                    clips=[dict(id="part", start=0, length=1000, source=key, values={"y": 50, "x": 50})],
+                )
+            ],
+        )
+        assert client.post(url + "?base=0", json=edit).is_success
+        assert client.get(url + "/1/lineage").status_code == 409
+        cutting_room.render_job("test", key + ":1", {}, lambda *_: None)
+        lineage = client.get(url + "/1/lineage")
+        assert lineage.is_success
+        frozen = tmp_path / "frozen"
+        (frozen / "sources").mkdir(parents=True)
+        (frozen / "lineage.json").write_bytes(lineage.content)
+        (frozen / "render.mp4").write_bytes(client.get(url + "/1/film").content)
+        license_bytes = b"engineering permission"
+        (frozen / "license.bin").write_bytes(license_bytes)
+        rec = lineage.json()
+        review = dict(
+            source=rec["source"],
+            reviewer="test",
+            workspace=str(studio.workspace),
+            qc_passed=True,
+            rights_confirmed=True,
+            render_sha256=rec["checks"]["sha256"],
+            evidence_sha256=sha256(license_bytes).hexdigest(),
+            metadata=dict(
+                title="Assembly",
+                description="",
+                language="en",
+                niche="test",
+                creator="fixture",
+                style="plain",
+                seconds=1,
+                score=90,
+                made_for_kids=False,
+                synthetic=True,
+            ),
+            rights=dict(
+                owner="fixture",
+                evidence="test",
+                commercial=True,
+                derivatives=True,
+                platforms=["youtube"],
+                territory="worldwide",
+                modifications=["render"],
+                expires=(datetime.now(UTC) + timedelta(days=1)).isoformat(),
+            ),
+        )
+
+        def submit():
+            (frozen / "review.json").write_text(json.dumps(review))
+            return admit(studio.engine, studio.workspace, frozen, tmp_path / "verified")
+
+        with pytest.raises(ValueError, match="lineage"):
+            submit()
+        for section, changes in (
+            ("edit", {"ratio": "1:1"}),
+            ("checks", {"start_delta_ms": -2}),
+            ("checks", {"duration_delta_ms": 81}),
+            ("checks", {"source_sha256": {}}),
+        ):
+            drift = lineage.json()
+            drift[section].update(changes)
+            changed = json.dumps(drift).encode()
+            (frozen / "lineage.json").write_bytes(changed)
+            review["lineage_sha256"] = sha256(changed).hexdigest()
+            with pytest.raises(ValueError):
+                submit()
+        (frozen / "lineage.json").write_bytes(lineage.content)
+        review["lineage_sha256"] = sha256(lineage.content).hexdigest()
+        file = frozen / "sources" / key
+        file.write_bytes(b"different source")
+        with pytest.raises(ValueError, match="source changed"):
+            submit()
+        file.write_bytes(raw.read_bytes())
+        asset = submit()
+        assert asset == submit()
+        with studio.tx() as c:
+            assert db.one(c, "SELECT count(*) AS n FROM deliveries WHERE asset_id=:id", id=asset)["n"] == 0
+        (frozen / "lineage.json").write_bytes(lineage.content + b" ")
+        with pytest.raises(ValueError, match="evidence changed"):
+            submit()
+        original, _ = composition.source(key)
+
+        attrs = original.stat()
+        data = original.read_bytes()
+        original.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+        os.utime(original, ns=(attrs.st_atime_ns, attrs.st_mtime_ns))
+        assert client.get(url + "/1/lineage").status_code == 409

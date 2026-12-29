@@ -51,3 +51,7 @@ Use a strict millisecond sequence and one server compositor for frame inspection
 ## 2026-12-29 · V3 media and verification follow-up
 
 Serve reviewed MP4 ranges and poster JPEGs only after authentication, workspace and object checks. Keep the optional archive read-only. Use direct resize for full-opacity centered fill and a bounded sample search for match assistance. See docs/adr/0007-local-assembly-and-private-previews.md.
+
+## 2026-12-29 · V3 review, revision comparison and offline intake
+
+Canonicalize the versioned edit with sorted JSON keys, bind every source and output by content and retain lineage in the private receipt. Standalone evidence keeps the earlier receipt format. Source copies remain in the frozen review folder. No registration schedules a post. Two-version review pauses the editor and uses a common transport. Calendar moves use only the current account's listed slots and require an explicit request for approval. See [ADR 0007](adr/0007-local-assembly-and-private-previews.md).

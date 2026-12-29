@@ -368,19 +368,52 @@ def film(key: str, revision: int):
     return FileResponse(output, media_type="video/mp4", headers={"Cache-Control": "private, no-store"})
 
 
+def digest_file(file: Path):
+    with file.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+@router.get("/{key}/{revision}/lineage")
+def lineage(key: str, revision: int):
+    """Review evidence only. Never issue a license or create a publishing job."""
+    edit, files, output = read(key, revision)
+    checks = project(key, revision)["qc"] or {}
+    if not output or not Path(output).is_file() or "source_sha256" not in checks:
+        raise HTTPException(409, "A new checked render with source evidence is required")
+    if checks["source_sha256"] != {k: digest_file(p) for k, p in files.items()} or checks[
+        "sha256"
+    ] != digest_file(Path(output)):
+        raise HTTPException(409, "Review interrupted because the media changed")
+    if checks["decisions_sha256"] != edit.decision_digest():
+        raise HTTPException(409, "The checked edit changed")
+    data = dict(source=f"assembly:{key}:{revision}", edit=edit.model_dump(), checks=checks)
+    return Response(
+        json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode(),
+        media_type="application/json",
+        headers={
+            "Cache-Control": "private, no-store",
+            "Content-Disposition": 'attachment; filename="lineage.json"',
+        },
+    )
+
+
 def render_job(job_id, target, payload, progress_cb):
     key, version = target.rsplit(":", 1)
     revision = int(version)
     edit, files, _ = read(key, revision, True)
     dest = settings.ensure_directories()["exports"] / f"assembly-{uuid.uuid4().hex}.mp4"
+    original = {k: digest_file(p) for k, p in files.items()}
     sound = {}
     for k, f in files.items():
         with av.open(str(f)) as container:
             sound[k] = bool(container.streams.audio)
     qc = compositor.render(edit, files, sound, dest, progress_cb)
     read(key, revision)
-    with dest.open("rb") as f:
-        qc["sha256"] = hashlib.file_digest(f, "sha256").hexdigest()
+    if original != {k: digest_file(p) for k, p in files.items()}:
+        raise ValueError("An original changed during render")
+    qc["source_sha256"] = original
+    qc["decisions_sha256"] = edit.decision_digest()
+    qc["sha256"] = digest_file(dest)
     progress_cb(99, "Revision checked")
     with db_session() as db:
         db.execute(

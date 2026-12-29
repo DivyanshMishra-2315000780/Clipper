@@ -49,3 +49,7 @@ V2 entries describe the legacy editor. The new multitrack format extends it thro
 ## 2026-12-29 · V3 media and verification follow-up
 
 Private calendar previews now require CLIPPER_REVIEW_ARCHIVE. Without a mounted reviewed store the calendar remains usable without thumbs. No managed deployment, real private transfer, field WER, human votes or release certification. See V3_KNOWN_LIMITATIONS.md.
+
+## 2026-12-29 · V3 review, revision comparison and offline intake
+
+The operator must supply reviewed rights and QC. Hashes establish byte consistency only. Files checked by earlier workers need a fresh render of a new version before assembly intake. The comparison player uses two browser media clocks and the common duration. The main gallery predates the final comparison, intake and calendar changes. See V3_KNOWN_LIMITATIONS.md for incomplete work and external requirements.
