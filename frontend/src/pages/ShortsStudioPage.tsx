@@ -12,7 +12,8 @@ import {
   Wand2,
 } from 'lucide-react';
 import { api } from '../api';
-import { ClipItem, SubtitleCue } from '../types';
+import { ClipItem, SubtitleCue, JobItem, VideoItem } from '../types';
+import { Editor } from '../editor/Editor';
 
 interface Props {
   clips: ClipItem[];
@@ -20,7 +21,45 @@ interface Props {
   onRefresh: () => void;
 }
 
-export const ShortsStudioPage: React.FC<Props> = ({ clips, presets, onRefresh }) => {
+export const ShortsStudioPage = (props: Props & { videos: VideoItem[]; jobs: JobItem[] }) => {
+  const videos = props.videos.filter((s) => s.file_path && s.duration_seconds >= 0.08);
+  const [id, setId] = useState(() => sessionStorage.getItem('studio-source') || '');
+  const [original, setOriginal] = useState(true);
+  const source = videos.find((v) => v.id === id) || videos[0];
+  if (!source) return <Generated {...props} />;
+  const swap = () => {
+    if (!document.querySelector('[data-unsaved=true]') || confirm('Leave the unsaved edit?'))
+      setOriginal(!original);
+  };
+  return (
+    <>
+      <div className="ed-modes">
+        <button aria-pressed={original} onClick={() => !original && swap()}>
+          Timeline editor
+        </button>
+        <button aria-pressed={!original} onClick={() => original && swap()}>
+          Generated shorts · {props.clips.filter((c) => c.status !== 'rejected').length}
+        </button>
+      </div>
+      {original ? (
+        <Editor
+          key={source.id}
+          source={source}
+          videos={videos}
+          jobs={props.jobs}
+          pick={(s) => {
+            sessionStorage.setItem('studio-source', s.id);
+            setId(s.id);
+          }}
+          refresh={props.onRefresh}
+        />
+      ) : (
+        <Generated {...props} />
+      )}
+    </>
+  );
+};
+const Generated: React.FC<Props> = ({ clips, presets, onRefresh }) => {
   const [editingClip, setEditingClip] = useState<Record<string, any>>({});
   const [expandedPanel, setExpandedPanel] = useState<
     Record<string, 'shots' | 'subtitles' | 'quality' | null>

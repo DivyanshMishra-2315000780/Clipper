@@ -451,7 +451,9 @@ def render_short_clip(
     )
 
     # Step 4: Natural jump cuts for excessive dead air (> silence_threshold) while keeping story rhythm
-    working_clip = staged_clip
+    # Pass jump cuts into the finishing graph without an intermediate H.264/AAC generation.
+    filter_parts: List[str] = []
+    picture, voice = "[0:v]", "[0:a]"
     time_remap = lambda s, e: (s, e)
     final_duration = raw_duration
 
@@ -466,29 +468,8 @@ def render_short_clip(
             jv_cat = "".join(f"[jv{i}]" for i in range(len(keep_segs)))
             ja_cat = "".join(f"[ja{i}]" for i in range(len(keep_segs)))
             jfc = ";".join(jv_parts + ja_parts) + f";{jv_cat}concat=n={len(keep_segs)}:v=1:a=0[outv];{ja_cat}concat=n={len(keep_segs)}:v=0:a=1[outa]"
-            jump_clip = dirs["clips"] / f"{clip_id}_jump.mp4"
-            run_ffmpeg(
-                [
-                    "-i",
-                    str(staged_clip),
-                    "-filter_complex",
-                    jfc,
-                    "-map",
-                    "[outv]",
-                    "-map",
-                    "[outa]",
-                    "-c:v",
-                    "libx264",
-                    "-preset",
-                    "veryfast",
-                    "-crf",
-                    "18",
-                    "-c:a",
-                    "aac",
-                    str(jump_clip),
-                ]
-            )
-            working_clip = jump_clip
+            filter_parts.append(jfc)
+            picture, voice = "[outv]", "[outa]"
             final_duration = sum(e - s for s, e in keep_segs)
 
     # Step 5: Generate face & object safe animated word-by-word subtitles
@@ -514,15 +495,15 @@ def render_short_clip(
         progress_cb(82.0, "Finalizing color grade, voice clarity & final MP4 render...")
 
     final_clip = dirs["clips"] / f"{clip_id}_final.mp4"
-    inputs = ["-i", str(working_clip)]
-    filter_parts = [f"[0:v]{style['eq']},ass='{ass_escaped}'[vout]"]
+    inputs = ["-i", str(staged_clip)]
+    filter_parts.append(f"{picture}{style['eq']},ass='{ass_escaped}'[vout]")
 
     bgm_path = _pick_bgm_file(final_duration)
     sfx_path = _get_whoosh_file() if style["use_sfx"] else None
 
     if has_audio:
         voice_chain = (
-            "[0:a]highpass=f=80,afftdn=nf=-25,"
+            f"{voice}highpass=f=80,afftdn=nf=-25,"
             "equalizer=f=3000:width_type=h:width=1200:g=2.5,"
             "loudnorm=I=-14:TP=-1.5:LRA=11[voice]"
         )
@@ -588,9 +569,7 @@ def render_short_clip(
         ]
     )
 
-    for temp_p in (staged_clip, working_clip):
-        if temp_p != raw_clip and temp_p.exists():
-            temp_p.unlink(missing_ok=True)
+    staged_clip.unlink(missing_ok=True)
 
     quality_report = run_quality_review(final_clip, shot_plan, sub_res)
     return {

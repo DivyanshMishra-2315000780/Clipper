@@ -35,3 +35,7 @@ Bundle the campaign and local studio as separate dynamic imports. The hosted app
 ## V2 local composition foundation
 
 Store append-only decisions per local original in integer milliseconds. Use optimistic base revisions and compare file metadata on render. Keep versions separate from previously approved deliverables. Never route composition exports directly into delivery. A metadata stamp does not replace a content digest for hosted admission.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+Keep the V2 source timeline and generated-short controls separately accessible. Positions use canvas percentages, frame navigation uses reported fps and the crop anchor uses the fraction of discarded source width or height. The finishing filter graph now consumes silence cuts directly to remove an H.264/AAC generation. Limit cold poster/proxy creation to two FFmpeg processes per local service. Preserve the Vite request host on non-default loopback ports for the origin guard. The chart plots reported samples with gaps. It never estimates earnings or extrapolates a retention curve from a single average.

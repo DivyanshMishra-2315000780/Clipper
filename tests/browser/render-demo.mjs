@@ -53,6 +53,185 @@ try {
       const a = t * tau,
         night = type === 1,
         ice = type === 2;
+      if (type >= 6) {
+        const grad = c.createLinearGradient(0, 0, 1152, 648);
+        const palette = [
+          ['#182343', '#594582'],
+          ['#f7e3af', '#dda589'],
+          ['#121623', '#465164'],
+          ['#411860', '#0c1339'],
+          ['#20354b', '#326e72'],
+          ['#032b3c', '#087f85'],
+        ][type - 6];
+        grad.addColorStop(0, palette[0]);
+        grad.addColorStop(1, palette[1]);
+        c.fillStyle = grad;
+        c.fillRect(0, 0, 1152, 648);
+        const rect = (x, y, w, h, r, color) => {
+          c.fillStyle = color;
+          c.beginPath();
+          c.roundRect(x, y, w, h, r);
+          c.fill();
+        };
+        const text = (s, x, y, size, color = '#fff') => {
+          c.fillStyle = color;
+          c.font = 'bold ' + size + 'px Arial';
+          c.fillText(s, x, y);
+        };
+        if (type === 6 || type === 10) {
+          const interview = type === 10;
+          for (let i = 0; i < 2; i++) {
+            const x = interview ? 230 + i * 660 : 308 + i * 540,
+              y = interview ? 278 : 310;
+            const active = sin(a) * (1 - 2 * i);
+            c.save();
+            c.translate(x, y);
+            c.scale(i ? -1 : 1, 1);
+            circle(0, 0, 200 + active * 9, '#ffffff0b');
+            circle(0, 0, 166, '#ffffff0a');
+            const skin = i ? '#df916b' : '#f8bd88',
+              hair = i ? '#230f28' : '#382032';
+            rect(-110, -153, 206, 303, 94, hair);
+            rect(-154, 98, 321, 385, 130, i ? '#f08752' : '#8c8dea');
+            rect(-25, 33, 65, 97, 25, skin);
+            rect(-74, -112, 177, 202, 76, skin);
+            circle(-42, -95, 75, hair);
+            circle(33, -117, 55, hair);
+            circle(-69, 10, 29, skin);
+            circle(51, -22, 7, '#20132c');
+            rect(66, 26, 28, Math.max(3, active * 15), 4, '#6f2630');
+            if (!interview) {
+              rect(-110, -58, 78, 115, 36, '#171224');
+              circle(-71, -1, 25, '#a18dcc');
+              line(171, 68, 186, 348, '#141422', 26);
+              rect(128, 8, 90, 156, 42, '#211e35');
+              for (let j = 0; j < 6; j++) line(144, 41 + j * 12, 197, 41 + j * 12, '#9184bc', 4);
+            } else {
+              rect(-130, 207, 282, 80, 8, '#13233f');
+              c.scale(i ? -1 : 1, 1);
+              text(i ? 'FOUNDER' : 'HOST', -80, 255, 29);
+            }
+            c.restore();
+          }
+          if (interview) {
+            text('THE NEXT', 443, 165, 48);
+            text('CHAPTER', 443, 218, 48, '#f4cf83');
+            for (let i = 0; i < 7; i++)
+              rect(
+                456 + 35 * i,
+                438 - 18 * i - 16 * sin(a + i),
+                21,
+                100 + i * 18 + 16 * sin(a + i),
+                5,
+                '#b7e7d8',
+              );
+          } else
+            for (let j = 0; j < 25; j++) {
+              const h = 8 + 37 * abs(sin(j * 5 + a * 4));
+              rect(435 + j * 11, 81 - h / 2, 7, h, 3, '#ffc984');
+            }
+          const words =
+            sin(a) > 0
+              ? interview
+                ? 'What changed?'
+                : 'Where do we begin?'
+              : interview
+                ? 'We built it together.'
+                : 'With a great question.';
+          rect(360, 550, 432, 66, 16, '#130d20dd');
+          text(words, 409, 594, 32, '#fff');
+        } else if (type === 7) {
+          text('01   /   FIELD NOTES', 82, 100, 24, '#752d30');
+          text('Orbit', 70, 284, 130, '#382034');
+          text('in motion', 77, 360, 61, '#92392f');
+          c.save();
+          c.translate(775, 320);
+          c.rotate(-0.4);
+          for (let i = 0; i < 3; i++) {
+            c.strokeStyle = '#70323466';
+            c.lineWidth = 3;
+            c.beginPath();
+            c.ellipse(0, 0, 150 + i * 61, 95 + i * 54, 0, 0, tau);
+            c.stroke();
+          }
+          circle(0, 0, 70, '#bf3f25');
+          circle(211 * cos(a), 149 * sin(a), 29, '#3e2857');
+          circle(272 * cos(a * 2), 203 * sin(a * 2), 16, '#166b78');
+          c.restore();
+          line(78, 528, 1060, 528, '#28173544', 5);
+          line(78, 528, 78 + 982 * t, 528, '#8e302d', 5);
+        } else if (type === 8) {
+          c.save();
+          c.translate(576, 314 + 18 * sin(a));
+          c.rotate(-0.21 + sin(a) * 0.13);
+          for (let j = 43; j >= 0; j--)
+            rect(-255 + j, -139 + j * 0.6, 508, 290, 50, j ? '#1b2030' : '#b6bac7');
+          rect(-255, -103, 508, 210, 18, '#282d39');
+          rect(-207, -176, 125, 38, 11, '#8e95a3');
+          for (let j = 120; j > 0; j -= 5) circle(32, 4, j, j % 10 ? '#1b1d2c' : '#41465b');
+          circle(32, 4, 84, '#0d1931');
+          circle(32, 4, 60, '#192f50');
+          circle(32, 4, 41, '#070e1d');
+          circle(20 + 21 * sin(a), -18, 15, '#7dd6fd88');
+          circle(-182, -32, 11, '#fe884b');
+          c.restore();
+          line(621, 305, 851, 155, '#b2ecfe', 2);
+          line(851, 155, 1022, 155, '#b2ecfe', 2);
+          text('35 MM', 867, 132, 28);
+          text('FOCUS    /    01', 72, 587, 28, '#bdd6eb');
+        } else if (type === 9) {
+          for (let j = 0; j < 48; j++) {
+            c.save();
+            c.translate(576 + cos(a + j * 0.13) * 132, 326 + sin(a + j * 0.12) * 90);
+            c.rotate(j * 0.068 + a);
+            c.strokeStyle = 'hsl(' + (168 + 3 * j) + ',85%,69%)';
+            c.lineWidth = 4;
+            c.beginPath();
+            c.roundRect(-170 - j * 1.4, -172, 340 + j * 2.8, 344, 32);
+            c.stroke();
+            c.restore();
+          }
+          text('PHASE    /    ' + String(Math.round(t * 119)).padStart(3, '0'), 48, 603, 26);
+        } else {
+          for (let j = 0; j < 220; j++)
+            circle(rand() * 1152, (rand() * 648 - 150 * t + 648) % 648, rand() * 4, '#bef5f52e');
+          for (let j = 0; j < 7; j++)
+            polygon(
+              [
+                [180 + j * 74, 0],
+                [240 + j * 74, 0],
+                [600 + j * 81, 648],
+                [512 + j * 64, 648],
+              ],
+              '#78fdef09',
+            );
+          for (let i = 0; i < 12; i++) {
+            let x = ((i * 172 + 420 * t) % 1430) - 135,
+              y = 132 + rand() * 353 + sin(a + i) * 22;
+            c.save();
+            c.translate(x, y);
+            c.scale(0.46 + rand() * 0.9, 0.5 + rand() * 0.67);
+            polygon(
+              [
+                [-90, 0],
+                [-146, -45 + 12 * cos(a * 3)],
+                [-146, 40 + 12 * cos(a * 3)],
+              ],
+              '#df9550',
+            );
+            c.fillStyle = i % 3 ? '#ffbd53' : '#a1efcb';
+            c.beginPath();
+            c.ellipse(0, 0, 96, 43, 0, 0, tau);
+            c.fill();
+            circle(54, -7, 9, '#06243c');
+            c.restore();
+          }
+          text('BELOW THE SURFACE', 68, 565, 41);
+          text('THE REEF    /    CHAPTER 02', 70, 606, 20, '#9ef6ce');
+        }
+        c.drawImage(grain, 0, 0);
+        return canvas.toDataURL('image/jpeg', 0.88).split(',')[1];
+      }
       const sky = c.createLinearGradient(0, 0, 0, 490);
       (night
         ? ['#06082d', '#452373', '#ff648e', '#ffa696']
@@ -279,7 +458,7 @@ try {
       return canvas.toDataURL('image/jpeg', 0.83).split(',')[1];
     };
   });
-  for (let i = 0; i < 6; i++) {
+  for (let i = Number(process.env.FIRST_STUDY || 0); i < 12; i++) {
     const ff = spawn(
       process.env.FFMPEG,
       [

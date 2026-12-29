@@ -155,6 +155,7 @@ try {
   await buttons('Toggle menu').click();
   await page.getByRole('link', { name: 'Pricing' }).click();
   assert.equal(await page.locator('nav').isVisible(), false);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto(target + '/studio');
   await page.locator('.studio-lead').waitFor();
   await widths('dashboard');
@@ -187,21 +188,48 @@ try {
   await page.locator('.studio-lead').waitFor();
   await shot('light-dash');
   await buttons('Upload Videos').click();
+  await buttons('Upload media').click();
   await page.getByLabel('Auto-run AI Analysis').uncheck();
   await page
     .locator('main input[type=file]')
     .setInputFiles(path.join(root, 'frontend/src/showcase/media/orbit0.mp4'));
-  await page.getByText('orbit0.mp4', { exact: false }).first().waitFor({ timeout: 16000 });
+  await page.locator('.v-item').first().waitFor({ state: 'attached', timeout: 16000 });
+  await page.keyboard.press('Escape');
   await buttons('Grid view').click();
   await page.locator('.library-grid button').first().waitFor();
-  await page.locator('.library-grid video').hover();
+  await page.locator('.library-grid .v-poster').hover();
   await page.waitForFunction(() => document.querySelector('.library-grid video')?.currentTime > 0);
   await shot('library');
-  await page.locator('.library-grid button').click();
+  await page.locator('.library-grid .v-item').click();
+  await buttons('Open analyzer').click();
   await page.waitForFunction(() => document.querySelector('.analysis-view video')?.duration > 4);
   await shot('analysis');
   // Exercise draft operations on an independent browser-only fixture.
   const original = await page.locator('.analysis-view video').getAttribute('src');
+  await buttons('Shorts Studio').click();
+  await page.waitForFunction(() => document.querySelector('.ed-plane video')?.readyState >= 2);
+  await buttons('Play or pause cut').click();
+  await page.waitForFunction(() => document.querySelector('.ed-plane video')?.currentTime > 0.2);
+  await buttons('Play or pause cut').click();
+  await page.getByLabel('Seek cut').fill('1000');
+  await buttons('Split video').click();
+  await page.locator('.ed-tabs').getByRole('button', { name: 'Captions' }).click();
+  await buttons('Add caption').click();
+  const selected = page.getByLabel('Selected text');
+  await selected.fill('पहली उड़ान');
+  await page.getByLabel('Seek cut').fill('1800');
+  await buttons('Split cue').click();
+  assert.equal(await selected.inputValue(), 'उड़ान');
+  await buttons('Undo').click();
+  assert.equal(await selected.inputValue(), 'पहली उड़ान');
+  await selected.fill('उड़ान');
+  await buttons('Save').click();
+  await page.getByText('Version 1', { exact: true }).waitFor();
+  await page.goto(target + '/studio?persisted=1#shorts');
+  await page.locator('.ed-tabs').getByRole('button', { name: 'Captions' }).click();
+  assert.equal(await page.getByLabel('Selected text').inputValue(), 'उड़ान');
+  await widths('composition');
+  assert.deepEqual(report.composition.overflow, []);
   await page.route(target + '/api/clips', (route) =>
     route.fulfill({
       json: [
@@ -230,6 +258,7 @@ try {
     }),
   );
   await page.goto(target + '/studio?sample=1#shorts');
+  await page.getByRole('button', { name: /Generated shorts/ }).click();
   await page.waitForFunction(() => document.querySelector('.cut-monitor video')?.duration > 4);
   await page.getByLabel('Seek cut').fill('2');
   await buttons('Split cue').click();

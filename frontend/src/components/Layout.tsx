@@ -3,6 +3,9 @@ import { Resources } from './Resources';
 import { Brand } from './Brand';
 import { PanelLeft, Search, Bell, Sun, Moon, X, Layers } from 'lucide-react';
 import './studio.css';
+import './workspace.css';
+import './surfaces.css';
+import { Ellipsis, House } from 'lucide-react';
 
 import {
   Activity,
@@ -86,6 +89,12 @@ export const Layout: React.FC<LayoutProps> = ({
     panel.current?.showModal();
   };
   const go = (id: NavTab) => {
+    if (
+      id !== activeTab &&
+      document.querySelector('[data-unsaved=true]') &&
+      !confirm('Leave the unsaved edit?')
+    )
+      return;
     panel.current?.close();
     onSelectTab(id);
     window.scrollTo(0, 0);
@@ -203,12 +212,38 @@ export const Layout: React.FC<LayoutProps> = ({
         )}
         <main key={activeTab}>{children}</main>
       </div>
+      <div className="mobile-tabs" role="navigation" aria-label="Quick access">
+        {(
+          [
+            { id: 'dashboard', label: 'Home', Icon: House },
+            { id: 'discovery', label: 'Discover', Icon: Compass },
+            { id: 'shorts', label: 'Create', Icon: Clapperboard },
+            { id: 'publishing', label: 'Publish', Icon: Send },
+          ] as const
+        ).map(({ id, label, Icon }) => (
+          <button key={id} aria-current={activeTab === id ? 'page' : undefined} onClick={() => go(id)}>
+            <Icon />
+            {label}
+          </button>
+        ))}
+        <button onClick={() => open('More')}>
+          <Ellipsis />
+          More
+        </button>
+      </div>
       <dialog ref={panel} aria-label={dialog} onClose={() => show('')}>
         <button className="float-right" aria-label="Close drawer" onClick={() => panel.current?.close()}>
           <X />
         </button>
         <h2>{dialog}</h2>
-        {dialog === 'Search' ? (
+        {dialog === 'More' ? (
+          NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button key={id} onClick={() => go(id)}>
+              <Icon />
+              {label}
+            </button>
+          ))
+        ) : dialog === 'Search' ? (
           <>
             <input
               autoFocus
@@ -244,7 +279,7 @@ export const Layout: React.FC<LayoutProps> = ({
             {jobs.length === 0 && <p>No jobs recorded.</p>}
             {jobs.slice(0, 40).map((j) => (
               <p key={j.id}>
-                {j.stage_message || j.job_type} ? {j.status}
+                {j.stage_message || j.job_type} · {j.status}
                 <progress max={100} value={j.progress} />
               </p>
             ))}

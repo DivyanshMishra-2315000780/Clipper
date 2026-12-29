@@ -1,3 +1,5 @@
+import Calendar, { localDay } from './Calendar';
+import './calendar.css';
 import Batch from './Batch';
 import Performance from './Performance';
 import { useState, useEffect, FormEvent } from 'react';
@@ -60,6 +62,7 @@ function Preferences({ lane, save }: { lane: Lane; save: (timezone: string, rule
   ] as const;
   return (
     <form className="settings-grid" onSubmit={submit}>
+      <h3 className="wide">Approval and local schedule</h3>
       <label>
         Mode
         <select name="mode" defaultValue={r.mode}>
@@ -93,22 +96,39 @@ function Preferences({ lane, save }: { lane: Lane; save: (timezone: string, rule
           </label>
         ))}
       </fieldset>
-      {(['niches', 'languages', 'sources', 'creators', 'preset', 'brand', 'audience'] as const).map((k) => (
-        <label key={k}>
-          {k === 'sources' ? 'Source allowlist' : k[0].toUpperCase() + k.slice(1)}
-          <input
-            name={k}
-            defaultValue={Array.isArray(r[k]) ? (r[k] as string[]).join(', ') : r[k]}
-            placeholder={Array.isArray(r[k]) ? 'Comma separated' : ''}
-          />
-        </label>
-      ))}
-      {numbers.map((k) => (
-        <label key={k}>
-          {k.split('_').join(' ')}
-          <input name={k} type="number" min="0" required defaultValue={r[k]} />
-        </label>
-      ))}
+      <details className="wide rule-fold" open>
+        <summary>Editorial preferences and permissions</summary>
+        <div className="settings-grid">
+          {(['niches', 'languages', 'sources', 'creators', 'preset', 'brand', 'audience'] as const).map(
+            (k) => (
+              <label key={k}>
+                {k === 'sources' ? 'Source allowlist' : k[0].toUpperCase() + k.slice(1)}
+                <input
+                  name={k}
+                  defaultValue={Array.isArray(r[k]) ? (r[k] as string[]).join(', ') : r[k]}
+                  placeholder={Array.isArray(r[k]) ? 'Comma separated' : ''}
+                />
+              </label>
+            ),
+          )}
+        </div>
+      </details>
+      <details
+        className="wide rule-fold"
+        onInvalidCapture={(ev) => {
+          ev.currentTarget.open = true;
+        }}
+      >
+        <summary>Delivery limits, quality and budget</summary>
+        <div className="settings-grid">
+          {numbers.map((k) => (
+            <label key={k}>
+              {k.split('_').join(' ')}
+              <input name={k} type="number" min="0" required defaultValue={r[k]} />
+            </label>
+          ))}
+        </div>
+      </details>
       <div className="wide">
         <p>
           Saving a new version invalidates prior approvals. Policy mode requires sources, niches and slots.
@@ -120,15 +140,6 @@ function Preferences({ lane, save }: { lane: Lane; save: (timezone: string, rule
   );
 }
 
-function localDay(instant: string, zone: string) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(new Date(instant));
-  return ['year', 'month', 'day'].map((key) => parts.find((p) => p.type === key)?.value).join('-');
-}
 function Job({
   job,
   lane,
@@ -451,6 +462,7 @@ export default function Distribution({
                 <input
                   aria-label="Calendar start"
                   type="date"
+                  required
                   min="1900-01-01"
                   max="9998-12-31"
                   value={first}
@@ -465,6 +477,19 @@ export default function Distribution({
             Times use each account’s timezone. Reschedule inputs use{' '}
             {Intl.DateTimeFormat().resolvedOptions().timeZone}.
           </p>
+          {tab === 'Calendar' && period !== 'Queue' && (
+            <Calendar
+              data={data}
+              write={write}
+              send={send}
+              period={period}
+              first={first}
+              go={(date, p) => {
+                daySet(date);
+                periodSet(p);
+              }}
+            />
+          )}
           <div className="lanes">
             {data.accounts.map((a) => {
               const rows = data.jobs.filter(

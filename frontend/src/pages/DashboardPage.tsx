@@ -1,3 +1,4 @@
+import { Home, Feed } from '../components/Home';
 import React, { useState } from 'react';
 import {
   Activity,
@@ -25,7 +26,14 @@ interface Props {
   onNavigate: (tab: NavTab) => void;
 }
 
-export const DashboardPage: React.FC<Props> = ({ data, videos, clips, onRefresh, onNavigate }) => {
+export const DashboardPage: React.FC<Props & Feed> = ({
+  data,
+  videos,
+  clips,
+  onRefresh,
+  onNavigate,
+  ...feed
+}) => {
   const [authMode, setAuthMode] = useState<'manual' | 'approval' | 'autonomous'>(
     data?.authorization?.mode || 'approval',
   );
@@ -62,70 +70,18 @@ export const DashboardPage: React.FC<Props> = ({ data, videos, clips, onRefresh,
   if (!data) return <div role="status">Connecting to your studio...</div>;
   return (
     <div className="space-y-6">
-      <div className="studio-lead">
-        <div>
-          <small>LOCAL WORKSPACE / OVERVIEW</small>
-          <h1>{recent ? 'Back to the edit.' : 'Start with footage.'}</h1>
-          <p>
-            {recent
-              ? recent.title
-              : 'Import an authorized recording, review the transcript and build your first cut.'}
-          </p>
-          <button onClick={() => onNavigate(recent ? 'shorts' : 'upload')}>
-            {recent ? 'Review shorts' : 'Import video'} <Film size={18} />
-          </button>
-        </div>
-        {recent ? (
-          <video
-            controls
-            preload="metadata"
-            poster={recent.thumbnail_url || undefined}
-            src={recent.preview_url}
-          />
-        ) : (
-          <div className="slate" aria-hidden="true">
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-            <div></div>
-          </div>
-        )}
-      </div>
-      <div className="studio-line">
-        {[
-          ['Sources', videos.length, 'upload'],
-          ['Shorts', stats.shorts_generated, 'shorts'],
-          ['Long-form', stats.longform_generated, 'longform'],
-          ['Pending', stats.pending_publishing_jobs, 'publishing'],
-          ['Processing', stats.processing_jobs, 'upload'],
-        ].map(([label, value, key]) => (
-          <button key={label} onClick={() => onNavigate(key)}>
-            {label}
-            <b>{value ?? 'Unavailable'}</b>
-          </button>
-        ))}
+      <Home {...{ videos, onNavigate, feed }} paused={data.global_paused} />
+      <div className="v-tools">
         <button
-          className="widget"
-          aria-pressed={expanded}
+          aria-expanded={expanded}
           onClick={() => {
             expand(!expanded);
             localStorage.setItem('clipper-activity', expanded ? 'hide' : 'show');
           }}
         >
-          {expanded ? 'Hide' : 'Show'} activity
+          {expanded ? 'Hide' : 'Show'} authorization and activity
         </button>
       </div>
-      {videos.length > 0 && (
-        <div className="recent-sources">
-          <h2>Recent sources</h2>
-          {videos.slice(0, 4).map((v) => (
-            <button key={v.id} onClick={() => onNavigate('upload')}>
-              {v.title || v.filename} <small>{v.status}</small>
-            </button>
-          ))}
-        </div>
-      )}
       {expanded && (
         <>
           {/* 12-Hour Publishing Authorization Card + Platform Performance */}

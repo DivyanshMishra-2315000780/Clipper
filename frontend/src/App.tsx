@@ -143,6 +143,11 @@ export function App() {
       <Suspense fallback={<p role="status">Opening workspace...</p>}>
         {activeTab === 'dashboard' && (
           <DashboardPage
+            accounts={accountsData?.accounts || []}
+            queue={publishQueue}
+            jobs={jobs}
+            items={discovery}
+            metrics={analytics?.metrics || []}
             clips={clips}
             videos={videos}
             data={dashboard}
@@ -152,6 +157,10 @@ export function App() {
         )}
         {activeTab === 'upload' && (
           <UploadPage
+            cut={(id) => {
+              sessionStorage.setItem('studio-source', id);
+              setActiveTab('shorts');
+            }}
             videos={videos}
             jobs={jobs}
             onRefresh={refreshAll}
@@ -171,13 +180,24 @@ export function App() {
           />
         )}
         {activeTab === 'shorts' && (
-          <ShortsStudioPage clips={clips} presets={presets} onRefresh={refreshAll} />
+          <ShortsStudioPage
+            clips={clips}
+            videos={videos}
+            jobs={jobs}
+            presets={presets}
+            onRefresh={refreshAll}
+          />
         )}
         {activeTab === 'longform' && (
           <LongformStudioPage videos={videos} projects={longform} presets={presets} onRefresh={refreshAll} />
         )}
         {activeTab === 'discovery' && (
           <DiscoveryPage
+            videos={videos}
+            analyze={(id) => {
+              setSelectedVideoId(id);
+              setActiveTab('analyzer');
+            }}
             items={discovery}
             onRefresh={() => {
               api

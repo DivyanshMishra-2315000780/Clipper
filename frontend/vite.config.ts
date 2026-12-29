@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => ({
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8000',
-        changeOrigin: true,
+        // Keep the browser's loopback host and port for the local API's origin check.
+        changeOrigin: false,
       },
     },
   },

@@ -58,3 +58,9 @@ Full isolated regression from the integrated backend and a pre-batch tenant buil
 ## V2 local composition foundation
 
 The initial local reliability, story, analytics and boundary run had 18 passes and three failures. The next targeted run had 21 passes and a preflight mismatch. After fixing preflight, 19 local boundary, composition and reliability checks passed in 26.57 s. Render checks measured two cut ranges, audio presence, duration, insert color and Hindi caption pixels. Pixel presence alone cannot certify shaping.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+Production builds passed for the local and tenant entries. The smoke test initially stalled on analytics through an alternate Vite port. With the proxy host preserved, the ten local pages and real metric update passed. Production browser checks passed including WebGL recovery, both themes, width sweeps, local import, frame navigation, hover decode, generated shorts, a persisted split, Hindi caption split/undo and reload. The tenant browser and three composition tests passed together in 49.82 s, including cropped portrait output with no audio stream.
+
+Initial broad run had 64 passes, three opt-in skips and one timeout. An isolated retry also exceeded 240 s generating the third short. Removing the extra silence-cut encode brought the three-short job to 213.96 s and the complete acceptance test passed in 518.14 s including long-form, local export and rehearsal. Two external browser collector problems were corrected during capture, a non-box discovery wrapper and a stale caption selection after undo. A PowerShell log redirection stopped a benchmark run at the tenant browser's stderr timing message. The disposable cluster was stopped and the run restarted with direct output.

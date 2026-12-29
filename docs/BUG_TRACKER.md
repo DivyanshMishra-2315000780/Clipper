@@ -39,3 +39,7 @@ Fixed a dashboard JSX parse error, same-document Shorts navigation, stale analyz
 ## V2 local composition foundation
 
 Existing reliability tests exposed stale OAuth state, local host and origin handling, and approval without an active session. Updated local main.py and social_oauth.py. The first change intercepted CORS preflight with 403. Restored the CORS handler for OPTIONS and verified the expected 400 response. Kept separate in-progress queue changes untouched.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+Fixed the sticky sequence losing its visible stage, empty mobile preview during decode, inspector hiding captions, crowded transport, indistinct waveform and the Vite alternate-port POST rejection. The three-short timeout reproduced twice before the finishing graph change and passed afterward. Heavy concurrent rendering still affects motion. Preview text layout, timing on variable-rate sources and touch editing with the software keyboard need further checks. A review of the actual recorded edit showed undo left the inspector on the following cue. The inspector now follows the active cue, text focus pauses the preview, and a Hindi split/undo/reload regression verifies the correction.

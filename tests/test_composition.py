@@ -66,6 +66,23 @@ def test_round_trip_and_pixels(edit, tmp_path):
     assert client.get(url+"/2/export").status_code == 409
 
 
+def test_portrait_reframe_and_muted_track(edit, tmp_path):
+    client, url, doc = edit
+    doc.update(ratio="9:16", overlay=None, mute=True, cues=[], segments=[dict(start=100, end=600)])
+    doc["video"].update(fill=True, anchor={"x": 90, "y": 50})
+    assert client.post(url+"?base=0", json=doc).is_success
+    assert client.get(url).json()["edit"]["video"]["anchor"]["x"] == 90
+    render_job("test", url.split("/")[-1]+":1", {}, lambda *_: None)
+    output = tmp_path / "portrait.mp4"
+    output.write_bytes(client.get(url+"/1/export").content)
+    assert not probe_video(output)["has_audio"]
+    cap = cv2.VideoCapture(str(output))
+    ok, frame = cap.read()
+    cap.release()
+    assert ok and frame.shape[:2] == (1920, 1080)
+    assert frame[10, 540, 2] > 215 and frame[-10, 540, 2] > 215
+
+
 def test_reject_invalid(edit):
     client,url,doc=edit
     for bad in [dict(gain=5),dict(overlay=dict(doc["overlay"],source="../x")),

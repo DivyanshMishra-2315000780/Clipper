@@ -1,3 +1,4 @@
+import { Observations } from '../components/Observations';
 import React, { useState } from 'react';
 
 import { BarChart3, Brain, PlusCircle, RefreshCw } from 'lucide-react';
@@ -47,12 +48,6 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
   const rows = metrics.filter(
     (m) => (!platform || m.platform === platform) && (!since || m.recorded_at?.slice(0, 10) >= since),
   );
-  const chart = rows
-    .filter((m) => m.views != null)
-    .slice(0, 40)
-    .reverse();
-  const peak = Math.max(1, ...chart.map((m) => m.views));
-  const point = chart.find((m) => m.id === chosen) || chart[chart.length - 1];
   const download = () => {
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' }));
@@ -93,7 +88,37 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 v-page">
+      <div className="v-heading">
+        <div>
+          <small>Measurement / Local observations</small>
+          <h1>Analytics</h1>
+        </div>
+      </div>
+      {!!metrics.length && (
+        <>
+          {' '}
+          <div className="library-tools">
+            <label>
+              From <input type="date" value={since} onChange={(e) => filter(e.target.value)} />
+            </label>
+            <select
+              aria-label="Filter statistics by platform"
+              value={platform}
+              onChange={(e) => select(e.target.value)}
+            >
+              <option value="">All platforms</option>
+              {Array.from(new Set(metrics.map((m) => m.platform))).map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+            <button disabled={!rows.length} onClick={download}>
+              Export filtered JSON
+            </button>
+          </div>
+        </>
+      )}
+      <Observations metrics={rows} />
       <div className="bg-panel border border-slate-800/90 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-white flex items-center gap-2">
@@ -315,52 +340,6 @@ export const AnalyticsPage: React.FC<Props> = ({ analytics, onRefresh }) => {
       </div>
 
       {/* Recorded History */}
-      {!!metrics.length && (
-        <section className="bg-panel rounded-xl p-5">
-          <h2>Recorded views by observation</h2>
-          <div className="library-tools">
-            <label>
-              From <input type="date" value={since} onChange={(e) => filter(e.target.value)} />
-            </label>
-            <select
-              aria-label="Filter statistics by platform"
-              value={platform}
-              onChange={(e) => select(e.target.value)}
-            >
-              <option value="">All platforms</option>
-              {Array.from(new Set(metrics.map((m) => m.platform))).map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-            <button disabled={!rows.length} onClick={download}>
-              Export filtered JSON
-            </button>
-          </div>
-          {point ? (
-            <>
-              <div className="observation">
-                {chart.map((m) => (
-                  <button
-                    key={m.id}
-                    onMouseEnter={() => pick(m.id)}
-                    onFocus={() => pick(m.id)}
-                    aria-label={m.content_id + ' ' + m.views}
-                    aria-pressed={m === point}
-                    onClick={() => pick(m.id)}
-                    style={{ height: Math.max(2, (m.views * 100) / peak) + '%' }}
-                  />
-                ))}
-              </div>
-              <p>
-                {point.platform} / {point.content_id} / {counter(point.views)} recorded views /{' '}
-                {point.recorded_at}
-              </p>
-            </>
-          ) : (
-            <p>No view counts in this selection.</p>
-          )}
-        </section>
-      )}
       {rows.length > 0 && (
         <div className="bg-panel border border-slate-800/90 rounded-xl p-5 overflow-x-auto">
           <h3 className="text-sm font-semibold text-white mb-3">Latest performance per post</h3>

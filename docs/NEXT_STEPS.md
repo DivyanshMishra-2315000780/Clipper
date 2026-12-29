@@ -17,3 +17,7 @@ Build supervised private receipt reconciliation and a managed-key adapter under 
 ## V2 local composition foundation
 
 Verify browser controls against saved and rendered compositions. Compare typography, timing, layering and framing. Continue the production gate checks independently of this local review.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+Start with the Gate 4 admission path for a versioned local edit. Verify a source digest, bind the approved media and render to the tenant, validate rights and quality, then test stale approvals without sending a post. Add account-scoped poster delivery, cross-account drop rejection and keyboard tests. Run independent scoring with the required authorized material and reviewers.

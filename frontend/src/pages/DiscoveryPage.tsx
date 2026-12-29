@@ -1,167 +1,236 @@
+import { Drawer, Preview } from '../components/MediaDesk';
+import type { VideoItem } from '../types';
+import { poster } from '../editor/model';
 import React, { useState } from 'react';
 import { Bookmark, CheckCircle2, Compass, ExternalLink, RefreshCw, ShieldAlert, X } from 'lucide-react';
 import { api } from '../api';
 import { DiscoveryItem } from '../types';
 
 interface Props {
-  items: DiscoveryItem[];
+  items: (DiscoveryItem & { discovered_at?: string })[];
+  videos: VideoItem[];
+  analyze: (id: string) => void;
   onRefresh: () => void;
 }
 
-export const DiscoveryPage: React.FC<Props> = ({ items, onRefresh }) => {
+export const DiscoveryPage: React.FC<Props> = ({ items, onRefresh, videos, analyze }) => {
   const [nicheFilter, setNicheFilter] = useState('');
   const [view, setView] = useState('All');
   const [topic, setTopic] = useState('');
   const [problem, setProblem] = useState('');
+
+  const [focus, setFocus] = useState<string[]>([]),
+    [detail, inspect] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const link = (i: DiscoveryItem) =>
+    videos.find(
+      (v) =>
+        v.source_url === i.url ||
+        (v.file_path &&
+          i.url === '/api/media/originals/' + encodeURIComponent(v.file_path.split(/[\\/]/).pop()!)),
+    );
   const matches = items.filter(
     (i) =>
-      (view === 'All' || i.status === view.toLowerCase()) &&
-      [i.title, i.channel_name, i.niche].join(' ').toLowerCase().includes(topic.toLowerCase()),
+      [i.title, i.niche, i.channel_name].join(' ').toLowerCase().includes(topic.toLowerCase()) &&
+      (view === 'All' ||
+        view === 'Recent' ||
+        (view === 'Saved' && i.status === 'saved') ||
+        (view === 'License listed' && i.reuse_permitted === 1) ||
+        (view === 'Analyzed' && link(i)?.status === 'analyzed')),
   );
-  const [busy, setBusy] = useState(false);
-
-  const handleRefresh = async () => {
+  if (view === 'Recent') matches.sort((a, b) => (b.discovered_at || '').localeCompare(a.discovered_at || ''));
+  async function act(fn: () => Promise<unknown>) {
     setBusy(true);
     setProblem('');
     try {
-      await api.refreshDiscovery(nicheFilter ? [nicheFilter] : undefined);
+      await fn();
       onRefresh();
-    } catch {
-      setProblem('Discovery unavailable. Review source permissions and configuration.');
+    } catch (e) {
+      setProblem((e as Error).message);
     } finally {
       setBusy(false);
     }
-  };
-
+  }
+  const [opened, open] = useState<string[]>([]);
+  function preview(i: DiscoveryItem) {
+    const v = link(i);
+    return v ? (
+      <Preview v={v} />
+    ) : (
+      <span className="v-art">
+        <Compass />
+        <span>{i.niche}</span>
+        <small>Source preview unavailable</small>
+      </span>
+    );
+  }
+  function actions(i: DiscoveryItem) {
+    return (
+      <div className="v-tools">
+        <button
+          disabled={busy || i.status === 'saved'}
+          onClick={() => act(() => api.discoveryFeedback(i.id, 'saved'))}
+        >
+          <Bookmark />
+          {i.status === 'saved' ? 'Saved' : 'Save'}
+        </button>
+        <button
+          aria-label={'Compare ' + i.title}
+          aria-pressed={focus.includes(i.id)}
+          onClick={() =>
+            setFocus(focus.includes(i.id) ? focus.filter((n) => n !== i.id) : [...focus.slice(-1), i.id])
+          }
+        >
+          Compare
+        </button>
+      </div>
+    );
+  }
   return (
-    <div className="space-y-6">
-      <div className="bg-panel border border-slate-800/90 rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+    <div className="v-page">
+      <div className="v-heading">
         <div>
-          <h2 className="text-base font-semibold text-white flex items-center gap-2">
-            <Compass className="w-5 h-5 text-amber-400" /> Autonomous Video Discovery
-          </h2>
-          <p className="text-xs text-slate-400">
-            Recommends Creative Commons, public domain, and niche-matched source candidates. Learns from your
-            Saved & Rejected feedback.
-          </p>
+          <small>Source scouting / Editorial review</small>
+          <h1>Discover</h1>
         </div>
-
-        <div className="flex gap-2 flex-wrap">
+        <div className="v-tools">
           <input
+            placeholder="Niche to refresh"
             value={nicheFilter}
-            onChange={(e) => setNicheFilter(e.target.value)}
-            placeholder="Niche (e.g. podcast, tech, finance)"
-            className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"
+            onChange={(ev) => setNicheFilter(ev.target.value)}
           />
           <button
-            onClick={handleRefresh}
+            className="v-primary"
             disabled={busy}
-            className="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5"
+            onClick={() => act(() => api.refreshDiscovery(nicheFilter ? [nicheFilter] : undefined))}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} /> Discover New Sources
+            <RefreshCw />
+            Refresh sources
           </button>
         </div>
       </div>
-
-      <div className="library-tools">
+      <div className="v-tools library-tools">
         <input
           aria-label="Search opportunities"
-          placeholder="Topic, source or niche"
+          placeholder="Topic, creator or category"
           value={topic}
-          onChange={(e) => setTopic(e.target.value)}
+          onChange={(ev) => setTopic(ev.target.value)}
         />
-        {['All', 'Saved', 'Rejected'].map((v) => (
-          <button key={v} aria-pressed={v === view} onClick={() => setView(v)}>
-            {v}
+        {['All', 'Recent', 'Saved', 'License listed', 'Analyzed'].map((n) => (
+          <button aria-pressed={view === n} key={n} onClick={() => setView(n)}>
+            {n}
           </button>
         ))}
-        {problem && <span role="alert">{problem}</span>}
-      </div>
-      {!matches.length && <p>No matching opportunities.</p>}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {matches.map((item) => (
-          <div
-            key={item.id}
-            className="bg-panel border border-slate-800/90 rounded-xl p-5 flex flex-col justify-between space-y-4"
+        {focus.length === 2 && (
+          <button
+            className="v-primary"
+            onClick={() => {
+              open(focus);
+              inspect(true);
+            }}
           >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">
-                  Potential {item.clipping_potential_score}
-                </span>
-                <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 capitalize">
-                  {item.niche}
-                </span>
-              </div>
-              <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-              <p className="text-xs text-slate-400">{item.channel_name}</p>
-              <p className="text-xs text-slate-300">{item.reason}</p>
-              <div
-                className={`text-[11px] px-2.5 py-1.5 rounded border inline-flex items-center gap-1.5 ${
-                  item.reuse_permitted
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                    : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
-                }`}
-              >
-                {item.reuse_permitted ? (
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                ) : (
-                  <ShieldAlert className="w-3.5 h-3.5" />
-                )}
-                {item.license_info}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/70 text-xs">
-              <a
-                href={item.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sky-400 hover:underline inline-flex items-center gap-1"
-              >
-                Open Source <ExternalLink className="w-3 h-3" />
-              </a>
-
-              <div className="flex gap-2 flex-wrap">
-                <button
-                  onClick={async () => {
-                    await api.discoveryFeedback(item.id, 'saved');
-                    onRefresh();
-                  }}
-                  className={`px-2.5 py-1 rounded border inline-flex items-center gap-1 ${
-                    item.status === 'saved'
-                      ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
-                      : 'bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700'
-                  }`}
-                >
-                  <Bookmark className="w-3 h-3" /> {item.status === 'saved' ? 'Saved' : 'Save'}
-                </button>
-                {item.reuse_permitted === 1 && (
-                  <button
-                    onClick={async () => {
-                      await api.importYoutube(item.url, true, true);
-                      await api.discoveryFeedback(item.id, 'imported');
-                      onRefresh();
-                    }}
-                    className="px-2.5 py-1 rounded bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold"
-                  >
-                    Import & Analyze
-                  </button>
-                )}
-                <button
-                  onClick={async () => {
-                    await api.discoveryFeedback(item.id, 'rejected');
-                    onRefresh();
-                  }}
-                  className="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 inline-flex items-center"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+            Compare sources
+          </button>
+        )}
       </div>
+      <p>
+        Editorial scores describe possible edits. Check the source license before import. Live trend and
+        channel signals are unavailable.
+      </p>
+      {problem && <p role="alert">{problem}</p>}
+      {!matches.length ? (
+        <div className="v-empty">
+          <Compass />
+          No matching sources. Refresh an authorized feed or broaden your filters.
+        </div>
+      ) : (
+        <div className="v-opportunities">
+          {matches.map((i, n) => (
+            <article key={i.id}>
+              <button
+                className="v-lead"
+                onClick={() => {
+                  open([i.id]);
+                  inspect(true);
+                }}
+              >
+                {preview(i)}
+                <span className="v-info">
+                  <small>
+                    {n === 0 && view === 'All' ? 'Featured / ' : ''}
+                    {i.niche} · {i.clipping_potential_score} pts
+                  </small>
+                  <b>{i.title}</b>
+                  <span>{i.channel_name}</span>
+                  <span className="v-license">{i.license_info}</span>
+                  {n === 0 && <span>{i.reason}</span>}
+                </span>
+              </button>
+              {actions(i)}
+            </article>
+          ))}
+        </div>
+      )}
+      {detail && (
+        <Drawer name={opened.length > 1 ? 'Compare sources' : 'Source review'} close={() => inspect(false)}>
+          {items
+            .filter((i) => opened.includes(i.id))
+            .map((i) => (
+              <section key={i.id}>
+                {preview(i)}
+                <h3>{i.title}</h3>
+                <p>
+                  {i.channel_name} · {i.platform || 'Local'} · {i.discovered_at || 'Capture date unavailable'}
+                </p>
+                <p>{i.reason}</p>
+                <p>
+                  {i.clipping_potential_score} editorial points · {i.license_info}
+                </p>
+                {actions(i)}
+                {link(i) ? (
+                  <button onClick={() => analyze(link(i)!.id)}>Open analysis</button>
+                ) : (
+                  <>
+                    {/^https?:\/\//.test(i.url) && (
+                      <a href={i.url} target="_blank" rel="noreferrer">
+                        Inspect original ↗
+                      </a>
+                    )}
+                    {i.reuse_permitted === 1 && (
+                      <button
+                        disabled={busy}
+                        onClick={() => {
+                          if (
+                            confirm(
+                              'Have you independently verified download and editing permission for this source?',
+                            )
+                          )
+                            act(async () => {
+                              await api.importYoutube(i.url, true, true);
+                              await api.discoveryFeedback(i.id, 'imported');
+                            });
+                        }}
+                      >
+                        Import and analyze
+                      </button>
+                    )}
+                  </>
+                )}
+                <button
+                  onClick={() =>
+                    act(async () => {
+                      await api.discoveryFeedback(i.id, 'rejected');
+                      inspect(false);
+                    })
+                  }
+                >
+                  Dismiss source
+                </button>
+              </section>
+            ))}
+          {problem && <p role="alert">{problem}</p>}
+        </Drawer>
+      )}
     </div>
   );
 };

@@ -33,3 +33,7 @@ The hosted workspace and local editor remain separate. Workspace-native editing,
 ## V2 local composition foundation
 
 Local timeline supports up to 120 seconds of output, 24 primary intervals, one silent B-roll insert, one title and 300 caption cues. Local FFmpeg needs libass and available script fonts. Authorization for staged or live providers remains outstanding.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+Local editor limits also apply to restored projects. One silent insert plays from its own start. Two endpoint positions interpolate over the cut. The primary waveform uses one channel up to 32 MB and 180 s. Cue words use estimated emphasis. Browser text and saturation can differ from FFmpeg. Local collections are flat and device-specific. Source leads, account recommendations, authenticated scheduled thumbnails, per-second retention, heatmaps and cost reporting need additional data or integration. Physical phones, cross-browser performance and live provider behavior remain unverified.

@@ -57,3 +57,7 @@ Local Gate 3 acceptance evidence includes 55 isolated Python tests and an additi
 ## V2 local composition foundation
 
 Added backend/services/composition.py, local router and worker registration in backend/main.py, and tests/test_composition.py. Verified local save, conflict checks, poster and hover proxy, render and export. The scoped hosted editor and independent editorial review are open.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+V2 brings the local editor, media library, dashboard, discovery and observed metrics into the same visual system as the landing page. The separate workspace build adds day, week and month scheduling and grouped rules. A local browser rendered a saved source edit through the worker. The existing end-to-end acceptance workflow passed after eliminating a redundant intermediate encode. See [V2 review](VISUAL_REDESIGN_V2.md) for boundaries and open work. Gate 4 remains open.

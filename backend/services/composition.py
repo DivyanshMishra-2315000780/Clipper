@@ -7,6 +7,7 @@ import math
 import os
 import re
 import tempfile
+import threading
 import uuid
 from pathlib import Path
 from typing import Literal
@@ -53,7 +54,12 @@ class Layer(Point):
     finish: Point | None = None
 
 
-class Insert(Layer, Range):
+class Footage(Layer):
+    fill: bool = False
+    anchor: Point = Field(default_factory=lambda: Point(x=50, y=50))
+
+
+class Insert(Footage, Range):
     source: str = Field(pattern=r"^[\w-]{1,100}$")
 
 
@@ -77,7 +83,7 @@ class Lettering(Layer):
 class Composition(Decision):
     version: Literal[1]
     ratio: Literal["9:16", "16:9", "1:1"]
-    video: Layer
+    video: Footage
     segments: list[Range] = Field(min_length=1, max_length=24)
     overlay: Insert | None = None
     captions: Lettering
@@ -139,6 +145,9 @@ def inputs(key, edl):
     return files, ",".join(map(stamp, files))
 
 
+_preview_workers = threading.BoundedSemaphore(2)
+
+
 @router.get("/{key}/poster")
 def poster(key: str, ms: int = 0, proxy: bool = False):
     """Small local derivatives, built only on demand. Never seek a remote URL."""
@@ -152,10 +161,12 @@ def poster(key: str, ms: int = 0, proxy: bool = False):
         options = (["-t", "8", "-vf", "fps=15,scale=480:-2", "-c:v", "libx264",
                     "-pix_fmt", "yuv420p", "-preset", "veryfast", "-movflags", "+faststart"]
                    if proxy else ["-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "4"])
-        with tempfile.TemporaryDirectory(dir=cache) as temp:
+        with _preview_workers, tempfile.TemporaryDirectory(dir=cache) as temp:
+            if dest.exists():
+                return FileResponse(dest, headers={"Cache-Control": "private, max-age=900"})
             candidate = Path(temp) / ("sample" + suffix)
             try:
-                run_ffmpeg(["-ss", str(0 if proxy else ms//250/4), "-i", str(file), "-an",
+                run_ffmpeg(["-ss", str(0 if proxy else ms//250/4), "-threads", "2", "-i", str(file), "-an",
                             *options, "-threads", "2", str(candidate)], timeout=40)
                 if not dest.exists():
                     os.replace(candidate, dest)
@@ -297,7 +308,12 @@ def compose(edit, files, destination):
         width, height = [max(2, round(d*max_scale/2)*2) for d in (w,h)]
         grade = "" if i else f"eq=saturation={edit.saturation},"
         rot = f"rotate={layer.angle}*PI/180:ow=rotw(iw*0+{math.radians(layer.angle)}):oh=roth({math.radians(layer.angle)}):c=none," if layer.angle else ""
-        filters.append(f"[{raw}]scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+        crop = ""
+        if layer.fill:
+            crop = (f"crop=w='min(iw,ih*{w}/{h})':h='min(ih,iw*{h}/{w})':"
+                    f"x='(iw-ow)*{layer.anchor.x}/100':y='(ih-oh)*{layer.anchor.y}/100',")
+        sizing = "" if layer.fill else ":force_original_aspect_ratio=decrease:force_divisible_by=2"
+        filters.append(f"[{raw}]{crop}scale={width}:{height}{sizing},"
                        f"setsar=1,{grade}format=rgba,{rot}colorchannelmixer=aa={layer.opacity},"
                        f"setpts=PTS-STARTPTS+{delay}/TB[block{i}]")
         end = layer.finish or layer

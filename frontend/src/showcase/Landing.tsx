@@ -16,6 +16,7 @@ import { Brand } from '../components/Brand';
 import { films } from './media';
 import { Player, useVisible } from './Player';
 import './landing.css';
+import './sequence.css';
 
 const steps = [
   ['Discover', 'Save promising topics. Check where each source came from.'],
@@ -129,6 +130,7 @@ function Gallery({ quiet }: { quiet: boolean }) {
               <X />
             </button>
             <h3>{films[current].title}</h3>
+            <p>Original animation · {films[current].note}</p>
             <video autoPlay={!quiet} controls playsInline muted src={films[current].video} />
           </>
         )}
@@ -345,7 +347,9 @@ export default function Landing() {
             <Play size={15} fill="currentColor" /> Try the editor
           </a>
         </div>
-        <Player quiet={quiet} />
+        <div className="hero-scroll">
+          <Player quiet={quiet} />
+        </div>
       </section>
       <Story quiet={quiet} />
       <Gallery quiet={quiet} />

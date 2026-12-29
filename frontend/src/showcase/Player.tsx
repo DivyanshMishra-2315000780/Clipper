@@ -37,6 +37,36 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
     [cc, captions] = useState(compare);
   const [generation, restore] = useState(0);
   const film = films[index];
+  const [phase, advance] = useState(0);
+  useEffect(() => {
+    const node = stage.current;
+    if (!node || compare || quiet || !visible) {
+      advance(0);
+      return;
+    }
+    let pending = 0;
+    const update = () => {
+      if (pending) return;
+      pending = requestAnimationFrame(() => {
+        pending = 0;
+        const parent = node.parentElement!;
+        const pos = parent.getBoundingClientRect();
+        const distance = Math.max(1, pos.height - node.offsetHeight);
+        const progress = Math.min(1, Math.max(0, (innerHeight * 0.19 - pos.top) / distance));
+        advance(Math.round(progress * 100));
+      });
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(pending);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, [visible, compare, quiet]);
+  const lifted = phase >= 52 && phase < 70 && !portrait;
+  const finished = phase >= 70;
   const [split, fan] = useState(false),
     [fallback, software] = useState(false);
   const [wide, resize] = useState(innerWidth >= 900);
@@ -69,7 +99,7 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
       quiet ||
       portrait ||
       !wide ||
-      (!split && navigator.hardwareConcurrency < 6) ||
+      (!split && !lifted && navigator.hardwareConcurrency < 6) ||
       !('requestVideoFrameCallback' in video)
     )
       return;
@@ -93,7 +123,7 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
       dispose?.();
       canvas.removeEventListener('webglcontextrestored', renew);
     };
-  }, [visible, quiet, portrait, generation, wide, split]);
+  }, [visible, quiet, portrait, generation, wide, split, lifted]);
   function switchTo(n: number) {
     select(n);
     fan(false);
@@ -105,7 +135,18 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
   const pos = portrait && tracking ? subject : 50;
   return (
     <div
-      className={'deck' + (compare ? ' compare' : '') + (portrait ? ' vertical' : '')}
+      className={
+        'deck' +
+        (compare ? ' compare' : '') +
+        (portrait || finished ? ' vertical' : '') +
+        (finished ? ' delivering' : '')
+      }
+      style={
+        {
+          '--scan': Math.min(100, phase * 2.05) + '%',
+          '--glow': index === 0 ? '#f996432a' : index === 1 ? '#b75eff35' : '#14a6ba30',
+        } as React.CSSProperties
+      }
       ref={stage}
       onPointerMove={(e) => {
         if (quiet || e.pointerType !== 'mouse') return;
@@ -124,7 +165,7 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
         e.currentTarget.style.setProperty('--pitch', '0deg');
       }}
     >
-      <div className={'reel' + (split ? ' spread' : '')}>
+      <div className={'reel' + (split || lifted ? ' spread' : '')}>
         {!compare &&
           [1, 2].map((k) => {
             const num = (index + k) % 3;
@@ -153,7 +194,7 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
             style={{ objectPosition: pos + '% center' }}
             onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
           />
-          {!compare && <canvas data-split={split} ref={surface} width="960" height="540" hidden />}
+          {!compare && <canvas data-split={split || lifted} ref={surface} width="960" height="540" hidden />}
           {compare && (
             <div
               className="before"
@@ -161,10 +202,10 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
             />
           )}
           <div className="monitor-top">
-            <span>{compare ? 'Source' : portrait ? '9:16 / CUT' : '16:9 / MASTER'}</span>
+            <span>{compare ? 'Source' : portrait || finished ? '9:16 / CUT' : '16:9 / MASTER'}</span>
             <span>{compare ? 'Edit' : 'DEMO  •  24 FPS'}</span>
           </div>
-          {tracking && !split && (
+          {tracking && !split && !lifted && !finished && (
             <div
               className="reticle"
               style={{
@@ -173,9 +214,9 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
               }}
             />
           )}
-          {cc && (
+          {(cc || phase >= 76) && (
             <div className="subline" style={{ opacity: compare && divider > 85 ? 0 : 1 }}>
-              <strong key={index}>{compare ? caption : film.title}</strong>
+              <strong key={index}>{compare ? caption : phase >= 84 ? 'Chase the light' : film.title}</strong>
             </div>
           )}
           {compare ? (
@@ -258,6 +299,46 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
           {portrait ? '16:9' : '9:16'}
         </button>
       </div>
+      {!compare && !quiet && (
+        <div className="route-story" data-done={phase >= 92} data-picks={phase >= 36} data-air={lifted}>
+          <div className="route-wave" style={{ opacity: Math.min(1, phase / 15) }}>
+            {Array.from({ length: 96 }, (_, i) => (
+              <i
+                key={i}
+                style={{ height: 10 + 80 * Math.abs(Math.sin(i * 0.31) * Math.cos(i * 2.5)) + '%' }}
+              />
+            ))}
+            <b />
+            <b />
+            <b />
+          </div>
+          <div className="route-outputs">
+            {['A', 'B', 'C'].map((name, i) => (
+              <span key={name}>
+                <img src={films[i].poster} alt="" />
+                Channel {name}
+              </span>
+            ))}
+          </div>
+          <samp>
+            {phase < 12
+              ? 'Scroll to explore'
+              : phase < 36
+                ? '01 / Scan · illustrative waveform'
+                : phase < 52
+                  ? '02 / Select three moments'
+                  : phase < 70
+                    ? '03 / Separate the cuts'
+                    : phase < 76
+                      ? '04 / Reframe'
+                      : phase < 84
+                        ? '05 / Caption'
+                        : phase < 92
+                          ? '06 / Restyle'
+                          : '07 / Independent queues · demo'}
+          </samp>
+        </div>
+      )}
       {compare && (
         <div className="caption-edit">
           <label>

@@ -11,3 +11,7 @@ Chrome desktop captures at 1366 by 850 on 28 December covered all requested home
 ## Audit
 
 The previous Vite entry eagerly loaded ten views, requested nine endpoints every four seconds and swallowed initialization errors. Its narrow-screen navigation scrolled sideways. A six-block summary dominated the dashboard before media could appear. The shorts page stacked one form per result. The separate hosted application used a teal palette with real session, role, workspace and destination boundaries. Keep both data planes separate. Reuse the new identity, transport and tokens. Keep planned capabilities and simulated results distinct from authenticated records.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+V2 uses a film strip that lifts into three portrait studies as the reader scrolls, followed by the workflow and gallery. Eight original studies cover travel, documentary, education, interview, podcast, product, gaming and motion. These are authored demonstrations. The workspace continues the same framing with current media first and a restrained lavender selection color.

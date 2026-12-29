@@ -36,3 +36,7 @@ Creative stages 1 through 4 have a local implementation and initial verification
 ## V2 local composition foundation
 
 Local composition service verified against generated test media. Continue through interactive source editing, styling, private browser evidence and isolated regression checks. Preserve the existing shorts pipeline alongside manual edits.
+
+## 2026-12-29 · Visual redesign V2 and integrated source timeline
+
+Implemented the source timeline, caption placement, media drawers, dashboard widgets, observation curves, mobile navigation, scroll sequence and three calendar views. Verified real local round trips, an isolated private batch and responsive layouts. Next integrate reviewed edit versions into the hosted render admission path, verify slot rescheduling and complete the rights-cleared editorial corpus review.
