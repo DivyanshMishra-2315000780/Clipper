@@ -76,10 +76,10 @@ def _check_access(conn: Connection, request: Request, wid: UUID, allowed: set[st
 
 def create_app(engine: Engine, *, identity: Engine | None = None, oidc: OIDC | None = None,
                distribution: Engine | None = None, google=None,
-               transport: httpx.BaseTransport | None = None, frontend: Path | None = None) -> FastAPI:
+               transport: httpx.BaseTransport | None = None, frontend: Path | None = None, archive_root: Path | None = None) -> FastAPI:
     app = FastAPI(title="Clipper Workspace API", version="1.0.0")
 
-    app.include_router(router(distribution,oidc.origin if oidc else None,google,_check_access))
+    app.include_router(router(distribution,oidc.origin if oidc else None,google,_check_access,archive_root))
     if (identity is None) != (oidc is None):
         raise ValueError("Configure both the identity engine and issuer")
     if identity and oidc:

@@ -27,3 +27,9 @@ V2 production timeline playing a 24 fps original animation throughout both block
 All tested modes cleared 45 callbacks/s. Baseline also cleared it. The earlier 24.6 callbacks/s did not reproduce under this workload. The reduction in CPU saturation, thread count and memory is measurable. These results cannot assign a cause to the earlier slowdown or guarantee frame rate when doing full analysis. No new landing LCP comparison inferred.
 
 Run tests/browser/load.mjs with output name and mode names, using CLIPPER_TEST_PYTHON, FFMPEG and the optional LOAD_ROOT for the frozen build. Run baseline separately. See tests/perf_load.py for sampling and encoder policy.
+
+## Follow-up observations
+
+The 40.24 s portrait case initially took 142.39 s. Rounding the 16:9 crop to integer pixels caused a scale discrepancy greater than one output pixel, forcing a full-frame BGRA affine warp and alpha blend. Centered opaque fills without rotation, zoom or active masking now resize directly to the canvas. The same project rendered in 20.06 s on a later run. These are single observations with different background load. An edge-coverage regression and the shared frame tests passed.
+
+CPU pressure and memory admission guards were added after the controlled measurements and tested with injected host readings. No automated feedback speedup is inferred. A separate tiny-model speech run saw 6–17 Python process threads including native pools, peak CPU 404.5% across cores and 294.39 MiB peak resident memory.

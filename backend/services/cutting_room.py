@@ -116,7 +116,9 @@ def catalog():
     for r in rows:
         try:
             path = Path(r["file_path"] or "")
-            valid = bool(r["stamp"]) and path.resolve().parent == root and r["stamp"] == composition.stamp(path)
+            valid = (
+                bool(r["stamp"]) and path.resolve().parent == root and r["stamp"] == composition.stamp(path)
+            )
         except OSError:
             valid = False
         result[r["asset"]] = dict(
@@ -194,13 +196,13 @@ def review(clip: str, action: Literal["approve", "reject", "thumbnail"], ms: int
 def waveform(
     key: str,
     start: int = Query(0, ge=0),
-    length: int = Query(30000, ge=50, le=60000),
+    length: int = Query(30000, ge=50, le=1200000),
     bins: int = Query(360, ge=10, le=1500),
 ):
     file, _ = composition.source(key)
     folder = settings.ensure_directories()["thumbnails"] / "waveforms"
     folder.mkdir(exist_ok=True)
-    path = folder / f"{composition.stamp(file)}-{start}-{length}-{bins}.json"
+    path = folder / f"v2-{composition.stamp(file)}-{start}-{length}-{bins}.json"
     if not path.exists():
         values = mix.peaks(file, start, length, bins)
         stage = path.with_suffix("." + uuid.uuid4().hex)
@@ -285,6 +287,48 @@ def read(key, revision, render=False):
     if fingerprint(files) != row["stamp"]:
         raise HTTPException(409, "Source changed. Review and save a new version.")
     return edit, files, row["output"]
+
+
+@router.post("/{key}/match")
+def match(key: str, edit: Sequence, part: str):
+    """Suggest a nearby source in-point using downsampled frame similarity."""
+    files = validate(key, edit, True)
+    video = [c for tr in edit.tracks if tr.kind == "video" and tr.visible for c in tr.clips]
+    incoming = next((c for c in video if c.id == part), None)
+    if not incoming or incoming.start < 1:
+        raise HTTPException(422, "Select the incoming clip after a cut")
+    previous = next((c for c in reversed(video) if c.start < incoming.start <= c.start + c.length), None)
+    if not previous:
+        raise HTTPException(422, "Move the incoming clip next to a visible shot")
+    _, info = composition.source(incoming.source)
+    last = int(info["duration_seconds"] * 1000 - incoming.length * incoming.speed)
+    moments = sorted(set(max(0, min(last, incoming.offset + i * 125)) for i in range(-8, 9)))
+    if len(moments) < 2:
+        raise HTTPException(422, "Shorten the incoming shot to leave a source handle")
+    if not preview_lock.acquire(timeout=4):
+        raise HTTPException(429, "Preview busy. Retry shortly.")
+
+    def samples(path, times):
+        reader = compositor.Reader(path, times[0])
+        try:
+            return [cv2.resize(reader.read(t), (40, 24), interpolation=cv2.INTER_AREA) for t in times]
+        finally:
+            reader.file.close()
+
+    try:
+        target = previous.offset + (incoming.start - previous.start - 1) * previous.speed
+        reference = samples(files[previous.source], [target])[0]
+        options = samples(files[incoming.source], moments)
+        scores = [
+            (round(float(cv2.absdiff(reference, img).mean()), 3), abs(t - incoming.offset), t)
+            for img, t in zip(options, moments)
+        ]
+        error, _, offset = min(scores)
+        return dict(offset=offset, mean_error=error, tested=len(options))
+    except Exception as exc:
+        raise HTTPException(422, "Cannot compare these source frames") from exc
+    finally:
+        preview_lock.release()
 
 
 @router.post("/{key}/still")

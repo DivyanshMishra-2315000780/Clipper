@@ -36,5 +36,6 @@ def create_tenant_app():
     return create_app(
         create_engine(reader, hide_parameters=True, pool_pre_ping=True),
         identity=create_engine(writer, hide_parameters=True, pool_pre_ping=True),
+        archive_root=Path(os.environ["CLIPPER_REVIEW_ARCHIVE"]) if os.getenv("CLIPPER_REVIEW_ARCHIVE") else None,
         oidc=provider, distribution=distribution, google=google, frontend=Path(__file__).resolve().parents[2] / "frontend" / "dist-tenant",
     )

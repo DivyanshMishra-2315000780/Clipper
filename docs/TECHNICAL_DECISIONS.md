@@ -47,3 +47,7 @@ Keep the review archive separate from product assets and Git. Use fresh loopback
 ## 2026-12-29 · V3 local production and evaluation checkpoint
 
 Use a strict millisecond sequence and one server compositor for frame inspection and MP4. Save immutable SQLite decisions with optimistic concurrency. Keep media execution capacity separate from hosted dispatch. PostgreSQL 0009 adds RLS-scoped folders with composite ownership references. Local editorial decisions are distinct from distribution approval. Store ratings only in a local evaluation database.
+
+## 2026-12-29 · V3 media and verification follow-up
+
+Serve reviewed MP4 ranges and poster JPEGs only after authentication, workspace and object checks. Keep the optional archive read-only. Use direct resize for full-opacity centered fill and a bounded sample search for match assistance. See docs/adr/0007-local-assembly-and-private-previews.md.

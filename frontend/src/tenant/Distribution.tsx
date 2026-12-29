@@ -483,6 +483,7 @@ export default function Distribution({
           </p>
           {tab === 'Calendar' && period !== 'Queue' && (
             <Calendar
+              wid={wid}
               data={data}
               write={write}
               send={send}

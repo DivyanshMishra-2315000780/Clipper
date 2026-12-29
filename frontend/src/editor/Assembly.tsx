@@ -117,26 +117,22 @@ const movements = {
   whip: 'Whip pan',
 };
 function Wave({ src, c, begin, end }: { src: string; c: Part; begin: number; end: number }) {
-  const left = clamp(
-    Math.floor(((begin - c.start) * c.speed) / 60000),
-    0,
-    Math.ceil((c.length * c.speed) / 60000) - 1,
-  );
-  const right = Math.min(
-    1 + Math.floor(((end - c.start) * c.speed) / 60000),
-    Math.ceil((c.length * c.speed) / 60000),
-  );
+  const visible = Math.min(c.length, end - begin) * c.speed;
+  const width = [10000, 60000, 300000, 600000, 1200000].find((ms) => visible <= 6 * ms) ?? 1200000;
+  const count = Math.ceil((c.length * c.speed) / width);
+  const left = clamp(Math.floor(((begin - c.start) * c.speed) / width), 0, count - 1);
+  const right = clamp(Math.ceil(((end - c.start) * c.speed) / width), left, count);
   return (
     <>
-      {Array.from({ length: Math.min(6, right - left) }, (_, i) => (
-        <Tile key={left + i} src={src} c={c} t={(left + i) * 60000} />
+      {Array.from({ length: right - left }, (_, i) => (
+        <Tile key={width + '-' + (left + i)} src={src} c={c} t={(left + i) * width} width={width} />
       ))}
     </>
   );
 }
-function Tile({ src, c, t }: { src: string; c: Part; t: number }) {
+function Tile({ src, c, t, width }: { src: string; c: Part; t: number; width: number }) {
   const [data, set] = useState<number[]>([]);
-  const span = Math.max(50, Math.min(60000, Math.ceil(c.length * c.speed) - t));
+  const span = Math.max(50, Math.min(width, Math.ceil(c.length * c.speed) - t));
   useEffect(() => {
     const abort = new AbortController();
     fetch('/api/assembly/' + src + '/peaks?start=' + (c.offset + t) + '&length=' + span + '&bins=260', {
@@ -221,6 +217,15 @@ export default function Assembly({
     keys = c.keys[attr] || [],
     local = clamp(at - c.start, 0, c.length);
   const [keyValue, input] = useState(def);
+  const [match, suggest] = useState<{ clip: Part; offset: number; tested: number }>();
+  async function compareFrames() {
+    try {
+      const v = await call('/match?part=' + c.id, doc);
+      suggest({ ...v, clip: c });
+    } catch (e) {
+      notify((e as Error).message);
+    }
+  }
   useEffect(
     () => input(keys.find((k) => k.at === local)?.value ?? c.values[attr] ?? def),
     [attr, at, c.id, doc],
@@ -765,13 +770,19 @@ export default function Assembly({
             )}
           </div>
           <div className="as-tools">
-            <button aria-label="Previous frame" onClick={() => jump(at - 1000 / doc.fps)}>
+            <button
+              aria-label="Previous frame"
+              onClick={() => jump(Math.ceil(((Math.floor((at * doc.fps) / 1000) - 1) * 1000) / doc.fps))}
+            >
               −1f
             </button>
             <output>
               {clock(at)} / {clock(duration)}
             </output>
-            <button aria-label="Next frame" onClick={() => jump(at + 1000 / doc.fps)}>
+            <button
+              aria-label="Next frame"
+              onClick={() => jump(Math.ceil(((Math.floor((at * doc.fps) / 1000) + 1) * 1000) / doc.fps))}
+            >
               +1f
             </button>
             {flag('Scrub audio', sound, () => audition(!sound), sound ? <Volume2 /> : <VolumeX />)}
@@ -842,7 +853,7 @@ export default function Assembly({
                     aria-label="Caption text"
                     maxLength={320}
                     value={c.text}
-                    onChange={(e) => patch({ text: e.target.value.replace(/[\r\n]+/g, ' ') })}
+                    onChange={(e) => patch({ text: e.target.value.replace(/\r/g, '') })}
                   />
                 ) : (
                   <>
@@ -877,6 +888,8 @@ export default function Assembly({
                 )}
                 {number('Size', c.size ?? 64, (size) => patch({ size }), 14, 200, 1)}
                 {number('Spacing', c.spacing ?? 0, (spacing) => patch({ spacing }), 0, 15, 1)}
+                {!c.words.length &&
+                  number('Line gap', c.lineGap ?? 10, (lineGap) => patch({ lineGap }), 0, 120, 1)}
               </>
             )}
             {tr.kind === 'graphic' &&
@@ -913,6 +926,12 @@ export default function Assembly({
               </>
             )}
             {tr.kind === 'video' && flag('Fill canvas', c.fill, () => patch({ fill: !c.fill }))}
+            {tr.kind === 'video' && c.start > 0 && <button onClick={compareFrames}>Find match cut</button>}
+            {match?.clip === c && (
+              <button onClick={() => patch({ offset: match.offset })}>
+                Apply {seconds(match.offset)}s · closest of {match.tested} frames
+              </button>
+            )}
             <label>
               Group
               <input

@@ -3,6 +3,7 @@
 import json
 import re
 import shutil
+import tempfile
 import subprocess
 import numpy as np
 from backend.utils.ffmpeg_helper import get_ffmpeg_bins, run_ffmpeg
@@ -12,7 +13,7 @@ from backend import resources
 def peaks(file, start, length, bins):
     """A bounded source tile, never the entire decoded program."""
     ff, _ = get_ffmpeg_bins()
-    with resources.capacity() as budget:
+    with resources.capacity() as budget, tempfile.TemporaryFile() as buffer:
         args = [
             "-ss",
             str(start / 1000),
@@ -31,15 +32,21 @@ def peaks(file, start, length, bins):
             "pipe:1",
         ]
         p = subprocess.run(
-            [ff, "-loglevel", "error", *resources.bounded(args, budget)],
-            capture_output=True,
+            [ff, "-nostdin", "-loglevel", "error", *resources.bounded(args, budget)],
+            stdout=buffer,
+            stderr=subprocess.DEVNULL,
             creationflags=resources.flags(budget),
-            timeout=40,
+            timeout=120,
         )
-    if p.returncode or not p.stdout:
-        return []
-    v = np.abs(np.frombuffer(p.stdout, dtype="<i2").astype(float) / 32768)
-    return [round(float(a.max(initial=0)), 4) for a in np.array_split(v, bins)]
+        if p.returncode or not buffer.tell():
+            return []
+        buffer.seek(0)
+        result = []
+        for i in range(bins):
+            count = length * 8 * (i + 1) // bins - length * 8 * i // bins
+            samples = np.frombuffer(buffer.read(count * 2), dtype="<i2")
+            result.append(round(float(np.abs(samples.astype(np.int32)).max(initial=0)) / 32768, 4))
+        return result
 
 
 def build_mix(project, files, has_audio, folder):

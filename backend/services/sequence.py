@@ -75,10 +75,11 @@ class Clip(Strict):
     speed: float = Field(default=1, ge=0.5, le=2)
     group: str = Field(default="", max_length=64)
     fill: bool = False
-    text: str = Field(default="", max_length=320, pattern=r"^[^{}\\\x00-\x1f]*$")
+    text: str = Field(default="", max_length=320, pattern=r"^[^{}\\\x00-\x09\x0b-\x1f]*$")
     font: Literal["Arial", "Georgia", "Nirmala UI"] = "Arial"
     size: int = Field(default=64, ge=14, le=200)
     spacing: int = Field(default=0, ge=0, le=15)
+    lineGap: int = Field(default=10, ge=0, le=120)
     color: str = Field(default="#ffffff", pattern="^#[0-9a-fA-F]{6}$")
     shape: Literal["bar", "circle", "frame"] = "bar"
     values: dict[str, float] = Field(default_factory=dict, max_length=10)
@@ -93,6 +94,10 @@ class Clip(Strict):
 
     @model_validator(mode="after")
     def check(self):
+        if "\n" in self.text and (
+            self.words or self.text.count("\n") > 3 or any(not line.strip() for line in self.text.split("\n"))
+        ):
+            raise ValueError("Use up to four non-empty lines for plain text")
         if self.fadeIn + self.fadeOut > self.length:
             raise ValueError("Transition exceeds clip handles")
         if self.transition != "cut" and self.fadeIn == 0:

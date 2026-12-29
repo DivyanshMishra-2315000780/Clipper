@@ -6,6 +6,7 @@ Run from the repository root in the Clipper Python environment. The scanner acce
 {
   "file": "example.mp4",
   "category": "English podcast",
+  "language": "en",
   "authorized_local_edit_and_review": true,
   "rights_evidence": "Local reference to the owner's signed permission",
   "sha256": "Replace with the lowercase 64-character file digest",
@@ -30,3 +31,13 @@ A separate fixture outside the benchmark directories combined original motion wi
 |Accent|26.17|−15.0|−1.7|54.98|
 |Clean|25.52|−15.0|−1.7|54.98|
 |Portrait|142.39|−15.0|−1.7|54.98|
+
+## Independent annotations
+
+For each completed run, add annotations.json next to result.json. Its sha256 must match the approved source. Set eligible to the adjudicated boolean eligibility. Provide reviews from at least two distinct anonymous reviewer codes. Each has reviewer, bounds, onsets, sampled, preserved, reversal and placeholder fields. Bounds are objects with start and end in source milliseconds and a boolean usable, one per proposed moment up to three in rank order. Onsets map 1-based aligned.srt cue numbers to annotated source milliseconds. Sampled and preserved count evaluated frames and frames preserving the subject. Reversal and placeholder are booleans.
+
+Run `python -m tools.quality report` locally. It aggregates WER by declared language, p95 onset error, preservation, weighted votes and source-level agreement. Each eligible source must have a common usable choice among reviewers. Missing annotations, incomplete runs, repeated source hashes and editorial failures are reported. Preference includes ties in the denominator and only counts comparisons with two distinct codes. Anonymous codes cannot prove independence. Keep one evaluation version per source to avoid ambiguity. Audit missing evidence before interpreting any percentage.
+
+Gate 4 targets 60 licensed sources across six niches, at least 80% usable top-three coverage, 70% revised preference, 95% subject preservation, p95 onset error at most 250 ms, zero placeholders or major reversals and a warm 1-hour to three 45-second export trial within 30 minutes. The current report has zero sources and null scores. No field trial or release authority follows from this tool.
+
+A follow-up run of the same engineering portrait decisions used an opaque crop resize and took 20.06 s. The revised export retained −15 LUFS, −1.7 dBTP and 54.98 ms stream duration delta. The two single-run timings include different background load.

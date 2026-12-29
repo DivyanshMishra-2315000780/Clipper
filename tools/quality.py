@@ -1,6 +1,7 @@
 """Local-only evaluation. Use python -m tools.quality [scan|run|judge]."""
 
 from __future__ import annotations
+import math
 import hashlib, json, os, random, re, sqlite3, sys, time, uuid, threading
 from pathlib import Path
 import psutil
@@ -190,6 +191,8 @@ def process(client, source, meta, folder):
         folder / "analysis.json",
         dict(
             category=meta["category"],
+            language=meta.get("language") or "unannotated",
+            cue_starts=[w["start"] for w in words],
             sha256=meta["sha256"],
             elapsed=elapsed,
             transcript=transcript,
@@ -276,6 +279,124 @@ class Rating(BaseModel):
     pair: str
     scores: list[int] = Field(min_length=20, max_length=20)
     preferred: Literal["A", "B", "tie"]
+
+
+class Boundary(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    start: int = Field(ge=0)
+    end: int = Field(gt=0)
+    usable: bool
+
+
+class Annotation(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    reviewer: str = Field(pattern=r"^[a-zA-Z0-9_-]{2,40}$")
+    bounds: list[Boundary] = Field(max_length=3)
+    # Annotate cue index against the full-source aligned SRT, in milliseconds.
+    onsets: dict[str, int]
+    sampled: int = Field(gt=0)
+    preserved: int = Field(ge=0)
+    reversal: bool
+    placeholder: bool
+
+
+def report(root=OUTPUT):
+    """Count independent annotations separately from ordinal blind preferences. Never authorize release."""
+    reviewed = eligible = complete = sampled = preserved = 0
+    errors, failures = [], []
+    languages = {}
+    categories = set()
+    ids = set()
+    for folder in sorted(root.iterdir()):
+        if (
+            not re.fullmatch("[a-f0-9]{32}", folder.name)
+            or folder.is_symlink()
+            or folder.resolve().parent != root.resolve()
+        ):
+            continue
+        if not all(safe(folder / n, folder) for n in ("analysis.json", "result.json")):
+            failures.append([folder.name, "incomplete run"])
+            continue
+        data = json.loads((folder / "analysis.json").read_text(encoding="utf8"))
+        digest = data["sha256"]
+        if digest in ids:
+            failures.append([folder.name, "duplicate source, count one run only"])
+            continue
+        ids.add(digest)
+        categories.add(data["category"])
+        if data["accuracy"]:
+            language = data.get("language", "unannotated")
+            item = languages.setdefault(language, dict(errors=0, words=0))
+            item["errors"] += data["accuracy"]["errors"]
+            item["words"] += data["accuracy"]["reference_words"]
+        else:
+            failures.append([folder.name, "reference unavailable"])
+        notes = folder / "annotations.json"
+        if not safe(notes, folder):
+            failures.append([folder.name, "missing annotations"])
+            continue
+        truth = json.loads(notes.read_text(encoding="utf8"))
+        if truth.get("sha256") != digest or type(truth.get("eligible")) != bool:
+            raise ValueError("Unmatched annotation")
+        people = [Annotation.model_validate(r) for r in truth["reviews"]]
+        if len({r.reviewer for r in people}) != len(people) or len(people) < 2:
+            failures.append([folder.name, "two distinct annotation codes required"])
+            continue
+        reviewed += 1
+        agreed = set(range(min(len(data["moments"]), 3)))
+        for r in people:
+            if (
+                r.preserved > r.sampled
+                or len(r.bounds) != min(len(data["moments"]), 3)
+                or any(b.start >= b.end for b in r.bounds)
+            ):
+                raise ValueError("Invalid sample totals or candidate boundaries")
+            agreed.intersection_update(i for i, b in enumerate(r.bounds) if b.usable)
+            sampled += r.sampled
+            preserved += r.preserved
+            if r.reversal or r.placeholder:
+                failures.append([folder.name, "context reversal or placeholder"])
+            cues = data.get("cue_starts", [])
+            for label, t in r.onsets.items():
+                if t < 0 or not label.isdecimal() or not 1 <= int(label) <= len(cues):
+                    raise ValueError("Invalid annotated source cue")
+                errors.append(abs(cues[int(label) - 1] - t))
+        if truth["eligible"]:
+            eligible += 1
+            if agreed:
+                complete += 1
+            else:
+                failures.append([folder.name, "no agreed usable top-three moment"])
+    votes = wins = paired = 0
+    db = root / "reviews.sqlite"
+    if safe(db, root):
+        with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True) as c:
+            rows = list(c.execute("SELECT code,source,variant,sequence,choice FROM reviews"))
+        for source, variant in {(r[1], r[2]) for r in rows if r[1] in ids}:
+            group = [r for r in rows if r[1] == source and r[2] == variant]
+            if len({r[0] for r in group}) < 2:
+                continue
+            paired += 1
+            for _, _, _, sequence, choice in group:
+                votes += 1
+                wins += int(choice != "tie" and json.loads(sequence)[int(choice == "B")] == variant)
+    return dict(
+        sources=len(ids),
+        categories=len(categories),
+        independently_annotated=reviewed,
+        eligible=eligible,
+        usable_top_three=complete / eligible if eligible else None,
+        blind_pairs=paired,
+        blind_votes=votes,
+        revised_preference=wins / votes if votes else None,
+        sampled_frames=sampled,
+        preservation=preserved / sampled if sampled else None,
+        onset_count=len(errors),
+        p95_onset_ms=sorted(errors)[math.ceil(0.95 * len(errors)) - 1] if errors else None,
+        wer={lang: dict(**r, rate=r["errors"] / r["words"]) for lang, r in languages.items()},
+        failures=failures,
+        release_authorized=False,
+    )
 
 
 def judge(root=OUTPUT):
@@ -366,7 +487,9 @@ if __name__ == "__main__":
         if folder.is_symlink() or folder.resolve() != folder.absolute():
             raise ValueError("Unsafe benchmark root")
     command = sys.argv[1] if len(sys.argv) > 1 else "scan"
-    if command == "judge":
+    if command == "report":
+        print(json.dumps(report(), indent=2))
+    elif command == "judge":
         import uvicorn
 
         uvicorn.run(judge(), host="127.0.0.1", port=8765, access_log=False)
@@ -376,4 +499,4 @@ if __name__ == "__main__":
         if command == "run":
             run(items)
     else:
-        raise SystemExit("Use scan, run or judge")
+        raise SystemExit("Use scan, run, report or judge")

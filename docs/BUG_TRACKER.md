@@ -51,3 +51,7 @@ Verified the caption inspector now edits the displayed cue after split and undo.
 ## 2026-12-29 · V3 local production and evaluation checkpoint
 
 Fixed stale estimated caption intervals, missing-probability fallback, color-matrix mismatch and a narrow-screen toolbar collision. Tests initially placed a probe outside the intended insert, attempted to organize an unseeded collection and expected one phrase across a 500 ms pause. Corrected the fixtures and verified both grouped and split timing cases. Portrait processing still needs profiling. No approved corpus is available.
+
+## 2026-12-29 · V3 media and verification follow-up
+
+Resolved excessive full-frame blending on portrait fills and an off-by-one manual frame step. Added explicit multiline bounds and rechecked font output. Long waveform peaks now spool to disk in variable-sized tiles. Replayed an interrupted screen capture after an anomalous clock jump and verified the replacement duration.

@@ -22,6 +22,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workspaces/{wid}/assets/{asset}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview */
+        get: operations["preview_api_v1_workspaces__wid__assets__asset__preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{wid}/operations": {
         parameters: {
             query?: never;
@@ -367,6 +384,8 @@ export interface components {
         };
         /** Operations */
         Operations: {
+            /** Previews */
+            previews: boolean;
             /**
              * Now
              * Format: date-time
@@ -570,6 +589,8 @@ export interface components {
         };
         /** Task */
         Task: {
+            /** Asset Id */
+            asset_id: string | null;
             /**
              * Id
              * Format: uuid
@@ -690,6 +711,40 @@ export interface operations {
                 "application/json": components["schemas"]["FolderChange"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v1_workspaces__wid__assets__asset__preview_get: {
+        parameters: {
+            query?: {
+                poster?: boolean;
+            };
+            header?: never;
+            path: {
+                wid: string;
+                asset: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

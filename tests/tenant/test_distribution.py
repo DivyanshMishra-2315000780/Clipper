@@ -547,7 +547,7 @@ def test_shared_grant_and_policy(studio):
     assert s.state(jid) == "held" and not s.provider.calls
 
 
-def test_workspace_oauth_controls(studio, postgres, identity, operator):
+def test_workspace_oauth_controls(studio, postgres, identity, operator, tmp_path):
     from fastapi.testclient import TestClient
     from urllib.parse import parse_qs, urlsplit
     from backend.tenant.api import create_app
@@ -599,6 +599,7 @@ def test_workspace_oauth_controls(studio, postgres, identity, operator):
         transport=httpx.MockTransport(login.response),
         distribution=operator,
         google=adapter,
+        archive_root=tmp_path,
     )
     url = f"/api/v1/workspaces/{s.workspace}"
     with TestClient(app, base_url=ORIGIN, follow_redirects=False) as client:
@@ -622,21 +623,58 @@ def test_workspace_oauth_controls(studio, postgres, identity, operator):
         s.batch(names="A")
         ops = client.get(url + "/operations")
         assert ops.status_code == 200 and "opaque" not in ops.text and "vault" not in ops.text
-        folders=url+"/collections"
-        item=ops.json()["assets"][0]["id"]
-        first=client.post(folders,json={"name":"Review"},headers=headers())
-        assert first.status_code==200
-        parent=first.json()["id"]
-        token=headers()
-        body=dict(name="Approved",parent=parent,assets=[item])
-        child=client.post(folders,json=body,headers=token)
-        assert child.status_code==200
-        assert child.json()==client.post(folders,json=body,headers=token).json()
-        assert client.post(folders,json=body,headers=headers()).status_code==409
-        assert client.post(folders,json=dict(existing=parent,assets=[str(uuid4())]),headers=headers()).status_code==409
-        assert client.post(folders,json=dict(existing=parent,assets=[item]),headers=headers()).status_code==200
-        assert client.get(folders).json()[0]["assets"]==[item]
-        assert client.get(f"/api/v1/workspaces/{uuid4()}/collections").status_code==404
+        folders = url + "/collections"
+        item = ops.json()["assets"][0]["id"]
+        from pathlib import Path
+
+        film = (Path(__file__).parents[2] / "frontend/src/showcase/media/orbit0.mp4").read_bytes()
+        folder = tmp_path / str(s.workspace)
+        folder.mkdir()
+        digest = sha256(film).hexdigest()
+        source = folder / digest
+        source.write_bytes(film)
+        with s.tx() as c:
+            db.execute(
+                c,
+                "UPDATE distribution_assets SET fingerprint=:d,size_bytes=:size WHERE id=:id",
+                d=digest,
+                size=len(film),
+                id=item,
+            )
+        link = url + "/assets/" + item + "/preview"
+        with TestClient(app, base_url=ORIGIN) as stranger:
+            assert stranger.get(link).status_code == 401
+        assert client.get(link + "?poster=true").content.startswith(b"\xff\xd8")
+        playback = client.get(link, headers={"range": "bytes=0-127"})
+        assert playback.status_code == 206 and playback.content == film[:128]
+        assert client.get(link.replace(str(s.workspace), str(uuid4()))).status_code == 404
+        source.write_bytes(b"no")
+        assert client.get(link + "?poster=true").status_code == 404
+        source.write_bytes(film)
+        with s.tx() as c:
+            db.execute(c, "UPDATE distribution_assets SET revoked_at=now() WHERE id=:id", id=item)
+        assert client.get(link).status_code == 404
+        first = client.post(folders, json={"name": "Review"}, headers=headers())
+        assert first.status_code == 200
+        parent = first.json()["id"]
+        token = headers()
+        body = dict(name="Approved", parent=parent, assets=[item])
+        child = client.post(folders, json=body, headers=token)
+        assert child.status_code == 200
+        assert child.json() == client.post(folders, json=body, headers=token).json()
+        assert client.post(folders, json=body, headers=headers()).status_code == 409
+        assert (
+            client.post(
+                folders, json=dict(existing=parent, assets=[str(uuid4())]), headers=headers()
+            ).status_code
+            == 409
+        )
+        assert (
+            client.post(folders, json=dict(existing=parent, assets=[item]), headers=headers()).status_code
+            == 200
+        )
+        assert client.get(folders).json()[0]["assets"] == [item]
+        assert client.get(f"/api/v1/workspaces/{uuid4()}/collections").status_code == 404
         rows = ops.json()["accounts"]
         assert len(rows) == 6
         aid = next(r["id"] for r in rows if r["external_id"] == "D")

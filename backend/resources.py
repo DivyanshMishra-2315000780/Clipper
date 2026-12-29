@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 import os
+import psutil
 import subprocess
 import threading
 from contextlib import contextmanager
@@ -44,13 +45,30 @@ def current():
     return _policy
 
 
+def admission(policy: Mode) -> Mode:
+    """Reduce new admissions on a constrained host. Never interrupt in-flight processes."""
+    encode, inference, parallel = policy.effective()
+    try:
+        memory = psutil.virtual_memory()
+        if memory.available < min(2 * 1024**3, memory.total * 0.12):
+            return Mode(mode="custom", encode=min(2, encode), inference=inference, parallel=1)
+        if policy.mode == "balanced" and psutil.cpu_percent() >= 90:
+            return Mode(mode="custom", encode=min(3, encode), inference=inference, parallel=1)
+    except (OSError, psutil.Error):
+        pass
+    return policy
+
+
 @contextmanager
 def capacity():
     global _count
     with _cond:
-        _cond.wait_for(lambda: _count < _policy.effective()[2])
+        while True:
+            policy = admission(_policy)
+            if _count < policy.effective()[2]:
+                break
+            _cond.wait(timeout=1)
         _count += 1
-        policy = _policy
     try:
         yield policy
     finally:

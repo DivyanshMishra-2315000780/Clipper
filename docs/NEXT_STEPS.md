@@ -29,3 +29,7 @@ Test the hosted editor intake path with authorized sources and signed-off rights
 ## 2026-12-29 · V3 local production and evaluation checkpoint
 
 Profile the portrait fill path. Complete hosted admission with immutable source and render digests, actor-scoped media and QC evidence. Preserve the existing approval and schedule safeguards. Obtain approved media and two independent reviews before assessing Gate 4.
+
+## 2026-12-29 · V3 media and verification follow-up
+
+Next checkpoint should bind every assembly source fingerprint and the checked render digest to a frozen, operator-reviewed intake record. Reject permission changes, source drift, expired licensing and stale approvals. No real uploads without authorization. The benchmark report currently has zero eligible inputs and null quality metrics.

@@ -1,6 +1,6 @@
 # Mixing and export checks
 
-Video and audio tracks can both carry source sound. Mute takes precedence over solo. Added video is initially muted. Scrub audio previews the selected source around the playhead. The source waveform endpoint reduces 8 kHz mono samples into peak bins, each tile spanning up to 60 s. Zoom and scroll for further tiles. At most six tiles per visible part are mounted together.
+Video and audio tracks can both carry source sound. Mute takes precedence over solo. Added video is initially muted. Scrub audio previews the selected source around the playhead. The source waveform endpoint reduces 8 kHz mono samples into peak bins, using 10, 60, 300, 600 or 1,200 second tiles, depending on the visible duration. Each tile is spooled to temporary disk and read one bin at a time. Zoom and scroll to load more detail. A 301 s test checked both the full extent and an interval near the end.
 
 FFmpeg trims and adjusts tempo before equalization. Dialogue uses a high-pass and presence boost. Noise reduction, bass, treble and compression are optional. Stereo float audio is memory mapped at 48 kHz. The mixer processes 20 ms blocks, applies gain automation at approximately 2 ms intervals, multiplies fades, and ducks designated beds in response to the dialogue bus. For a crossfade overlap two clips with complementary in and out times. The scratch estimate must fit 8 GiB and half of available disk. Original media is unchanged.
 

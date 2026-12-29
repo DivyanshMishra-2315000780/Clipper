@@ -111,7 +111,19 @@ def title(c, t, width):
             return "{\\1c&H" + bytes(color(w.color)).hex() + "&}" + w.text + "{\\r}"
 
         text = " ".join(part(w) for w in c.words)
-    return text_image(text, c.font, c.size, c.spacing, c.color, width)
+    lines = [text_image(line, c.font, c.size, c.spacing, c.color, width) for line in text.split("\n")]
+    if len(lines) == 1:
+        return lines[0]
+    total = sum(line.shape[0] for line in lines) + c.lineGap * (len(lines) - 1)
+    w = max(line.shape[1] for line in lines)
+    result = np.zeros((total, w, 4), np.uint8)
+    y = 0
+    for line in lines:
+        h, n = line.shape[:2]
+        x = (w - n) // 2
+        result[y : y + h, x : x + n] = line
+        y += h + c.lineGap
+    return result
 
 
 def grade(a, sat):
@@ -161,6 +173,7 @@ class Scene:
                 blur += 18 * (1 - p)
             if c.fadeOut:
                 alpha *= min(1, (c.length - t) / c.fadeOut)
+            exact_fill = tr.kind == "video" and c.fill and scale == 1
             if tr.kind == "video":
                 used.add(c.id)
                 if c.id not in self.readers:
@@ -198,7 +211,11 @@ class Scene:
                 and img.shape[2] == 3
                 and x == W / 2
                 and y == H / 2
-                and (abs(scale * w - W) < 1 and abs(scale * h - H) < 1 and not blur and entry != "reveal")
+                and not blur
+                and (entry != "reveal" or p == 1)
+                # A rounded crop can differ by half a source pixel. At 3x zoom this
+                # otherwise creates unfilled edge pixels and a full-frame alpha pass.
+                and (exact_fill or (abs(scale * w - W) < 1 and abs(scale * h - H) < 1))
             ):
                 output = cv2.resize(img, (W, H))
                 continue

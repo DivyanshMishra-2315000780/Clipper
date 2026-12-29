@@ -52,8 +52,24 @@ try {
   const film = path.join(root, 'frontend/src/showcase/media');
   const alt = await add('Ocean.mp4', path.join(film, 'orbit11.mp4'));
   const source = path.join(where, 'original-signal.mp4');
-  execFileSync(process.env.FFMPEG||'ffmpeg', ['-loglevel','error','-y','-i',path.join(film,'orbit0.mp4'),'-f','lavfi','-i','anoisesrc=color=pink:sample_rate=48000:duration=5:amplitude=0.65:seed=67','-c:v','copy','-c:a','aac','-shortest',source]);
-  const main = await add('Afterglow.mp4',source);
+  execFileSync(process.env.FFMPEG || 'ffmpeg', [
+    '-loglevel',
+    'error',
+    '-y',
+    '-i',
+    path.join(film, 'orbit0.mp4'),
+    '-f',
+    'lavfi',
+    '-i',
+    'anoisesrc=color=pink:sample_rate=48000:duration=5:amplitude=0.65:seed=67',
+    '-c:v',
+    'copy',
+    '-c:a',
+    'aac',
+    '-shortest',
+    source,
+  ]);
+  const main = await add('Afterglow.mp4', source);
   const row = (id, kind, clip, flags = {}) => ({
     id,
     name: id,

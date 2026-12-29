@@ -48,3 +48,7 @@ Local V2 evidence and cross-account drag isolation have passed. Keep production 
 ## 2026-12-29 · V3 local production and evaluation checkpoint
 
 Completed local implementation slices for media budgeting, non-destructive editing, source evidence, visual review, nested PostgreSQL collections and evaluation tooling. Preserve the two release gates. Continue with measured portrait performance and approval-bound asset handoff.
+
+## 2026-12-29 · V3 media and verification follow-up
+
+The authenticated preview path now covers registered immutable assets. Next validate admission of edits with complete source lineage and independent sign-off. Preserve the read-only archive contract and previously saved projects.

@@ -15,6 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from backend.tenant.database import workspace_transaction
 from backend.tenant.sessions import bind_session, COOKIE
 from . import ledger as db
+from .preview import reviewed_media
 from .grants import Busy, Unavailable, disconnect
 from .policy import Model, Rules, week, zone
 
@@ -48,6 +49,7 @@ class Lane(Model):
 
 
 class Task(Model):
+    asset_id: UUID | None
     id: UUID
     account_id: UUID | None
     kind: str
@@ -72,6 +74,7 @@ class Asset(Model):
 
 
 class Operations(Model):
+    previews: bool
     now: AwareDatetime
     timezone: str
     stopped: bool
@@ -113,10 +116,10 @@ class Folder(Model):
 
 
 class FolderChange(Model):
-    name: str | None = Field(None,min_length=1,max_length=80)
+    name: str | None = Field(None, min_length=1, max_length=80)
     parent: UUID | None = None
     existing: UUID | None = None
-    assets: list[UUID] = Field(default_factory=list,max_length=100)
+    assets: list[UUID] = Field(default_factory=list, max_length=100)
 
 
 class Configuration(Model):
@@ -152,7 +155,7 @@ class Command(Model):
     due_at: AwareDatetime | None = None
 
 
-def router(engine, origin, google, access):
+def router(engine, origin, google, access, archive_root=None):
     routes = APIRouter()
 
     def tx(wid):
@@ -206,29 +209,72 @@ def router(engine, origin, google, access):
     def folders(request: Request, wid: UUID) -> list[Folder]:
         with tx(wid) as c:
             access(c, request, wid, VIEW)
-            return [Folder(**row) for row in db.execute(c, """
+            return [
+                Folder(**row)
+                for row in db.execute(
+                    c,
+                    """
                 SELECT f.id,f.name,f.parent,ARRAY(SELECT a.asset FROM folder_assets a
                       WHERE a.folder=f.id ORDER BY a.asset) AS assets
-                FROM asset_folders f ORDER BY f.name,f.id""").mappings()]
+                FROM asset_folders f ORDER BY f.name,f.id""",
+                ).mappings()
+            ]
 
     @routes.post(ROOT + "/collections")
     def organize(request: Request, wid: UUID, body: FolderChange, idempotency_key: UUID = Header()):
         def apply(c, actor):
-            target=body.existing
+            target = body.existing
             if target:
-                if body.parent or body.name or not body.assets or not db.one(c,"SELECT id FROM asset_folders WHERE id=:id",id=target):
+                if (
+                    body.parent
+                    or body.name
+                    or not body.assets
+                    or not db.one(c, "SELECT id FROM asset_folders WHERE id=:id", id=target)
+                ):
                     raise ValueError("Select an existing collection and assets")
             else:
                 if not body.name or not body.name.strip() or "/" in body.name:
                     raise ValueError("Enter a folder name without slashes")
-                target=db.one(c,"""INSERT INTO asset_folders(workspace_id,name,parent)
-                               VALUES(:w,:n,:p) RETURNING id""",w=wid,n=body.name.strip(),p=body.parent)["id"]
+                target = db.one(
+                    c,
+                    """INSERT INTO asset_folders(workspace_id,name,parent)
+                               VALUES(:w,:n,:p) RETURNING id""",
+                    w=wid,
+                    n=body.name.strip(),
+                    p=body.parent,
+                )["id"]
             for asset in set(body.assets):
-                db.execute(c,"""INSERT INTO folder_assets(workspace_id,folder,asset)
-                    VALUES(:w,:f,:a) ON CONFLICT DO NOTHING""",w=wid,f=target,a=asset)
+                db.execute(
+                    c,
+                    """INSERT INTO folder_assets(workspace_id,folder,asset)
+                    VALUES(:w,:f,:a) ON CONFLICT DO NOTHING""",
+                    w=wid,
+                    f=target,
+                    a=asset,
+                )
             return dict(id=target)
-        return mutation(request,wid,idempotency_key,dict(action="organize",**body.model_dump()),
-                        ADMIN | {"editor"},apply)
+
+        return mutation(
+            request,
+            wid,
+            idempotency_key,
+            dict(action="organize", **body.model_dump()),
+            ADMIN | {"editor"},
+            apply,
+        )
+
+    @routes.get(ROOT + "/assets/{asset}/preview")
+    def preview(request: Request, wid: UUID, asset: UUID, poster: bool = False):
+        with tx(wid) as c:
+            access(c, request, wid, VIEW)
+            row = db.one(
+                c,
+                """SELECT fingerprint,size_bytes FROM distribution_assets
+                WHERE id=:a AND workspace_id=:w AND ready AND qc AND revoked_at IS NULL AND expires_at>now()""",
+                a=asset,
+                w=wid,
+            )
+        return reviewed_media(archive_root, wid, row, poster)
 
     @routes.get(ROOT + "/operations")
     def operations(request: Request, wid: UUID) -> Operations:
@@ -260,7 +306,7 @@ def router(engine, origin, google, access):
             jobs = (
                 db.execute(
                     c,
-                    """SELECT j.id,j.kind,j.account_id,j.due_at,j.status,j.attempt,j.progress,
+                    """SELECT j.id,j.kind,j.account_id,j.due_at,j.status,j.attempt,j.progress,d.asset_id,
                 j.reason,j.run_at,d.remote_id,d.actual_visibility,s.metadata->>'title' AS title
                 FROM workflow_jobs j LEFT JOIN deliveries d ON d.id=j.id
                 LEFT JOIN distribution_assets s ON s.id=d.asset_id
@@ -288,6 +334,7 @@ def router(engine, origin, google, access):
             )
             return dict(
                 workspace,
+                previews=archive_root is not None,
                 accounts=lanes,
                 assets=assets,
                 jobs=jobs,

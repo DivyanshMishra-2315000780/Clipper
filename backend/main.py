@@ -211,7 +211,7 @@ def local_resources() -> Dict[str, Any]:
 @app.get("/api/system/media-budget")
 def media_budget():
     config = resources.current()
-    return {"settings": config, "effective": config.effective(), "cpus": resources.CPUS}
+    return {"settings": config, "effective": resources.admission(config).effective(), "cpus": resources.CPUS}
 
 
 @app.put("/api/system/media-budget")

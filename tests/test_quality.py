@@ -157,3 +157,68 @@ def test_transition_saves_and_renders(style):
     scene = compositor.Scene(project, {})
     assert scene.draw(500).max() == 255
     assert scene.draw(200).shape == (1080, 1080, 3)
+
+
+def test_admission(monkeypatch):
+    from backend import resources
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        resources.psutil, "virtual_memory", lambda: SimpleNamespace(available=10**10, total=2 * 10**10)
+    )
+    monkeypatch.setattr(resources.psutil, "cpu_percent", lambda: 95)
+    assert resources.admission(resources.Mode()).effective()[0] <= 3
+    assert resources.admission(resources.Mode(mode="throughput")).mode == "throughput"
+    monkeypatch.setattr(
+        resources.psutil, "virtual_memory", lambda: SimpleNamespace(available=10**8, total=2 * 10**10)
+    )
+    with resources.capacity() as policy:
+        assert policy.effective()[0] <= 2 and policy.effective()[2] == 1
+
+
+def test_long_waveform(tmp_path):
+    from backend.utils.ffmpeg_helper import run_ffmpeg
+    from backend.services.mix import peaks
+
+    f = tmp_path / "long.wav"
+    run_ffmpeg(["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=8000:duration=301", str(f)])
+    assert min(peaks(f, 0, 301000, 100)) > 0.1
+    assert min(peaks(f, 298000, 2000, 64)) > 0.1
+    assert not peaks(f, 305000, 1000, 10)
+
+
+def test_summary_requires_independent_annotations(tmp_path):
+    folder = tmp_path / ("e" * 32)
+    folder.mkdir()
+    digest = "a" * 64
+    quality.save(
+        folder / "analysis.json",
+        dict(
+            sha256=digest,
+            language="hi",
+            category="Hindi podcast",
+            accuracy=quality.wer("एक दो", "एक"),
+            cue_starts=[90, 880],
+            moments=[dict(start=0, length=1200)],
+        ),
+    )
+    quality.save(folder / "result.json", dict(sha256=digest, count=0))
+    empty = quality.report(tmp_path)
+    assert empty["sources"] == 1 and empty["independently_annotated"] == 0
+    assert empty["p95_onset_ms"] is None and empty["revised_preference"] is None
+    reviews = [
+        dict(
+            reviewer=k,
+            onsets={"1": 100, "2": 800},
+            sampled=2,
+            preserved=1,
+            reversal=False,
+            placeholder=False,
+            bounds=[dict(start=20, end=1000, usable=True)],
+        )
+        for k in ("unit1", "unit2")
+    ]
+    quality.save(folder / "annotations.json", dict(eligible=True, sha256=digest, reviews=reviews))
+    result = quality.report(tmp_path)
+    assert result["p95_onset_ms"] == 80 and result["preservation"] == 0.5
+    assert result["wer"]["hi"]["rate"] == 0.5 and not result["release_authorized"]

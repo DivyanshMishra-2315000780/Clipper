@@ -26,3 +26,9 @@ Gate 3 production verification needs authorized private provider receipts, manag
 Use Python 3.11+, FFmpeg with libass, FFprobe, Node and local model weights. Build via `npm.cmd --prefix frontend run build` and `npm.cmd --prefix frontend run build:tenant`. Run `python -m backend.sandbox` for a fresh loopback library at http://127.0.0.1:8000/studio. Switch to Shorts Studio after importing an original. Authenticated workspaces run separately.
 
 The independent V2 score is historical. V3 has no external score. See V3_KNOWN_LIMITATIONS.md for outstanding work.
+
+## Preview and performance follow-up
+
+Updated compositor, sequence model, admission and mixing logic, assembly inspector, authenticated delivery routes and tenant calendar. The later implementation adds manual line gaps, adjacent-frame matching, load-sensitive admission, 301-second waveform coverage and protected preview access. See ADR 0007 for archive setup and rollback. Benchmark report aggregates independent annotations and retains nulls for missing evidence.
+
+Hardware profiles and engineering rehearsals do not replace the three authorized live uploads or the editorial panel. No provider, staging or deployment verification claimed.

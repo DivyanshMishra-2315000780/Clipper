@@ -45,3 +45,7 @@ The review package uses local Chrome, touch emulation, a test identity service a
 ## 2026-12-29 · V3 local production and evaluation checkpoint
 
 V2 entries describe the legacy editor. The new multitrack format extends it through explicit import. See V3_KNOWN_LIMITATIONS.md for the current boundaries. Staging and live gate work remains unverified.
+
+## 2026-12-29 · V3 media and verification follow-up
+
+Private calendar previews now require CLIPPER_REVIEW_ARCHIVE. Without a mounted reviewed store the calendar remains usable without thumbs. No managed deployment, real private transfer, field WER, human votes or release certification. See V3_KNOWN_LIMITATIONS.md.

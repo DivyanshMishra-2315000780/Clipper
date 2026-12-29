@@ -69,3 +69,7 @@ The V2 review is packaged and verified locally. Open G:\Clipper-Visual-Review-V2
 ## 2026-12-29 · V3 local production and evaluation checkpoint
 
 Implemented and locally exercised a separate versioned Multitrack editor, rendered still and MP4 parity, audio mixing, resource modes, source evidence, local organization and review, tenant folders and the isolated benchmark runner. See V3_IMPLEMENTATION.md and V3_KNOWN_LIMITATIONS.md. Existing working-tree changes in the queue, database, models, publishing manager and reliability tests are separate. No production authority or live certification.
+
+## 2026-12-29 · V3 media and verification follow-up
+
+After f215902, added reviewed private calendar media, a responsive portrait path, explicit line spacing, match-cut suggestions, guardrails under resource pressure, multiresolution waveforms and an annotation report. See ADR 0007. PostgreSQL and browser evidence is isolated and local.

@@ -12,6 +12,7 @@ export function localDay(instant: string, zone: string) {
   return ['year', 'month', 'day'].map((k) => parts.find((p) => p.type === k)?.value).join('-');
 }
 export default function Calendar({
+  wid,
   data,
   period,
   first,
@@ -19,6 +20,7 @@ export default function Calendar({
   write,
   send,
 }: {
+  wid: string;
   data: Operations;
   period: string;
   first: string;
@@ -160,9 +162,32 @@ export default function Calendar({
                             draggable={eligible(j)}
                             onDragStart={(ev) => ev.dataTransfer.setData('application/x-clipper-job', j.id)}
                           >
+                            {data.previews && j.asset_id && (
+                              <img
+                                loading="lazy"
+                                alt=""
+                                style={{
+                                  display: 'block',
+                                  maxWidth: '100%',
+                                  height: 56,
+                                  objectFit: 'cover',
+                                  borderRadius: 5,
+                                }}
+                                src={
+                                  '/api/v1/workspaces/' +
+                                  wid +
+                                  '/assets/' +
+                                  j.asset_id +
+                                  '/preview?poster=true'
+                                }
+                                onError={(e) => (e.currentTarget.hidden = true)}
+                              />
+                            )}
                             {local(j.due_at)}
                             <b>{j.title || j.kind}</b>
                             {j.status.replace(/_/g, ' ')}
+                            {j.attempt > 1 && <small>Attempt {j.attempt}</small>}
+                            {j.reason && <small>{j.reason}</small>}
                             {j.progress > 0 && <progress max={100} value={j.progress} />}
                           </span>
                         ))}

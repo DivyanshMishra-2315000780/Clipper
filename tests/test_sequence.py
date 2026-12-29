@@ -94,3 +94,71 @@ def test_interpolation_and_handles():
         Clip(id="b", start=0, length=100, fadeIn=110)
     with pytest.raises(ValidationError):
         Clip(id="b", start=0, length=100, values={"angle": 800})
+
+
+def test_match_and_transition_export(edit, tmp_path):
+    from backend.services import compositor
+
+    client, legacy, old = edit
+    key = legacy.split("/")[-1]
+    url = "/api/assembly/" + key
+    other = old["overlay"]["source"]
+    main = dict(
+        kind="video",
+        id="a",
+        name="Source",
+        mute=True,
+        clips=[
+            dict(id="a0", start=0, length=1000, source=key, fill=True),
+            dict(id="a1", start=1000, length=1000, source=other, fill=True),
+        ],
+    )
+    project = dict(version=2, ratio="9:16", tracks=[main])
+    r = client.post(url + "/match?part=a1", json=project)
+    assert r.is_success and r.json()["tested"] == 9
+    assert client.post(url + "/match?part=a0", json=project).status_code == 422
+    # Full-bleed portrait crop must reach the left and right edges.
+    frame = client.post(url + "/still?ms=0", json=project)
+    arr = cv2.imdecode(np.frombuffer(frame.content, np.uint8), 1)
+    assert arr.shape == (1920, 1080, 3)
+    assert min(arr[:, 0, 2].mean(), arr[:, -1, 2].mean()) > 240
+    caption = Clip(id="cap", text="Blue sky\nपहली उड़ान", font="Nirmala UI", length=500, start=0)
+    image = compositor.title(caption, 0, 1080)
+    caption.lineGap += 20
+    assert compositor.title(caption, 0, 1080).shape[0] == image.shape[0] + 20
+
+    modes = ["cut", "black", "white", "left", "right", "whip", "reveal", "blur", "zoom", "dissolve"]
+    layer = dict(
+        kind="graphic",
+        name="Cards",
+        id="cards",
+        clips=[
+            dict(
+                id=f"part{i}",
+                shape="frame",
+                start=500 * i,
+                length=500,
+                transition=m,
+                fadeIn=0 if m == "cut" else 375,
+                color="#abcdff",
+            )
+            for i, m in enumerate(modes)
+        ],
+    )
+    project = dict(version=2, ratio="1:1", tracks=[layer])
+    assert client.post(url + "?base=0", json=project).is_success
+    saved = client.get(url).json()["edit"]
+    assert [p["transition"] for p in saved["tracks"][0]["clips"]] == modes
+    cutting_room.render_job("test", key + ":1", {}, lambda *_: None)
+    dest = tmp_path / "entries.mp4"
+    dest.write_bytes(client.get(url + "/1/film").content)
+    cap = cv2.VideoCapture(str(dest))
+    for i in range(len(modes)):
+        ms = i * 500 + 125
+        cap.set(cv2.CAP_PROP_POS_FRAMES, ms * 24 // 1000)
+        ok, frame = cap.read()
+        assert ok
+        still = client.post(url + "/still?ms=" + str(ms), json=saved)
+        png = cv2.imdecode(np.frombuffer(still.content, np.uint8), 1)
+        assert cv2.absdiff(png, frame).mean() < 4
+    cap.release()

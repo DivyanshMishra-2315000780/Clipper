@@ -87,6 +87,15 @@ export default function Folders({
                 onChange={(e) => select(e.target.checked ? [...ids, a.id] : ids.filter((s) => s !== a.id))}
               />
             )}
+            {data.previews && a.ready && a.qc && !a.revoked && (
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={'/api/v1/workspaces/' + wid + '/assets/' + a.id + '/preview'}
+              >
+                Preview
+              </a>
+            )}
             {a.title} · {a.revoked ? 'Revoked' : a.ready && a.qc ? 'QC passed' : 'Pending checks'}
           </label>
         ))}
