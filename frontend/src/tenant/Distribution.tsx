@@ -1,3 +1,4 @@
+import Folders from './Folders';
 import Calendar, { localDay } from './Calendar';
 import './calendar.css';
 import Batch from './Batch';
@@ -416,6 +417,7 @@ export default function Distribution({
           ...(write ? ['Batch'] : []),
           'Rules',
           'History',
+          'Collections',
           'Monitoring',
           ...(workspace.role === 'editor' ? [] : ['Performance']),
         ].map((name) => (
@@ -438,7 +440,9 @@ export default function Distribution({
           {notice}
         </p>
       )}
-      {tab === 'Batch' && write ? (
+      {tab === 'Collections' ? (
+        <Folders key={wid} wid={wid} data={data} edit={admin || workspace.role === 'editor'} />
+      ) : tab === 'Batch' && write ? (
         <Batch wid={wid} data={data} refresh={ops.refetch} expire={expire} />
       ) : tab === 'Monitoring' ? (
         <div className="lanes">

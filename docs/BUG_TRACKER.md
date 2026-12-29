@@ -47,3 +47,7 @@ Fixed the sticky sequence losing its visible stage, empty mobile preview during 
 ## 2026-12-29 · V2 review verification for 7a3297e
 
 Verified the caption inspector now edits the displayed cue after split and undo. The second cue was checked by index and the following cue stayed unchanged. Both editor recordings were replaced. Verified a cross-account drop sends no command and an allowed same-account move returns the delivery to approval. Keyboard and physical touch drag coverage remain open.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+Fixed stale estimated caption intervals, missing-probability fallback, color-matrix mismatch and a narrow-screen toolbar collision. Tests initially placed a probe outside the intended insert, attempted to organize an unseeded collection and expected one phrase across a 500 ms pause. Corrected the fixtures and verified both grouped and split timing cases. Portrait processing still needs profiling. No approved corpus is available.

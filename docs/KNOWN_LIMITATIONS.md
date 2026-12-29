@@ -41,3 +41,7 @@ Local editor limits also apply to restored projects. One silent insert plays fro
 ## 2026-12-29 · V2 review verification for 7a3297e
 
 The review package uses local Chrome, touch emulation, a test identity service and test queue assignments. Metrics for the gallery are explicitly illustrative. Full-page captures represent static states. An external assessment, independent language review, sustained performance tests and the licensed Gate 4 review are outstanding.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+V2 entries describe the legacy editor. The new multitrack format extends it through explicit import. See V3_KNOWN_LIMITATIONS.md for the current boundaries. Staging and live gate work remains unverified.

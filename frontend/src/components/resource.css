@@ -1,0 +1,65 @@
+.production-budget {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  padding: 20px;
+  border-radius: 14px;
+  background: #191c22;
+  color: #f4f5f8;
+}
+.production-budget div {
+  margin-right: auto;
+}
+.production-budget p,
+.production-budget small {
+  color: #c4c8d3;
+  font-size: 12px;
+}
+.production-budget :is(input, select, button) {
+  background: #282d37;
+  color: white;
+  border: 1px solid #444a54;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 13px;
+  max-width: 100%;
+}
+.production-budget button {
+  color: #17161d;
+  background: #ffc660;
+}
+.production-budget label {
+  display: grid;
+  font-size: 12px;
+}
+.production-budget input {
+  width: 92px;
+}
+.ed-modes {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  .ed-modes button {
+    font-size: 11px !important;
+    padding: 7px 6px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .v-batch.v-tools {
+    max-width: 94vw;
+    flex-wrap: wrap;
+    max-height: 36vh;
+    overflow: auto;
+  }
+  .review-short .v-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .review-short .v-tools button {
+    min-height: 40px;
+  }
+}

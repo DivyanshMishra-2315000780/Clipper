@@ -691,23 +691,11 @@ export function Editor({ source, videos, jobs, pick, refresh }: Props) {
                             }}
                           >
                             <samp>{clock(c.start)}</samp>
-                            {c.text.split(/\s+/).map((w, j, words) => (
-                              <span
-                                key={j}
-                                className={
-                                  i === current &&
-                                  Math.floor(((time - c.start) * words.length) / span(c)) === j
-                                    ? 'hot'
-                                    : ''
-                                }
-                              >
-                                {w}{' '}
-                              </span>
-                            ))}
+                            <span className={i === current ? 'hot' : ''}>{c.text}</span>
                           </button>
                         ),
                     )}
-                    {!!e.cues.length && <small>Word emphasis follows estimated cue timing.</small>}
+                    {!!e.cues.length && <small>Cue timing only. Open Multitrack for aligned words.</small>}
                   </>
                 )}
                 <button disabled={l?.locked || (track === 'title' && !!e.graphic)} onClick={add}>

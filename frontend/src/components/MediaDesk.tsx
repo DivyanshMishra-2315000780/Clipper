@@ -50,6 +50,17 @@ export function Preview({ v }: { v: VideoItem }) {
       onMouseEnter={() => {
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) play(true);
       }}
+      onMouseMove={(e) => {
+        const el = e.currentTarget.querySelector('video');
+        if (el && el.readyState >= 2 && el.duration) {
+          const b = e.currentTarget.getBoundingClientRect();
+          el.pause();
+          el.currentTime = Math.max(
+            0,
+            Math.min(el.duration - 0.04, (el.duration * (e.clientX - b.left)) / b.width),
+          );
+        }
+      }}
       onMouseLeave={() => play(false)}
     >
       {failed ? <Film /> : <img src={poster(v)} alt="" loading="lazy" onError={() => error(true)} />}
@@ -105,12 +116,55 @@ export function Library({
     [error, warn] = useState(''),
     [working, busy] = useState(false);
   const search = useRef<HTMLInputElement>(null);
-  const smart = ['All media', 'Analyzed', 'Portrait', 'Needs attention'];
+  type Entry = { label: string; digest: string; generated: number; edits: number };
+  const [catalog, list] = useState<Record<string, Entry>>({});
+  const [tag, setTag] = useState('');
+  const library = '/api/assembly/library/';
+  async function readCatalog() {
+    const response = await fetch(library + 'catalog');
+    if (!response.ok) throw Error('Could not read source labels.');
+    list(await response.json());
+  }
+  useEffect(() => {
+    readCatalog().catch((e) => warn(e.message));
+  }, [videos.length]);
+  async function organize(hash: boolean) {
+    busy(true);
+    warn('');
+    try {
+      for (const id of hash ? checked : ['']) {
+        const response = await fetch(hash ? '/api/assembly/' + id + '/fingerprint' : library + 'label', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: hash ? undefined : JSON.stringify({ label: tag, ids: checked }),
+        });
+        if (!response.ok)
+          throw Error(
+            'Could not update this selection. Check original files and select at most 100 labels at once.',
+          );
+      }
+      await readCatalog();
+      mark([]);
+      setTag('');
+    } catch (e) {
+      warn((e as Error).message);
+    } finally {
+      busy(false);
+    }
+  }
+  const duplicates = (id: string) =>
+    Boolean(
+      catalog[id]?.digest && Object.values(catalog).filter((d) => d.digest === catalog[id].digest).length > 1,
+    );
+  const smart = ['All media', 'Analyzed', 'Portrait', 'Needs attention', 'Duplicates'];
   const rows = videos.filter(
     (v) =>
-      ((v.title || '') + ' ' + v.filename).toLowerCase().includes(query.toLowerCase()) &&
+      ((v.title || '') + ' ' + v.filename + ' ' + (catalog[v.id]?.label || ''))
+        .toLowerCase()
+        .includes(query.toLowerCase()) &&
       (status === 'All media' ||
         (status === 'Analyzed' && v.status === 'analyzed') ||
+        (status === 'Duplicates' && duplicates(v.id)) ||
         (status === 'Portrait' && v.height > v.width) ||
         (status === 'Needs attention' && !!v.error_message) ||
         folders.find((g) => g.name === status)?.ids.includes(v.id)),
@@ -327,6 +381,20 @@ export function Library({
           <button disabled={working} onClick={() => run(checked)}>
             Analyze
           </button>
+          <button disabled={working} onClick={() => organize(true)}>
+            Fingerprint
+          </button>
+          <input
+            aria-label="Bulk label"
+            maxLength={60}
+            placeholder="Label"
+            value={tag}
+            onChange={(e) => setTag(e.target.value)}
+            style={{ width: 108 }}
+          />
+          <button disabled={working || !tag.trim()} onClick={() => organize(false)}>
+            Apply label
+          </button>
           <select
             aria-label="Add to collection"
             value=""
@@ -363,6 +431,17 @@ export function Library({
         <Drawer name="Source details" close={() => show(undefined)}>
           <video controls playsInline src={media(selected)} poster={poster(selected)} />
           <h3>{selected.title}</h3>
+          {catalog[selected.id] && (
+            <p>
+              {catalog[selected.id].label} · {catalog[selected.id].generated} generated shorts ·{' '}
+              {catalog[selected.id].edits} assembly versions ·{' '}
+              {duplicates(selected.id)
+                ? 'Exact duplicate'
+                : catalog[selected.id].digest
+                  ? 'Fingerprint recorded'
+                  : 'Not fingerprinted'}
+            </p>
+          )}
           <p>
             {selected.width} × {selected.height} / {selected.fps} fps ·{' '}
             {(selected.file_size_bytes / 1048576).toFixed(1)} MiB

@@ -65,3 +65,7 @@ V2 brings the local editor, media library, dashboard, discovery and observed met
 ## 2026-12-29 · V2 review verification for 7a3297e
 
 The V2 review is packaged and verified locally. Open G:\Clipper-Visual-Review-V2\index.html after extraction. The code checkpoint is 7a3297e, following the versioned editor service at 7808c92. The package and scratch captures are outside Git. No deployment, live delivery or changes to personal media were performed.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+Implemented and locally exercised a separate versioned Multitrack editor, rendered still and MP4 parity, audio mixing, resource modes, source evidence, local organization and review, tenant folders and the isolated benchmark runner. See V3_IMPLEMENTATION.md and V3_KNOWN_LIMITATIONS.md. Existing working-tree changes in the queue, database, models, publishing manager and reliability tests are separate. No production authority or live certification.

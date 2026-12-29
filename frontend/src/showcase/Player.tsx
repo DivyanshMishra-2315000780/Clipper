@@ -36,6 +36,7 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
     [grade, gradeOn] = useState(true),
     [cc, captions] = useState(compare);
   const [generation, restore] = useState(0);
+  const [wide, resize] = useState(innerWidth >= 900);
   const film = films[index];
   const [phase, advance] = useState(0);
   useEffect(() => {
@@ -65,11 +66,34 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
       window.removeEventListener('resize', update);
     };
   }, [visible, compare, quiet]);
+  useEffect(() => {
+    if (compare || quiet || !visible || !wide || !running || navigator.hardwareConcurrency < 4) return;
+    const tile = document.createElement('canvas');
+    tile.width = 4;
+    tile.height = 2;
+    const pen = tile.getContext('2d', { willReadFrequently: true });
+    if (!pen) return;
+    const sample = () => {
+      const v = media.current;
+      if (!v || v.readyState < 2 || v.paused) return;
+      pen.drawImage(v, 0, 0, 4, 2);
+      const data = pen.getImageData(0, 0, 4, 2).data;
+      for (const i of [0, 3]) {
+        const [r, g, b] = data.slice(i * 4, i * 4 + 3);
+        stage.current?.style.setProperty(
+          i ? '--right-light' : '--left-light',
+          'rgba(' + [r, g, b, 0.42].join(',') + ')',
+        );
+      }
+    };
+    const timer = setInterval(sample, 500);
+    return () => clearInterval(timer);
+  }, [compare, quiet, visible, wide, running, index]);
   const lifted = phase >= 52 && phase < 70 && !portrait;
   const finished = phase >= 70;
   const [split, fan] = useState(false),
     [fallback, software] = useState(false);
-  const [wide, resize] = useState(innerWidth >= 900);
+
   useEffect(() => {
     const change = () => resize(innerWidth >= 900);
     window.addEventListener('resize', change);
@@ -143,6 +167,7 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
       }
       style={
         {
+          '--flight': Math.max(0, 1 - Math.abs(phase - 56) / 24),
           '--scan': Math.min(100, phase * 2.05) + '%',
           '--glow': index === 0 ? '#f996432a' : index === 1 ? '#b75eff35' : '#14a6ba30',
         } as React.CSSProperties
@@ -214,9 +239,44 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
               }}
             />
           )}
+          {!quiet && !compare && !portrait && !split && phase >= 17 && phase < 52 && (
+            <div className="story-lines">
+              <samp>DEMO SCRIPT / 0{index + 1}</samp>
+              {['Into the dusk', 'Chase the light', 'One last turn'].map((line, i) => (
+                <button
+                  key={line}
+                  onClick={() => {
+                    media.current!.currentTime = 0.3 + i * 1.65;
+                    seek(0.3 + i * 1.65);
+                    play(false);
+                  }}
+                  aria-pressed={Math.floor(clock / 1.67) === i}
+                >
+                  {line}
+                </button>
+              ))}
+            </div>
+          )}
           {(cc || phase >= 76) && (
             <div className="subline" style={{ opacity: compare && divider > 85 ? 0 : 1 }}>
-              <strong key={index}>{compare ? caption : phase >= 84 ? 'Chase the light' : film.title}</strong>
+              <strong key={index}>
+                {compare
+                  ? caption
+                  : phase >= 76
+                    ? ['Into the dusk', 'Chase the light', 'One last turn'][
+                        Math.min(2, Math.floor(clock / 1.67))
+                      ]
+                        .split(' ')
+                        .map((w, i) => (
+                          <span
+                            key={i}
+                            className={i === Math.floor(((clock % 1.67) * 3) / 1.67) ? 'lit' : ''}
+                          >
+                            {w}{' '}
+                          </span>
+                        ))
+                    : film.title}
+              </strong>
             </div>
           )}
           {compare ? (
@@ -301,6 +361,16 @@ export function Player({ compare = false, quiet = false }: { compare?: boolean; 
       </div>
       {!compare && !quiet && (
         <div className="route-story" data-done={phase >= 92} data-picks={phase >= 36} data-air={lifted}>
+          <div className="story-trims" aria-label="Explore the three cuts">
+            {['Source', 'Focus', 'Output'].map((label, i) => (
+              <button key={label} onClick={() => switchTo(i)} aria-label={'Open ' + label + ' cut'}>
+                <img src={films[i].poster} alt="" />
+                <samp>
+                  0{i + 1} / {label}
+                </samp>
+              </button>
+            ))}
+          </div>
           <div className="route-wave" style={{ opacity: Math.min(1, phase / 15) }}>
             {Array.from({ length: 96 }, (_, i) => (
               <i

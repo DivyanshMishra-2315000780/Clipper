@@ -25,3 +25,7 @@ Start with the Gate 4 admission path for a versioned local edit. Verify a source
 ## 2026-12-29 · V2 review verification for 7a3297e
 
 Test the hosted editor intake path with authorized sources and signed-off rights and QC. Verify rejection on source change, permission loss and expired approval. Prepare the 60 licensed fixtures across six niches and two independent blind reviews before reporting Gate 4 scores. Preserve the V2 archive as the comparison baseline.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+Profile the portrait fill path. Complete hosted admission with immutable source and render digests, actor-scoped media and QC evidence. Preserve the existing approval and schedule safeguards. Obtain approved media and two independent reviews before assessing Gate 4.

@@ -3,6 +3,7 @@ export function Observations({ metrics, compact = false }: { metrics: any[]; com
   const [metric, choose] = useState('views'),
     [index, pick] = useState(-1),
     [group, by] = useState('content_id');
+  const [view, selectView] = useState('Overview');
   const id = useId().replace(/:/g, '');
   const points = metrics.slice(0, 40).reverse();
   const keys: Record<string, string> = {
@@ -43,6 +44,40 @@ export function Observations({ metrics, compact = false }: { metrics: any[]; com
   });
   return (
     <section className="v-plot">
+      {!compact && (
+        <>
+          <div className="v-tools" role="group" aria-label="Analysis views">
+            {['Overview', 'Content', 'Channels', 'Retention', 'Recommendations'].map((k) => (
+              <button
+                key={k}
+                aria-pressed={k === view}
+                onClick={() => {
+                  selectView(k);
+                  choose(k === 'Retention' ? 'retention_pct' : 'views');
+                  by(k === 'Channels' ? 'platform' : 'content_id');
+                  pick(-1);
+                }}
+              >
+                {k}
+              </button>
+            ))}
+          </div>
+          {view === 'Channels' && (
+            <p>Grouped by platform. Verified per-account observations live in the publishing workspace.</p>
+          )}
+          {view === 'Recommendations' && (
+            <p>
+              {!points.length || points.some((p) => p.data_source === 'Example')
+                ? 'Connect verified observations to review coverage.'
+                : points.some((p) => p.retention_pct == null)
+                  ? 'Retention is missing for ' +
+                    points.filter((p) => p.retention_pct == null).length +
+                    ' loaded observations. Check data access before comparing edits.'
+                  : 'Review retention alongside the content table before planning a controlled experiment.'}
+            </p>
+          )}
+        </>
+      )}
       <div className="v-tools">
         <h3>{compact ? 'Recent performance' : 'Performance over observations'}</h3>
         <select aria-label="Performance metric" value={metric} onChange={(e) => choose(e.target.value)}>
@@ -125,7 +160,7 @@ export function Observations({ metrics, compact = false }: { metrics: any[]; com
             Retention is a reported average per observation.
           </p>
           {!!points.length && (
-            <details>
+            <details key={view} open={view === 'Content' || view === 'Channels'}>
               <summary>Compare content, topics and editing styles</summary>
               {Number.isFinite(end) && chosen.data_source !== 'Example' && (
                 <p>
@@ -170,11 +205,11 @@ export function Observations({ metrics, compact = false }: { metrics: any[]; com
             </details>
           )}
           <details>
-            <summary>Revenue, cost and data coverage</summary>
+            <summary>Audience, revenue, processing costs and experiments</summary>
             <p>
               Revenue requires authorized statements in the account workspace. Processing costs need metered
               usage and rates. Neither is recorded by this local library. Per-second audience data and
-              publishing times are unavailable here.
+              publishing times are unavailable here. No controlled experiment results have been recorded.
             </p>
           </details>
         </>

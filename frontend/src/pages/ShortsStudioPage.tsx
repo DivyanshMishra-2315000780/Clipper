@@ -15,6 +15,7 @@ import { api } from '../api';
 import { ClipItem, SubtitleCue, JobItem, VideoItem } from '../types';
 import { Editor } from '../editor/Editor';
 
+const Assembly = React.lazy(() => import('../editor/Assembly'));
 interface Props {
   clips: ClipItem[];
   presets: any;
@@ -24,24 +25,42 @@ interface Props {
 export const ShortsStudioPage = (props: Props & { videos: VideoItem[]; jobs: JobItem[] }) => {
   const videos = props.videos.filter((s) => s.file_path && s.duration_seconds >= 0.08);
   const [id, setId] = useState(() => sessionStorage.getItem('studio-source') || '');
-  const [original, setOriginal] = useState(true);
+  const [mode, setMode] = useState('Timeline editor');
   const source = videos.find((v) => v.id === id) || videos[0];
   if (!source) return <Generated {...props} />;
-  const swap = () => {
-    if (!document.querySelector('[data-unsaved=true]') || confirm('Leave the unsaved edit?'))
-      setOriginal(!original);
-  };
   return (
     <>
       <div className="ed-modes">
-        <button aria-pressed={original} onClick={() => !original && swap()}>
-          Timeline editor
-        </button>
-        <button aria-pressed={!original} onClick={() => original && swap()}>
-          Generated shorts · {props.clips.filter((c) => c.status !== 'rejected').length}
-        </button>
+        {['Timeline editor', 'Multitrack', 'Generated shorts'].map((name) => (
+          <button
+            key={name}
+            aria-pressed={mode === name}
+            onClick={() => {
+              if (
+                mode !== name &&
+                (!document.querySelector('[data-unsaved=true]') || confirm('Leave the unsaved edit?'))
+              )
+                setMode(name);
+            }}
+          >
+            {name}
+            {name === 'Generated shorts'
+              ? ' · ' + props.clips.filter((c) => c.status !== 'rejected').length
+              : ''}
+          </button>
+        ))}
       </div>
-      {original ? (
+      {mode === 'Multitrack' ? (
+        <React.Suspense fallback={<p>Opening studio…</p>}>
+          <Assembly
+            key={source.id}
+            source={source}
+            videos={videos}
+            jobs={props.jobs}
+            refresh={props.onRefresh}
+          />
+        </React.Suspense>
+      ) : mode === 'Timeline editor' ? (
         <Editor
           key={source.id}
           source={source}
@@ -73,6 +92,38 @@ const Generated: React.FC<Props> = ({ clips, presets, onRefresh }) => {
   const subPresetsObj = presets?.subtitle_presets || {};
 
   const activeClips = clips.filter((c) => c.status !== 'rejected');
+  const touch = React.useRef<[number, number]>();
+  const idx = Math.max(
+    0,
+    activeClips.findIndex((c) => c.id === selection),
+  );
+  function step(n: number) {
+    pick(activeClips[(idx + n + activeClips.length) % activeClips.length].id);
+    setMsg('');
+  }
+  async function review(c: ClipItem, action: string) {
+    const video = document.querySelector<HTMLVideoElement>('.review-short video');
+    const ms = Math.floor((video?.currentTime || 0) * 1000);
+    if (busyId) return;
+    setBusyId(c.id);
+    try {
+      const response = await fetch('/api/assembly/review/' + c.id + '?action=' + action + '&ms=' + ms, {
+        method: 'POST',
+      });
+      if (!response.ok) throw Error('Unable to save. Check the rendered short and try again.');
+      setMsg(
+        action === 'thumbnail'
+          ? 'Thumbnail saved.'
+          : (action === 'approve' ? 'Approved' : 'Rejected') +
+              ' for editorial review only. Publishing is unchanged.',
+      );
+      onRefresh();
+    } catch (e) {
+      setMsg((e as Error).message);
+    } finally {
+      setBusyId('');
+    }
+  }
 
   const getDraft = (c: ClipItem) => editingClip[c.id] || c;
 
@@ -214,7 +265,48 @@ const Generated: React.FC<Props> = ({ clips, presets, onRefresh }) => {
               const nb = c.narrative_breakdown || {};
 
               return (
-                <div key={c.id} className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-5">
+                <div
+                  key={c.id}
+                  className="review-short bg-panel border border-slate-800/90 rounded-xl p-5 space-y-5"
+                  onTouchStart={(e) => {
+                    const p = e.touches[0];
+                    touch.current = (e.target as HTMLElement).closest('input,textarea,button,video,select')
+                      ? undefined
+                      : [p.clientX, p.clientY];
+                  }}
+                  onTouchEnd={(e) => {
+                    if (!touch.current || activeClips.length < 2) return;
+                    const p = e.changedTouches[0],
+                      dx = p.clientX - touch.current[0];
+                    if (Math.abs(dx) > 78 && Math.abs(p.clientY - touch.current[1]) < 45)
+                      step(dx < 0 ? 1 : -1);
+                    touch.current = undefined;
+                  }}
+                >
+                  <div className="v-tools">
+                    {activeClips.length > 1 && (
+                      <>
+                        <button onClick={() => step(-1)}>Previous</button>
+                        <b>
+                          {idx + 1} / {activeClips.length}
+                        </b>
+                        <button onClick={() => step(1)}>Next</button>
+                      </>
+                    )}
+                    {c.preview_url && (
+                      <>
+                        <button disabled={!!busyId} onClick={() => review(c, 'approve')}>
+                          Approve edit
+                        </button>
+                        <button disabled={!!busyId} onClick={() => review(c, 'reject')}>
+                          Flag for rework
+                        </button>
+                        <button disabled={!!busyId} onClick={() => review(c, 'thumbnail')}>
+                          Use current frame
+                        </button>
+                      </>
+                    )}
+                  </div>
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     {/* 9:16 Video Preview & Thumbnail */}
                     <div className="lg:col-span-6 space-y-3">

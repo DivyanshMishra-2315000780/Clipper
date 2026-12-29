@@ -54,7 +54,8 @@ from backend.services.analytics_engine import (
     record_analytics_metric,
     sync_youtube_published_metrics,
 )
-from backend.services import composition
+from backend.services import composition, cutting_room
+from backend import resources
 from backend.services.discovery_engine import list_recommendations, refresh_recommendations
 from backend.services.editing_engine import EDITING_STYLES
 from backend.services.longform_engine import generate_longform_job
@@ -139,6 +140,8 @@ async def lifespan(app: FastAPI):
     settings.ensure_directories()
     init_db()
     composition.initialize()
+    cutting_room.initialize()
+    resources.configure(resources.Mode.model_validate(get_app_setting("media_budget", {})))
     worker_queue.register_handler("render_composition", composition.render_job)
     worker_queue.register_handler("analyze_video", analyze_video_pipeline)
     worker_queue.register_handler("youtube_import", _youtube_import_job)
@@ -155,6 +158,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ClipForge AI API", version="1.0.0", lifespan=lifespan)
 app.include_router(composition.router)
+app.include_router(cutting_room.router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -202,6 +206,19 @@ def local_resources() -> Dict[str, Any]:
     from backend.local_monitor import sample
 
     return sample(settings.storage_dir)
+
+
+@app.get("/api/system/media-budget")
+def media_budget():
+    config = resources.current()
+    return {"settings": config, "effective": config.effective(), "cpus": resources.CPUS}
+
+
+@app.put("/api/system/media-budget")
+def update_media_budget(policy: resources.Mode):
+    set_app_setting("media_budget", policy.model_dump())
+    resources.configure(policy)
+    return media_budget()
 
 
 @app.get("/api/dashboard")
@@ -1177,6 +1194,8 @@ def update_settings_endpoint(req: SettingsUpdateRequest) -> Dict[str, Any]:
         raise HTTPException(422, "Unsupported configuration change")
     if req.app_settings:
         for k, v in req.app_settings.items():
+            if k in {"media_budget", "home_v3"}:
+                continue
             set_app_setting(k, v)
     if req.env_updates:
         update_env_values(req.env_updates)

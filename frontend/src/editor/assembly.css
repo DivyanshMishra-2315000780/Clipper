@@ -1,0 +1,371 @@
+.assembly {
+  --edge: #323338;
+  --mint: #88edd1;
+  --plate: #1a1b20;
+  background: #111216;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  color: #f6f4fa;
+  font:
+    500 12px/1.42 Inter,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+  color-scheme: dark;
+  min-width: 0;
+}
+.assembly :is(button, a, select, input, textarea) {
+  font: inherit;
+  color: inherit;
+  background: #25262d;
+  accent-color: var(--mint);
+  border: 1px solid #383a41;
+  border-radius: 7px;
+  min-width: 0;
+  padding: 6px 9px;
+}
+.assembly :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 30px;
+  cursor: pointer;
+}
+.assembly :is(button, a):hover {
+  background: #33343c;
+}
+.assembly button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.assembly button[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #426a64;
+  background: #1e3534;
+}
+.assembly button.as-primary {
+  background: #f9c15a;
+  color: #221a0a;
+  font-weight: 700;
+}
+.assembly label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 5px 0;
+  color: #c3c4ce;
+}
+.assembly label :is(input, select),
+.assembly .as-tools input {
+  width: 114px;
+  color: #ecebf1;
+}
+.assembly input[type='color'] {
+  padding: 0;
+}
+.assembly input[type='range'] {
+  padding: 0;
+  background: none;
+  border: none;
+}
+.assembly fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.assembly textarea {
+  width: 100%;
+  min-height: 60px;
+}
+.assembly svg.lucide {
+  height: 15px;
+  width: 15px;
+  flex-shrink: 0;
+}
+.assembly h3,
+.assembly summary {
+  font: 650 12px/1.4 system-ui;
+  letter-spacing: 0.02em;
+  padding: 10px 0;
+  margin: 0;
+  cursor: default;
+  overflow-wrap: anywhere;
+}
+.assembly summary {
+  cursor: pointer;
+  color: var(--mint);
+}
+.as-bar,
+.as-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.as-bar {
+  padding: 9px 14px;
+  border-block: 1px solid var(--edge);
+  background: #191a1f;
+}
+.as-bar > b,
+.as-source strong,
+.as-lane strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.as-bar > b {
+  max-width: 40%;
+}
+.as-bar small {
+  margin-right: auto;
+}
+.assembly small {
+  font-size: 11px;
+  color: #bcbcc7;
+  display: block;
+}
+.assembly nav {
+  display: none;
+}
+.as-work {
+  display: grid;
+  grid-template-columns: minmax(184px, 20%) 1fr minmax(248px, 24%);
+  height: clamp(435px, 52vh, 720px);
+}
+.as-work > div {
+  min-width: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  background: var(--plate);
+  scrollbar-width: thin;
+}
+.as-bin {
+  border-right: 1px solid var(--edge);
+}
+.as-inspect {
+  border-left: 1px solid var(--edge);
+}
+.as-inspect h3:not(:first-child),
+.as-inspect fieldset > h3,
+.as-key {
+  border-top: 1px solid var(--edge);
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.as-bin > button {
+  margin-top: 7px;
+  width: 100%;
+}
+.as-source {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  gap: 9px;
+  border-top: 1px solid var(--edge);
+  padding: 10px 0;
+}
+.as-source strong {
+  display: block;
+}
+.as-source img {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.as-source .as-tools {
+  margin-top: 6px;
+}
+.as-source button {
+  padding: 4px;
+}
+.as-work .as-monitor {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #101115;
+  text-align: center;
+  position: relative;
+}
+.as-monitor .as-tools {
+  justify-content: center;
+}
+.as-monitor label select {
+  width: auto;
+}
+.as-monitor output {
+  font-variant-numeric: tabular-nums;
+  color: var(--mint);
+}
+.as-picture {
+  flex: 1;
+  min-height: 160px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.as-picture :is(video, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.as-timeline {
+  overflow: auto;
+  max-height: 335px;
+  min-height: 105px;
+}
+.as-lane {
+  display: grid;
+  grid-template-columns: 114px 1fr;
+  height: 52px;
+  border-bottom: 1px solid #35363e;
+  --tint: #8b84ec;
+}
+.as-lane > div {
+  background: #1a1b20;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+}
+.as-lane.audio {
+  --tint: #4cd5b4;
+}
+.as-lane.text {
+  --tint: #edb965;
+}
+.as-lane.graphic {
+  --tint: #ed8aaa;
+}
+.as-lane section {
+  position: relative;
+  background: repeating-linear-gradient(90deg, #3f404733 0 1px, transparent 1px 5%);
+}
+.assembly .as-lane button {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  overflow: hidden;
+  justify-content: flex-start;
+  color: white;
+  background: color-mix(in srgb, var(--tint) 49%, #1d1d24);
+  border: 1px solid var(--tint);
+  touch-action: none;
+  cursor: grab;
+}
+.assembly .as-lane button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px white;
+  z-index: 1;
+}
+.as-lane button svg {
+  position: absolute;
+  bottom: 0;
+  height: 58%;
+  color: var(--tint);
+  pointer-events: none;
+}
+.as-lane button strong {
+  align-self: start;
+  font-size: 11px;
+}
+.as-lane button svg.lucide {
+  color: white;
+  top: 10px;
+  fill: var(--tint);
+}
+.as-lane i {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: #ffba49;
+  z-index: 2;
+  pointer-events: none;
+}
+@media (max-width: 880px) {
+  .as-work {
+    grid-template-columns: minmax(0, 1fr);
+    height: 416px;
+  }
+  .assembly nav {
+    display: flex;
+  }
+  .assembly nav button {
+    flex: 1;
+  }
+  .assembly:not([data-panel='Monitor']) .as-monitor,
+  .assembly:not([data-panel='Sources']) .as-bin,
+  .assembly:not([data-panel='Properties']) .as-inspect {
+    display: none;
+  }
+  .as-bar > b {
+    width: 65%;
+    max-width: 65%;
+  }
+  .as-bar label {
+    display: none;
+  }
+  .as-bin .as-source {
+    grid-template-columns: 95px 1fr;
+  }
+  .as-bar {
+    padding: 8px;
+  }
+  .assembly label select {
+    max-width: 100%;
+  }
+  .assembly .as-monitor select {
+    width: auto;
+  }
+}
+
+.assembly .as-bar > * {
+  flex-shrink: 0;
+}
+.assembly .as-bar > b {
+  flex-shrink: 1;
+}
+.assembly .as-tools {
+  flex-wrap: wrap;
+}
+.assembly .as-tools button {
+  flex-shrink: 0;
+}
+.assembly .as-monitor label select {
+  width: auto;
+}
+@media (max-width: 540px) {
+  .assembly .as-bar > b {
+    max-width: 54%;
+  }
+  .assembly .as-bar:first-child small {
+    margin-right: 12%;
+  }
+  .assembly .as-bar button {
+    padding-inline: 6px;
+    font-size: 11px;
+  }
+  .assembly .as-tools {
+    gap: 5px;
+  }
+  .assembly .as-monitor {
+    padding: 9px;
+  }
+}
+
+@media (max-width: 540px) {
+  .assembly .as-bar:first-child small {
+    margin-right: 0;
+    min-width: 32%;
+  }
+  .assembly .as-bar:first-child > b {
+    min-width: 64%;
+  }
+}

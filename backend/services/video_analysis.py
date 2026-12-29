@@ -83,8 +83,11 @@ _WHISPER_MODEL_CACHE: Dict[str, Any] = {}
 
 def _get_whisper_model() -> Any:
     model_name = settings.whisper_model or "base"
-    if model_name in _WHISPER_MODEL_CACHE:
-        return _WHISPER_MODEL_CACHE[model_name]
+    from backend.resources import current
+    cpu_threads = current().effective()[1]
+    key = (model_name, cpu_threads, settings.whisper_device, settings.whisper_compute_type)
+    if key in _WHISPER_MODEL_CACHE:
+        return _WHISPER_MODEL_CACHE[key]
     from faster_whisper import WhisperModel
 
     local_model_dir = Path(model_name) if Path(model_name).is_absolute() else settings.storage_dir / "models" / f"faster-whisper-{model_name}"
@@ -97,9 +100,9 @@ def _get_whisper_model() -> Any:
     if compute_type == "auto":
         compute_type = "int8" if device == "cpu" else "float16"
 
-    cpu_threads = min(12, max(4, os.cpu_count() or 4))
     model = WhisperModel(model_ref, device=device, compute_type=compute_type, cpu_threads=cpu_threads)
-    _WHISPER_MODEL_CACHE[model_name] = model
+    _WHISPER_MODEL_CACHE.clear()
+    _WHISPER_MODEL_CACHE[key] = model
     return model
 
 
@@ -295,13 +298,14 @@ def _transcribe_chunked(
                             "word": (w.word or "").strip(),
                             "start": round(chunk_start + float(w.start), 3),
                             "end": round(chunk_start + float(w.end), 3),
-                            "prob": round(float(getattr(w, "probability", 0.9)), 3),
+                            "prob": round(float(w.probability), 3) if getattr(w, "probability", None) is not None else None,
                         }
                     )
                 text = (s.text or "").strip()
                 if not text:
                     continue
-                avg_prob = sum(w["prob"] for w in words) / max(1, len(words)) if words else 0.85
+                probabilities = [w["prob"] for w in words if w["prob"] is not None]
+                avg_prob = sum(probabilities) / len(probabilities) if probabilities else None
                 all_segments.append(
                     {
                         "id": len(all_segments),
@@ -309,8 +313,8 @@ def _transcribe_chunked(
                         "end": round(chunk_start + float(s.end), 3),
                         "text": text,
                         "words": words,
-                        "avg_prob": round(avg_prob, 3),
-                        "uncertain": avg_prob < 0.58,
+                        "avg_prob": round(avg_prob, 3) if avg_prob is not None else None,
+                        "uncertain": avg_prob is None or avg_prob < 0.58,
                         "speaker": "Speaker 1",
                     }
                 )

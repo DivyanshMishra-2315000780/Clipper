@@ -1,0 +1,52 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Clipper / Screening room</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:32px;background:#101115;color:#fff;font:16px system-ui}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px}h1{font-size:32px;letter-spacing:-1.4px;margin-right:auto}button,input,select{padding:12px;background:#22232d;color:white;border:1px solid #454655;border-radius:10px;font:inherit;max-width:100%}button{background:#cabbff;color:#19151f;cursor:pointer}section{display:grid;grid-template-columns:1fr 1fr;gap:14px}video{width:100%;height:min(37vh,400px);background:#08090e}p{color:#b9becc}.rating{display:grid;grid-template-columns:1fr 90px 90px;align-items:center;gap:12px;border-bottom:1px solid #30313b;padding:8px 0}footer{padding:22px 0;display:flex;gap:10px;flex-wrap:wrap}strong{color:#94f6cf}
+</style>
+<header><h1>Clipper / Screening room</h1><input id=code aria-label="Reviewer code" placeholder="Reviewer code" maxlength=40><button id=start>Start or resume</button></header>
+<p id=message role=status>Use an assigned reviewer code. Watch both cuts before rating them independently.</p>
+<form hidden id=review><section><div>A<video controls playsinline></video></div><div>B<video controls playsinline></video></div></section>
+<p>1 = poor · 3 = acceptable with revisions · 5 = ready to publish</p><div id=rows></div>
+<footer><select id=winner aria-label="Preferred cut" required><option value="">Preferred cut</option><option>A</option><option>B</option><option value=tie>Tie</option></select><button>Save and continue</button></footer></form>
+<script>
+const $=k=>document.getElementById(k);
+let code,pair;
+async function next(){
+$('review').hidden=true;
+document.querySelectorAll('video').forEach(v=>v.pause());
+try{
+code=$('code').value.trim();
+if(!/^[a-zA-Z0-9_-]{2,40}$/.test(code))throw Error('Enter your assigned reviewer code.');
+const res=await fetch('/pair/'+code,{cache:'no-store'});
+if(!res.ok)throw Error('Could not load this review.');
+const data=await res.json();
+if(!data.remaining){$('message').textContent='No pending pairs for this code.';return}
+pair=data.pair;
+$('message').textContent=data.remaining+' pairs remaining';
+document.querySelectorAll('video').forEach((v,i)=>v.src='/film/'+pair+'/'+(i?'B':'A'));
+$('rows').replaceChildren();
+for(const name of data.metrics){
+const row=document.createElement('div');row.className='rating';row.textContent=name;
+for(const side of ['A','B']){
+ const select=document.createElement('select');select.required=true;select.setAttribute('aria-label',name+' '+side);
+ select.add(new Option(side,''));
+ for(let n=1;n<=5;n++)select.add(new Option(side+' · '+n,n));
+ row.append(select)
+}
+$('rows').append(row)
+}
+$('winner').value='';$('review').hidden=false
+}catch(e){$('message').textContent=e.message}
+}
+$('start').onclick=next;
+$('review').onsubmit=async e=>{
+e.preventDefault();
+try{
+if(code!==$('code').value.trim())throw Error('Reviewer changed. Resume with your code.');
+const scores=Array.from(document.querySelectorAll('#rows select'),s=>Number(s.value));
+const response=await fetch('/rate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,pair,scores,preferred:$('winner').value})});
+if(!response.ok)throw Error('Unable to save. Check your code and resume.');
+await next();scrollTo(0,0)
+}catch(err){$('message').textContent=err.message}
+};
+</script>

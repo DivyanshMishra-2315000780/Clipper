@@ -190,17 +190,17 @@ def _extract_words_for_range(
             for w in seg_words:
                 ws = float(w["start"])
                 we = float(w["end"])
-                if we < clip_start or ws > clip_end:
+                if we <= clip_start or ws >= clip_end or we <= ws:
                     continue
                 rel_s = max(0.0, ws - clip_start)
-                rel_e = max(rel_s + 0.06, min(max_dur, we - clip_start))
+                rel_e = min(max_dur, we - clip_start)
                 if time_remap_fn:
                     mapped = time_remap_fn(rel_s, rel_e)
                     if mapped is None:
                         continue
                     rel_s, rel_e = mapped
                 txt = (w.get("word") or "").strip()
-                prob = float(w.get("prob", 0.9))
+                prob = w.get("prob")
                 if txt:
                     words_out.append(
                         {
@@ -208,34 +208,18 @@ def _extract_words_for_range(
                             "start": round(rel_s, 3),
                             "end": round(rel_e, 3),
                             "speaker": speaker,
-                            "uncertain": seg_uncertain or (prob < 0.58),
+                            "uncertain": seg_uncertain or prob is None or float(prob) < 0.58,
                         }
                     )
         else:
-            tokens = [t for t in (seg.get("text") or "").split() if t]
-            if not tokens:
+            text = (seg.get("text") or "").strip()
+            bounds = (max(clip_start, seg["start"]) - clip_start, min(clip_end, seg["end"]) - clip_start)
+            if not text or bounds[0] >= bounds[1]:
                 continue
-            s0 = max(clip_start, float(seg["start"]))
-            e0 = min(clip_end, float(seg["end"]))
-            span = max(0.2, e0 - s0)
-            step = span / len(tokens)
-            for idx, tok in enumerate(tokens):
-                rel_s = max(0.0, (s0 - clip_start) + idx * step)
-                rel_e = min(max_dur, rel_s + step)
-                if time_remap_fn:
-                    mapped = time_remap_fn(rel_s, rel_e)
-                    if mapped is None:
-                        continue
-                    rel_s, rel_e = mapped
-                words_out.append(
-                    {
-                        "word": tok,
-                        "start": round(rel_s, 3),
-                        "end": round(max(rel_s + 0.06, rel_e), 3),
-                        "speaker": speaker,
-                        "uncertain": seg_uncertain,
-                    }
-                )
+            mapped = time_remap_fn(*bounds) if time_remap_fn else bounds
+            if mapped and mapped[1] > mapped[0]:
+                words_out.append(dict(word=text, start=mapped[0], end=mapped[1], speaker=speaker,
+                                      uncertain=True, phrase=True))
     return words_out
 
 
@@ -299,22 +283,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             text = (cue.get("text") or "").strip()
             if not text:
                 continue
-            tokens = text.split()
-            step = (ce - cs) / max(1, len(tokens))
-            spk = cue.get("speaker", "Speaker 1")
-            chunk_words = []
-            for wi, tok in enumerate(tokens):
-                ws = round(cs + wi * step, 3)
-                we = round(min(ce, ws + step), 3)
-                chunk_words.append({"word": tok, "start": ws, "end": we, "speaker": spk, "uncertain": False})
-            chunks.append(chunk_words)
-        total_words = sum(len(ch) for ch in chunks)
+            chunks.append([dict(word=text, start=cs, end=ce, speaker=cue.get("speaker") or "Speaker 1",
+                                uncertain=False, phrase=True)])
+        total_words = sum(len(w["word"].split()) for ch in chunks for w in ch)
     else:
         words = _extract_words_for_range(segments, clip_start, clip_end, time_remap_fn=time_remap_fn)
-        total_words = len(words)
+        total_words = sum(len(w["word"].split()) for w in words)
         wpl = max(2, int(preset.get("words_per_line", 4)))
         cur_chunk: List[Dict[str, Any]] = []
         for w in words:
+            if w.get("phrase"):
+                if cur_chunk:
+                    chunks.append(cur_chunk)
+                    cur_chunk = []
+                chunks.append([w])
+                continue
             # Break cue if speaker switched or pause > 0.65s between words so captions never linger across silence
             if cur_chunk and (w["speaker"] != cur_chunk[-1]["speaker"] or (w["start"] - cur_chunk[-1]["end"]) > 0.65):
                 chunks.append(cur_chunk)
@@ -365,11 +348,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                     emoji_suffix = f" {EMOJI_HINTS[clean]}"
                     break
 
+        if any(w.get("phrase") for w in chunk):
+            safe = line_text.replace("{", "(").replace("}", ")").replace(chr(92), "/").replace("\n", " ")
+            ass_lines.append(f"Dialogue: 0,{_format_ass_time(c_start)},{_format_ass_time(c_end)},Default,,0,0,0,,{safe}")
+            continue
         for active_i, active_w in enumerate(chunk):
             ev_s = active_w["start"]
             # Clamp strictly to chunk end so captions never persist after speech finishes
-            ev_e = min(c_end, chunk[active_i + 1]["start"] if active_i + 1 < len(chunk) else active_w["end"])
-            ev_e = max(ev_s + 0.05, ev_e)
+            ev_e = min(c_end, active_w["end"])
 
             rendered_parts = []
             for j, w in enumerate(chunk):

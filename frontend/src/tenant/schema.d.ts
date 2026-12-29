@@ -4,6 +4,24 @@
  */
 
 export interface paths {
+    "/api/v1/workspaces/{wid}/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Folders */
+        get: operations["folders_api_v1_workspaces__wid__collections_get"];
+        put?: never;
+        /** Organize */
+        post: operations["organize_api_v1_workspaces__wid__collections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/workspaces/{wid}/operations": {
         parameters: {
             query?: never;
@@ -251,6 +269,31 @@ export interface components {
             state: "reconnect_required" | "connected" | "revoked";
             /** Paused */
             paused: boolean;
+        };
+        /** Folder */
+        Folder: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Parent */
+            parent: string | null;
+            /** Assets */
+            assets: string[];
+        };
+        /** FolderChange */
+        FolderChange: {
+            /** Name */
+            name?: string | null;
+            /** Parent */
+            parent?: string | null;
+            /** Existing */
+            existing?: string | null;
+            /** Assets */
+            assets?: string[];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -600,6 +643,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    folders_api_v1_workspaces__wid__collections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Folder"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    organize_api_v1_workspaces__wid__collections_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                wid: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FolderChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     operations_api_v1_workspaces__wid__operations_get: {
         parameters: {
             query?: never;

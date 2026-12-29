@@ -43,3 +43,7 @@ Keep the V2 source timeline and generated-short controls separately accessible. 
 ## 2026-12-29 · V2 review verification for 7a3297e
 
 Keep the review archive separate from product assets and Git. Use fresh loopback libraries, a disposable identity issuer, test workspaces and isolated PostgreSQL. An orange pointer marks recorded interaction. Full-length landing stills collapse extra sticky travel only. Timed scrolling retains the actual sequence. Test-only opportunities and the public chart example are disclosed in the review.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+Use a strict millisecond sequence and one server compositor for frame inspection and MP4. Save immutable SQLite decisions with optimistic concurrency. Keep media execution capacity separate from hosted dispatch. PostgreSQL 0009 adds RLS-scoped folders with composite ownership references. Local editorial decisions are distinct from distribution approval. Store ratings only in a local evaluation database.

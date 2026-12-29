@@ -70,3 +70,9 @@ Initial broad run had 64 passes, three opt-in skips and one timeout. An isolated
 The complete isolated regression set passed in two invocations. The full acceptance workflow passed separately in 518.14 s. The remaining 68 tests passed in 286.34 s with PostgreSQL, Chrome and both opt-in benchmarks enabled. Those 68 include the existing in-progress local reliability tests. A decoder warning about a missing moov atom appeared after the run with no failed assertion. Both final walkthroughs decoded with FFmpeg error checking. The expanded tenant drag test passed again in 17.35 s.
 
 With test transports, 100 three-destination trials took 26.67 s. Maximum start skew was 73.16 ms. In the separate 90 s stall test the other two destinations took approximately 28 ms each, all three confirmed and none retried. The process-exit test reconciled after 90.56 s. These are isolated worker observations with no provider acceptance claim.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+Local baseline 36 passed with 2 long cases deselected. Extended run 70 passed in 328.53 s. Full acceptance including 60-minute source analysis passed in 293.83 s and again in 168.16 s. Expanded targeted editor, benchmark and catalog tests 21 passed in 12.79 s after correcting three pause assumptions. These runs overlap. Both production builds, ten-route smoke and visual regression passed. Chrome recovered its WebGL context. First-frame observations were 1384 ms landing and 772 ms dashboard in one run. Six native frame pairs passed. See PREVIEW_EXPORT_PARITY.md and V3_PERFORMANCE_RESULTS.md.
+
+100 simulated three-target trials in 27.34 s, maximum skew 42.97 ms, minimum observed overlap 17.46 ms and zero retries. During a 90 s A stall, B and C finished in 29.92 and 29.49 ms. Concurrent render test skew 4.75 ms. Lease recovery test reconciled after 90.42 s. No live provider calls. Disposable tenant review browser passed in 113.70 s.

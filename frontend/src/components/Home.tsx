@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUp,
   ArrowDown,
@@ -45,10 +45,35 @@ export function Home({
     [index, pick] = useState(0);
   const order: string[] = prefs.order || labels,
     hidden: string[] = prefs.hidden || [];
+  const version = useRef(0);
+  const pending = useRef(Promise.resolve());
+  const [message, notify] = useState('');
+  const wide: string[] = prefs.wide || [];
+  useEffect(() => {
+    fetch('/api/assembly/preferences/home')
+      .then((r) => r.json())
+      .then((p) => {
+        if (!version.current && p?.order?.length) set(p);
+      })
+      .catch(() => notify('Using settings on this device.'));
+  }, []);
   function save(change: object) {
     const next = { ...prefs, ...change };
     set(next);
     localStorage.setItem('clipper-home', JSON.stringify(next));
+    const n = ++version.current;
+    pending.current = pending.current
+      .then(async () => {
+        if (version.current !== n) return;
+        const res = await fetch('/api/assembly/preferences/home', {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ order, hidden, wide, ...next }),
+        });
+        if (!res.ok) throw Error();
+        notify('Saved to this studio');
+      })
+      .catch(() => notify('Saved on this device only.'));
   }
   function move(i: number, j: number) {
     const a = order.slice();
@@ -84,6 +109,7 @@ export function Home({
       </div>
       {custom && (
         <div className="v-setup">
+          <small role="status">{message}</small>
           <input
             aria-label="Display name"
             placeholder="Display name on this device"
@@ -105,6 +131,16 @@ export function Home({
                 />{' '}
                 {label}
               </label>
+              {label !== 'Recent media' && (
+                <button
+                  aria-pressed={wide.includes(label)}
+                  onClick={() =>
+                    save({ wide: wide.includes(label) ? wide.filter((w) => w !== label) : [...wide, label] })
+                  }
+                >
+                  Full width
+                </button>
+              )}
               <button aria-label={'Move ' + label + ' up'} disabled={!i} onClick={() => move(i, i - 1)}>
                 <ArrowUp />
               </button>
@@ -196,7 +232,11 @@ export function Home({
         {order
           .filter((n) => !hidden.includes(n))
           .map((n) => (
-            <section key={n} className={n === 'Recent media' ? 'wide' : ''}>
+            <section
+              key={n}
+              style={wide.includes(n) ? { gridColumn: '1/-1' } : undefined}
+              className={n === 'Recent media' ? 'wide' : ''}
+            >
               {n !== 'Performance' && <h3>{n}</h3>}
               {n === 'Recent media' ? (
                 <div className="v-shelf">

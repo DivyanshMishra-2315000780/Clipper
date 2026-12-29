@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { KeyRound, Save, Settings as SettingsIcon } from 'lucide-react';
 import { api } from '../api';
+import { Budget } from '../components/Budget';
 
 interface Props {
   settingsData: any;
@@ -11,6 +12,17 @@ interface Props {
 export const SettingsPage: React.FC<Props> = ({ settingsData, presets, onRefresh }) => {
   const [appPrefs, setAppPrefs] = useState<Record<string, any>>({});
   const [envDraft, setEnvDraft] = useState<Record<string, string>>({});
+  const [search, find] = useState('');
+  const match = (words: string) => words.toLowerCase().includes(search.trim().toLowerCase());
+  const resources = match(
+    'render custom threads media resources responsiveness background processing balanced parallel',
+  );
+  const production = match(
+    'clips shorts target duration production preferences publish schedule automation captions',
+  );
+  const providers = match(
+    'AI keys providers oauth credentials model thumbnail whisper speech language server youtube',
+  );
   const [savedMsg, setSavedMsg] = useState('');
 
   useEffect(() => {
@@ -37,7 +49,10 @@ export const SettingsPage: React.FC<Props> = ({ settingsData, presets, onRefresh
     // Strip blank secret fields so existing .env keys aren't overwritten with empty strings
     const cleanedEnv: Record<string, string> = {};
     Object.entries(envDraft).forEach(([k, v]) => {
-      if (v !== '' || ['LLM_PROVIDER', 'LLM_MODEL', 'OLLAMA_BASE_URL', 'THUMBNAIL_PROVIDER', 'WHISPER_MODEL'].includes(k)) {
+      if (
+        v !== '' ||
+        ['LLM_PROVIDER', 'LLM_MODEL', 'OLLAMA_BASE_URL', 'THUMBNAIL_PROVIDER', 'WHISPER_MODEL'].includes(k)
+      ) {
         cleanedEnv[k] = v;
       }
     });
@@ -71,8 +86,21 @@ export const SettingsPage: React.FC<Props> = ({ settingsData, presets, onRefresh
         </div>
       )}
 
+      <input
+        aria-label="Search settings"
+        type="search"
+        placeholder="Search settings by section or feature"
+        value={search}
+        onChange={(e) => find(e.target.value)}
+        className="w-full bg-panel border border-slate-800 rounded-xl p-4 text-sm"
+      />
+      {!(resources || production || providers) && <p>No matching settings.</p>}
+      {resources && <Budget />}
       {/* Production Preferences */}
-      <div className="bg-panel border border-slate-800/90 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+      <div
+        style={production ? undefined : { display: 'none' }}
+        className="bg-panel border border-slate-800/90 rounded-xl p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs"
+      >
         <div>
           <label className="block text-slate-400 mb-1">Daily Shorts Target</label>
           <input
@@ -91,7 +119,9 @@ export const SettingsPage: React.FC<Props> = ({ settingsData, presets, onRefresh
             min={20}
             max={90}
             value={appPrefs.preferred_min_duration ?? 25}
-            onChange={(e) => setAppPrefs({ ...appPrefs, preferred_min_duration: Math.max(20, Number(e.target.value)) })}
+            onChange={(e) =>
+              setAppPrefs({ ...appPrefs, preferred_min_duration: Math.max(20, Number(e.target.value)) })
+            }
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"
           />
         </div>
@@ -102,7 +132,13 @@ export const SettingsPage: React.FC<Props> = ({ settingsData, presets, onRefresh
             min={30}
             max={120}
             value={appPrefs.extended_max_duration ?? appPrefs.preferred_max_duration ?? 120}
-            onChange={(e) => setAppPrefs({ ...appPrefs, extended_max_duration: Math.min(120, Number(e.target.value)), preferred_max_duration: Math.min(95, Number(e.target.value)) })}
+            onChange={(e) =>
+              setAppPrefs({
+                ...appPrefs,
+                extended_max_duration: Math.min(120, Number(e.target.value)),
+                preferred_max_duration: Math.min(95, Number(e.target.value)),
+              })
+            }
             className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-white"
           />
         </div>
@@ -186,7 +222,10 @@ export const SettingsPage: React.FC<Props> = ({ settingsData, presets, onRefresh
       </div>
 
       {/* AI Providers & Server-side API Keys */}
-      <div className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-4 text-xs">
+      <div
+        style={providers ? undefined : { display: 'none' }}
+        className="bg-panel border border-slate-800/90 rounded-xl p-5 space-y-4 text-xs"
+      >
         <h3 className="text-sm font-semibold text-white flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-sky-400" /> AI Model Providers & Credentials (.env)
         </h3>

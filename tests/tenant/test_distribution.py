@@ -619,8 +619,24 @@ def test_workspace_oauth_controls(studio, postgres, identity, operator):
             callback = authorize()
             assert "ready" in client.get(callback).headers["location"]
             assert "denied" in client.get(callback).headers["location"]
+        s.batch(names="A")
         ops = client.get(url + "/operations")
         assert ops.status_code == 200 and "opaque" not in ops.text and "vault" not in ops.text
+        folders=url+"/collections"
+        item=ops.json()["assets"][0]["id"]
+        first=client.post(folders,json={"name":"Review"},headers=headers())
+        assert first.status_code==200
+        parent=first.json()["id"]
+        token=headers()
+        body=dict(name="Approved",parent=parent,assets=[item])
+        child=client.post(folders,json=body,headers=token)
+        assert child.status_code==200
+        assert child.json()==client.post(folders,json=body,headers=token).json()
+        assert client.post(folders,json=body,headers=headers()).status_code==409
+        assert client.post(folders,json=dict(existing=parent,assets=[str(uuid4())]),headers=headers()).status_code==409
+        assert client.post(folders,json=dict(existing=parent,assets=[item]),headers=headers()).status_code==200
+        assert client.get(folders).json()[0]["assets"]==[item]
+        assert client.get(f"/api/v1/workspaces/{uuid4()}/collections").status_code==404
         rows = ops.json()["accounts"]
         assert len(rows) == 6
         aid = next(r["id"] for r in rows if r["external_id"] == "D")

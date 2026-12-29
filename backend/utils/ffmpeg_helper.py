@@ -85,15 +85,11 @@ def escape_ffmpeg_filter_path(path: str | Path) -> str:
 
 def run_ffmpeg(args: List[str], timeout: int = 1800) -> subprocess.CompletedProcess[str]:
     ffmpeg_bin, _ = get_ffmpeg_bins()
-    cmd = [ffmpeg_bin, "-hide_banner", "-y", *args]
-    proc = subprocess.run(
-        cmd,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=timeout,
-    )
+    from backend.resources import capacity, bounded, flags
+    with capacity() as policy:
+        cmd = [ffmpeg_bin, "-hide_banner", "-y", *bounded(args, policy)]
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                              errors="replace", timeout=timeout, creationflags=flags(policy))
     if proc.returncode != 0:
         raise RuntimeError(f"FFmpeg failed ({proc.returncode}): {proc.stderr[-1500:]}")
     return proc

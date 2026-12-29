@@ -44,3 +44,7 @@ Implemented the source timeline, caption placement, media drawers, dashboard wid
 ## 2026-12-29 · V2 review verification for 7a3297e
 
 Local V2 evidence and cross-account drag isolation have passed. Keep production gates open. Follow the hosted admission and independent review tasks in NEXT_STEPS.md. The original review remains available for comparison.
+
+## 2026-12-29 · V3 local production and evaluation checkpoint
+
+Completed local implementation slices for media budgeting, non-destructive editing, source evidence, visual review, nested PostgreSQL collections and evaluation tooling. Preserve the two release gates. Continue with measured portrait performance and approval-bound asset handoff.
