@@ -23,3 +23,7 @@ Hosted desktop, mobile and batch screenshots are under .tmp/visuals as accounts.
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 Pass one showed a blank interval beneath the hero and inconsistent first-frame presentation. Pass two verified theme contrast and resolved the scroll gap, then exposed mobile property controls obscuring the caption. Pass three verified the inline phone inspector and decoded waveform, grouped rules, independent calendar lanes, and a desktop worker export. Both phone and desktop emulation traversed all 11 prior widths without document overflow. Additional interactions covered reduced motion, Ctrl+K, Escape, WebGL loss and restoration, enabled and disabled previews, a changing simulation job and saved Hindi text.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+Verified 69 viewport PNGs at 1920 × 1080 or 390 × 844, 22 full-page PNGs, 20 labeled comparisons against 634610c, 32 short H.264 recordings and two silent chaptered tours. The desktop film runs 189.37 seconds and mobile 174.77 seconds. Inspected recorded frames and the before/after studio pair. The offline gallery passed link checks for 148 distinct targets and both videos played and sought in Chrome. All 150 archive members passed CRC and byte comparison. No credentials, traces, production database or private footage are included.

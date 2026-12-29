@@ -43,3 +43,7 @@ Existing reliability tests exposed stale OAuth state, local host and origin hand
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 Fixed the sticky sequence losing its visible stage, empty mobile preview during decode, inspector hiding captions, crowded transport, indistinct waveform and the Vite alternate-port POST rejection. The three-short timeout reproduced twice before the finishing graph change and passed afterward. Heavy concurrent rendering still affects motion. Preview text layout, timing on variable-rate sources and touch editing with the software keyboard need further checks. A review of the actual recorded edit showed undo left the inspector on the following cue. The inspector now follows the active cue, text focus pauses the preview, and a Hindi split/undo/reload regression verifies the correction.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+Verified the caption inspector now edits the displayed cue after split and undo. The second cue was checked by index and the following cue stayed unchanged. Both editor recordings were replaced. Verified a cross-account drop sends no command and an allowed same-account move returns the delivery to approval. Keyboard and physical touch drag coverage remain open.

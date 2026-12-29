@@ -39,3 +39,7 @@ Store append-only decisions per local original in integer milliseconds. Use opti
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 Keep the V2 source timeline and generated-short controls separately accessible. Positions use canvas percentages, frame navigation uses reported fps and the crop anchor uses the fraction of discarded source width or height. The finishing filter graph now consumes silence cuts directly to remove an H.264/AAC generation. Limit cold poster/proxy creation to two FFmpeg processes per local service. Preserve the Vite request host on non-default loopback ports for the origin guard. The chart plots reported samples with gaps. It never estimates earnings or extrapolates a retention curve from a single average.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+Keep the review archive separate from product assets and Git. Use fresh loopback libraries, a disposable identity issuer, test workspaces and isolated PostgreSQL. An orange pointer marks recorded interaction. Full-length landing stills collapse extra sticky travel only. Timed scrolling retains the actual sequence. Test-only opportunities and the public chart example are disclosed in the review.

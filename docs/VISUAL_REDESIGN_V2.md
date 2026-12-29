@@ -14,7 +14,7 @@ Reference build 634610c scored 67/100 in the supplied external review. Its 79 PN
 |Analytics|Simple bar display|Inspect observed metrics, gaps, definitions, dates and accessible tables|
 |Mobile and continuity|Crowded sideways navigation, uneven spacing and motion|Test touch navigation, keyboard, dark and light appearances and all prior viewport widths|
 
-Recording and measurement results follow verification. Gate 4 editorial acceptance remains a separate requirement.
+Recording and measurement results appear below. Gate 4 editorial acceptance remains a separate requirement.
 
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
@@ -33,3 +33,7 @@ The source workspace is implemented under frontend/src/editor. The Home, MediaDe
 |Mobile|Bottom navigation, More, preview above inspector and narrow time grids|Physical phones and virtual keyboards|
 
 Three passes and timing samples are recorded in [visual QA](VISUAL_QA_REPORT.md) and [performance](FRONTEND_PERFORMANCE.md). No new independent score has been assigned. Local demonstrations do not clear the Gate 4 editorial evaluation.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+The review ZIP is G:\Clipper-Visual-Review-V2.zip, 114,581,616 bytes. SHA-256 is 574D604629812FBC57858FA24677BB6B384F139924E24264C1FEED1FC15171CA. The folder includes the offline gallery, two tours, 32 interaction recordings, 91 screenshots including full pages, 20 comparison boards and three reports. The recordings show calendar navigation and private approval. A subsequent tenant browser test verified that the calendar rejects drops on another account. Moving to a slot on the same account updated only one delivery and required fresh approval.

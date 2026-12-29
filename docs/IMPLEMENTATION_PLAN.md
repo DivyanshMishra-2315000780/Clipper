@@ -40,3 +40,7 @@ Local composition service verified against generated test media. Continue throug
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 Implemented the source timeline, caption placement, media drawers, dashboard widgets, observation curves, mobile navigation, scroll sequence and three calendar views. Verified real local round trips, an isolated private batch and responsive layouts. Next integrate reviewed edit versions into the hosted render admission path, verify slot rescheduling and complete the rights-cleared editorial corpus review.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+Local V2 evidence and cross-account drag isolation have passed. Keep production gates open. Follow the hosted admission and independent review tasks in NEXT_STEPS.md. The original review remains available for comparison.

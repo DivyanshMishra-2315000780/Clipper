@@ -37,3 +37,7 @@ Local timeline supports up to 120 seconds of output, 24 primary intervals, one s
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 Local editor limits also apply to restored projects. One silent insert plays from its own start. Two endpoint positions interpolate over the cut. The primary waveform uses one channel up to 32 MB and 180 s. Cue words use estimated emphasis. Browser text and saturation can differ from FFmpeg. Local collections are flat and device-specific. Source leads, account recommendations, authenticated scheduled thumbnails, per-second retention, heatmaps and cost reporting need additional data or integration. Physical phones, cross-browser performance and live provider behavior remain unverified.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+The review package uses local Chrome, touch emulation, a test identity service and test queue assignments. Metrics for the gallery are explicitly illustrative. Full-page captures represent static states. An external assessment, independent language review, sustained performance tests and the licensed Gate 4 review are outstanding.

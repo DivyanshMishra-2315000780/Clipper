@@ -61,3 +61,7 @@ Added backend/services/composition.py, local router and worker registration in b
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 V2 brings the local editor, media library, dashboard, discovery and observed metrics into the same visual system as the landing page. The separate workspace build adds day, week and month scheduling and grouped rules. A local browser rendered a saved source edit through the worker. The existing end-to-end acceptance workflow passed after eliminating a redundant intermediate encode. See [V2 review](VISUAL_REDESIGN_V2.md) for boundaries and open work. Gate 4 remains open.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+The V2 review is packaged and verified locally. Open G:\Clipper-Visual-Review-V2\index.html after extraction. The code checkpoint is 7a3297e, following the versioned editor service at 7808c92. The package and scratch captures are outside Git. No deployment, live delivery or changes to personal media were performed.

@@ -21,3 +21,7 @@ Verify browser controls against saved and rendered compositions. Compare typogra
 ## 2026-12-29 · Visual redesign V2 and integrated source timeline
 
 Start with the Gate 4 admission path for a versioned local edit. Verify a source digest, bind the approved media and render to the tenant, validate rights and quality, then test stale approvals without sending a post. Add account-scoped poster delivery, cross-account drop rejection and keyboard tests. Run independent scoring with the required authorized material and reviewers.
+
+## 2026-12-29 · V2 review verification for 7a3297e
+
+Test the hosted editor intake path with authorized sources and signed-off rights and QC. Verify rejection on source change, permission loss and expired approval. Prepare the 60 licensed fixtures across six niches and two independent blind reviews before reporting Gate 4 scores. Preserve the V2 archive as the comparison baseline.
